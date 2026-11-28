@@ -404,7 +404,7 @@ MODULES = [
  },
  {
   'title': 'Module 6 – Loans',
-  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page: Overview (≡ actions) · Approvals · Disbursement & Repayments · Collateral (Overview / History / Download) · Collateral transaction · Transactions & Reports · KYC',
+  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page: Overview (≡ actions) · Approvals · Disbursement & Repayments · Collateral (Overview / History / Download) · Collateral transaction · Transactions & Reports · KYC · Documents',
   'rows': [
     {
       'sl': '17', 'shot': img('l17-active'),
@@ -429,7 +429,7 @@ MODULES = [
     {
       'sl': '18', 'shot': img('l18-loan'),
       'func': 'Ops user viewing one loan',
-      'desc': ('<p>Opened by clicking a loan in the list. The title row and the tabs stay at the top while the page scrolls. Tabs open in the same page (URL ?tab=0 Overview, 1 Approvals, 2 Disbursement & Repayments, 3 Collateral, 4 Transactions & Reports, 5 KYC – Sl. No 19 – 24); the other tabs and the ≡ actions are separate screens.</p>'
+      'desc': ('<p>Opened by clicking a loan in the list. The title row and the tabs stay at the top while the page scrolls. Tabs open in the same page (URL ?tab=0 Overview, 1 Approvals, 2 Disbursement & Repayments, 3 Collateral, 4 Transactions & Reports, 5 KYC, 6 Documents – Sl. No 19 – 25); the other tabs and the ≡ actions are separate screens.</p>'
                + screen_content([('Title', '“LAN Number: {LAN}” · “Active” pill · “No Risk” · “View status” · “Go to Simulator”'),
                    ('Tabs', '“Overview” · “Approvals” · “Disbursement & Repayments” · “Collateral” · “Transactions & Reports” · “KYC” · “Documents” · “Audit” · “Notes” · “Communication”'),
                    ('Loan Details', '“LSP” · “Sanctioned Amount” · “Drawing Power” · “Disbursed Amount” · “Repaid Amount” · “Principal Outstanding” · “Available for Disbursement” · “Utilized Drawing Power” · “Repayments” · “Deduction Date” · “Repayment Type” · “Disbursement Type” · “Rate of Interest” · “Processing Fee” · “Tenure” · “Product Name” · “Application Start Date” · “Application Submitted Date” · “Loan Start Date” · “Loan End Date”'),
@@ -542,13 +542,34 @@ MODULES = [
       'func': 'Ops user checking the KYC details captured in the application',
       'desc': ('<p>Loan page → KYC tab (URL ?tab=5).</p>'
                + screen_content([('Personal Details', '“Client Name” · “Client Id” · “Email Id” · “Contact Number” · “PAN” · “Date of Birth” · “Gender” · “Aadhaar Number” · “Purpose of Loan” · “Current Address” · “Permanent Address” · “Father\'s Name” · “Mother\'s Name” · “Qualification” · “Occupation” · “Nature of Business” · “Monthly Income” · “Financial Dependence” · “PAN and Aadhaar Name Match Score”'),
-                   ('Declarations', '“Politically Exposed Person” · “FATCA (Tax Payer of India Only)”')])),
-      'data': 'Client Id: A0000000NN<br>Aadhaar Number: xxxxxxxx + last 4 digits<br>Date of Birth: DD/MM/YYYY<br>Monthly Income: Up to Rs. 5 Lakhs …<br>Name Match Score: 100<br>PEP / FATCA: Yes / No',
+                   ('Declarations', '“Politically Exposed Person” · “FATCA (Tax Payer of India Only)”'),
+                   ('Liveness Check - Photo', '“Aadhaar Face Match Score” · “Photo Liveness Score” · “OTP Validation Result” · “Location” ⓘ · “Completed At”'),
+                   ('Bank Details', '“Bank Name” · “Account Holder Name” · “Account Number” · “IFSC Code” · “Account Type” · “Branch Name” · “E-Mandate ID” · “Start Date” · “End Date” · “Mandate Amount” · “Aadhaar Beneficiary Name Match Score”')])),
+      'data': 'Client Id: A0000000NN<br>Aadhaar Number: xxxxxxxx + last 4 digits<br>Date of Birth: DD/MM/YYYY<br>Monthly Income: Up to Rs. 5 Lakhs …<br>Name Match Score: 100<br>PEP / FATCA: Yes / No<br>Liveness: 85 / 98.63 / SUCCESS<br>Completed At: DD-MM-YYYY HH:MM:SS<br>Mandate Amount: ₹24,00,000 (2 × sanction)<br>Mandate Start / End: DD-MM-YYYY',
       'status': WIP,
       'fields': [
         (img('l24-personal'), spec(Field_Name='Personal Details', Field_Type='Card (read only)',
             Action='Values from the LOS application. Client Name (capitals) links to the client page; Aadhaar is masked (last 4 digits only); a long address ends with “…” (full text on hover).'), OK),
         (img('l24-decl'), spec(Field_Name='Declarations', Field_Type='Card (read only)', Action='The customer’s answers to the PEP and FATCA declarations in LOS.'), OK),
+        (states(('l24-liv', 'Liveness Check'), ('l24-loc', 'Hover on ⓘ')), spec(Field_Name='Liveness Check - Photo', Field_Type='Card (read only)',
+            Action='Scores and result of the liveness / face match step in LOS, the customer’s location (state, PIN) and when it was completed.', Note='What the ⓘ on Location shows – prototype: latitude / longitude ' + pend('LP-13')), OK),
+        (img('l24-bank'), spec(Field_Name='Bank Details', Field_Type='Card (read only)',
+            Action='Bank account and e-mandate registered in LOS. Mandate Amount = 2 × Sanctioned Amount (product “Maximum Mandate Amount: 2 time(s) of Sanction amount”); mandate End Date = start + tenure.'), OK),
+      ],
+    },
+    {
+      'sl': '25', 'shot': img('l25-docs'),
+      'func': 'Ops user viewing / downloading the documents of the loan',
+      'desc': ('<p>Loan page → Documents tab (URL ?tab=6). One card per document collected in the LOS journey, 4 per row, in upload order.</p>'
+               + screen_content([('Documents', '“profile.png” · “in.gov.uidai-ADHAR-….pdf” · “in.gov.pan-PANCR-….pdf” · “photo_verification.png” · “photo_verification.webm” · “sanction_letter.pdf” · “agreement.pdf”'),
+                   ('Card', 'preview · file-type badge (PNG / PDF / video) · file name (cut with “…”) · “HH:MM DD/MM/YYYY” · 👁 view · ↓ download')])),
+      'data': 'profile.png (Aadhaar photo)<br>e-Aadhaar PDF (DigiLocker)<br>PAN PDF (DigiLocker)<br>photo_verification.png / .webm (liveness)<br>sanction_letter.pdf<br>agreement.pdf (signed)<br>Time: HH:MM DD/MM/YYYY',
+      'status': WIP,
+      'fields': [
+        (img('l25-card'), spec(Field_Name='Document card', Field_Type='Card', Action='Preview of the file (first page for a PDF, the image for a PNG); badge PNG green / PDF red / video red ▶; name and upload time.',
+            Condition='The video card has no preview – its file name shows on grey (as UAT) ' + pend('LP-13')), OK),
+        ('', spec(Field_Name='👁 View', Field_Type='Icon (link)', Action='Opens the file in a new browser tab.'), OK),
+        ('', spec(Field_Name='↓ Download', Field_Type='Icon (link)', Action='Downloads the file with its name.'), OK),
       ],
     },
   ],
@@ -579,6 +600,7 @@ PENDING = [
  ('LP-10', 'Module 6', 'Sl. No 18 – what View status and Go to Simulator open; when Unfreeze is enabled; why Charges “Collected” shows a minus value (₹-11,328) and Due is twice the processing fee; Drawing Power decimals (₹12,00,003.0765 in UAT – the prototype now shows Total Value Pledged × LTV with 4 decimals).'),
  ('LP-11', 'Module 6', 'Sl. No 19 – 21 – Approvals list with requests; Disbursement status values and Date; Repayment Schedule layout; Collateral transaction types other than Pledge (release, liquidation …) and their statuses; why the download shows Funding Percentage 0.75 while the screen shows “-”.'),
  ('LP-12', 'Module 6', 'Sl. No 23 – what Part-A and Part-B each hold; why COLLATERAL RELEASE is charged at sanction; the Statement of Accounts / Holding Statements file format; when Foreclosure Statements is enabled.'),
+ ('LP-13', 'Module 6', 'Sl. No 24 – 25 – what the ⓘ next to the liveness Location shows; the video card has no preview in UAT (shows its file name) – keep or fix?'),
 ]
 COMPLETED = []
 TO_IMPLEMENT = []

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lms.css?v=9">
-<link rel="stylesheet" href="app.css?v=43">
+<link rel="stylesheet" href="app.css?v=44">
 </head>
 <body class="app">
 <aside class="sb" id="sb">
@@ -88,11 +88,15 @@
     <div class="lv-p" data-p="5" hidden>
       <section class="pv-c"><h2>Personal Details</h2><div class="lv-g" id="lv-kyc"></div></section>
       <section class="pv-c"><h2>Declarations</h2><div class="lv-g" id="lv-dec"></div></section>
+      <section class="pv-c"><h2>Liveness Check - Photo</h2><div class="lv-g" id="lv-liv"></div></section>
+      <section class="pv-c"><h2>Bank Details</h2><div class="lv-g" id="lv-bank"></div></section>
+    </div>
+    <div class="lv-p" data-p="6" hidden><div class="lv-docs" id="lv-docs"></div>
     </div>
     <div class="lv-tip" id="lv-tip" role="tooltip" hidden></div>
   </main>
 </div>
-<script src="loan-data.js?v=4"></script>
+<script src="loan-data.js?v=5"></script>
 <script>
 (function () {   // DISC-539: loan page – Overview; DISC-541 Approvals, Disbursement & Repayments, Collateral; other tabs, ≡ actions, View status and Go to Simulator open Work in progress
   var $ = function (id) { return document.getElementById(id); }, inr = LMS_LOAN.inr;
@@ -106,14 +110,14 @@
   var cell = function (l, v, cls) { return '<div><span>' + l + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>'; };
   var TABS = ['Overview', 'Approvals', 'Disbursement & Repayments', 'Collateral', 'Transactions & Reports', 'KYC', 'Documents', 'Audit', 'Notes', 'Communication'];
   // DISC-541 / 543: Overview, Approvals, Disbursement & Repayments, Collateral, Transactions & Reports, KYC are built (URL ?tab=0…5 as in UAT); the other tabs open Work in progress
-  var q = new URLSearchParams(location.search), tab = /^[0-5]$/.test(q.get('tab')) ? +q.get('tab') : 0;
+  var q = new URLSearchParams(location.search), tab = /^[0-6]$/.test(q.get('tab')) ? +q.get('tab') : 0;
   $('lv-tabs').innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-i="' + i + '" data-t="' + t + '">' + esc(t) + '</button>'; }).join('');
   function showTab(i) {
     tab = i; [].forEach.call($('lv-tabs').children, function (b) { var on = +b.dataset.i === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     [].forEach.call(document.querySelectorAll('.lv-p'), function (p) { p.hidden = +p.dataset.p !== i; });
     history.replaceState(null, '', '?lan=' + encodeURIComponent(d.lan) + (i ? '&tab=' + i : ''));
   }
-  [].forEach.call($('lv-tabs').children, function (b) { b.addEventListener('click', function () { var i = +b.dataset.i; if (i > 5) location.href = wip('Loan – ' + b.dataset.t); else showTab(i); }); });
+  [].forEach.call($('lv-tabs').children, function (b) { b.addEventListener('click', function () { var i = +b.dataset.i; if (i > 6) location.href = wip('Loan – ' + b.dataset.t); else showTab(i); }); });
   [].forEach.call(document.querySelectorAll('.lv-ch'), function (g) { [].forEach.call(g.children, function (b) { b.addEventListener('click', function () {
     [].forEach.call(g.children, function (x) { x.classList.toggle('on', x === b); });
     [].forEach.call(document.querySelectorAll('.lv-s[data-g="' + g.dataset.g + '"]'), function (p) { p.hidden = p.dataset.s !== b.dataset.s; });
@@ -153,6 +157,23 @@
     cell('Permanent Address', tl(k2.perm)) + cell('Father\'s Name', k2.father) + cell('Mother\'s Name', k2.mother) + cell('Qualification', k2.qual) + cell('Occupation', k2.occ) +
     cell('Nature of Business', k2.nature) + cell('Monthly Income', k2.income) + cell('Financial Dependence', k2.dep) + cell('PAN and Aadhaar Name Match Score', k2.match);
   $('lv-dec').innerHTML = cell('Politically Exposed Person', k2.pep) + cell('FATCA (Tax Payer of India Only)', k2.fatca);
+  // DISC-544: KYC – Liveness Check (ⓘ on Location shows the coordinates – assumed, LP-13) and Bank Details
+  var lv = d.live, bk = d.bank;
+  $('lv-liv').innerHTML = cell('Aadhaar Face Match Score', lv.face) + cell('Photo Liveness Score', lv.score) + cell('OTP Validation Result', lv.otp) +
+    cell('Location', esc(lv.loc) + ' ' + INFO.replace('aria-label="Fee and GST"', 'aria-label="Location details"').replace('TIP', 'Latitude: ' + lv.lat + ' | Longitude: ' + lv.lng)) + cell('Completed At', lv.at);
+  $('lv-bank').innerHTML = cell('Bank Name', bk.name) + cell('Account Holder Name', esc(bk.holder)) + cell('Account Number', bk.acc) + cell('IFSC Code', bk.ifsc) + cell('Account Type', bk.type) +
+    cell('Branch Name', bk.branch) + cell('E-Mandate ID', bk.emandate) + cell('Start Date', bk.start) + cell('End Date', bk.end) + cell('Mandate Amount', inr(bk.mandate)) + cell('Aadhaar Beneficiary Name Match Score', bk.match);
+  // DISC-544: Documents – SAMPLE files only (docs/*): preview, file-type badge, name, upload time; eye opens the file in a new tab, ↓ downloads it
+  var t0 = d.start, DOCS = [['profile.png', 'profile.png', 'PNG', '21:32'], ['in.gov.uidai-ADHAR-SAMPLE.pdf', 'aadhaar.pdf', 'PDF', '21:32'], ['in.gov.pan-PANCR-SAMPLE.pdf', 'pan.pdf', 'PDF', '21:32'],
+    ['photo_verification.png', 'photo_verification.png', 'PNG', '21:33'], ['photo_verification.webm', 'photo_verification.webm', 'VID', '21:33'], ['sanction_letter.pdf', 'sanction_letter.pdf', 'PDF', '21:38'], ['agreement.pdf', 'agreement.pdf', 'PDF', '21:39']];
+  var EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', DL = '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
+  $('lv-docs').innerHTML = DOCS.map(function (x) {
+    var src = 'docs/' + x[1], prev = x[2] === 'PDF' ? '<img src="docs/thumb-' + x[1].replace('.pdf', '') + '.png" alt="' + x[0] + '">' : x[2] === 'PNG' ? '<img class="ctr" src="' + src + '" alt="' + x[0] + '">' :
+      '<span class="lv-noimg">' + x[0] + '</span>';   // the video has no preview image in UAT (its file name shows instead)
+    var ic = x[2] === 'VID' ? '<span class="lv-ft vid"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M10.5 9.5v5l4-2.5z" fill="#e5252a"/></svg></span>' : '<span class="lv-ft ' + x[2].toLowerCase() + '">' + x[2] + '</span>';
+    return '<div class="lv-doc"><div class="lv-pv">' + prev + '</div><div class="lv-df">' + ic + '<div class="lv-dn"><b title="' + x[0] + '">' + x[0] + '</b><span>' + x[3] + ' ' + t0 + '</span></div>' +
+      '<a class="lv-ic" href="' + src + '" target="_blank" rel="noopener" aria-label="View ' + x[0] + '">' + EYE + '</a><a class="lv-ic" href="' + src + '" download="' + x[0] + '" aria-label="Download ' + x[0] + '">' + DL + '</a></div></div>';
+  }).join('');
   showTab(tab);
   var ACTS = ['Disbursal', 'Repayment', 'Soft Freeze', 'Hard Freeze', 'Unfreeze', 'De-Pledge Assets', 'Liquidate Assets', 'Change ROI', 'Foreclose', 'Waive-off', 'Add Credit Note'];
   $('lv-dd').innerHTML = ACTS.map(function (a) { return '<button type="button"' + (a === 'Unfreeze' ? ' disabled' : '') + ' data-a="' + a + '">' + a + '</button>'; }).join('');
@@ -182,7 +203,7 @@
   }); });
   // (i) → tooltip "Fee: ₹… | GST: ₹…" under the icon, on hover or click
   var tip = $('lv-tip');
-  function show(b) { var r = b.getBoundingClientRect(); tip.textContent = b.dataset.tip; tip.hidden = false; tip.style.left = (r.left + window.scrollX - 10) + 'px'; tip.style.top = (r.bottom + window.scrollY + 8) + 'px'; }
+  function show(b) { var r = b.getBoundingClientRect(); tip.textContent = b.dataset.tip; tip.hidden = false; tip.style.left = Math.max(8, Math.min(r.left - 10, document.documentElement.clientWidth - tip.offsetWidth - 16)) + window.scrollX + 'px'; tip.style.top = (r.bottom + window.scrollY + 8) + 'px'; }
   [].forEach.call(document.querySelectorAll('.lv-i'), function (b) {
     b.addEventListener('mouseenter', function () { show(b); }); b.addEventListener('mouseleave', function () { tip.hidden = true; });
     b.addEventListener('focus', function () { show(b); }); b.addEventListener('blur', function () { tip.hidden = true; });

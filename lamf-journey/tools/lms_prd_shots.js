@@ -129,6 +129,9 @@ const PROD = { code: 'LAMF20261103', name: 'TEST Product SCCL', desc: 'This is T
   await p.click('.lv-ch[data-g="tr"] [data-s="1"]'); await el('#lv-rep', 'l23-reports'); await p.click('#lv-rh'); await el('#lv-rep', 'l23-reports-shut'); await p.click('#lv-rh');
   await p.click('.lv-ch[data-g="tr"] [data-s="2"]'); await el('.lv-s[data-g="tr"][data-s="2"] .tb-wrap', 'l23-mtd');
   await go('loan-view.html?lan=SCCLMF20261100043&tab=5'); await shot('l24-kyc'); await el('.lv-p[data-p="5"] .pv-c >> nth=0', 'l24-personal'); await el('.lv-p[data-p="5"] .pv-c >> nth=1', 'l24-decl');
+  await el('.lv-p[data-p="5"] .pv-c >> nth=2', 'l24-liv'); await el('.lv-p[data-p="5"] .pv-c >> nth=3', 'l24-bank');
+  await p.hover('#lv-liv .lv-i'); await area('#lv-liv .lv-i', 'l24-loc', -260, -40, 420, 110); await p.mouse.move(5, 5);
+  await go('loan-view.html?lan=SCCLMF20261100043&tab=6'); await p.waitForTimeout(300); await shot('l25-docs'); await el('.lv-doc >> nth=1', 'l25-card');
   await b.close();
   console.log('LMS PRD shots:', fs.readdirSync(OUT).length);
 })();

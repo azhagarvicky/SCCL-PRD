@@ -49,6 +49,12 @@ window.LMS_LOAN = (function () {
         father: 'Sample Father', mother: 'Sample Mother', qual: ['High School', 'Graduate', 'Post Graduate'][n % 3], occ: ['Salaried', 'Self Employed', 'Business'][n % 3],
         nature: ['Agriculture', 'IT Services', 'Manufacturing', 'Retail'][n % 4], income: ['Up to Rs. 5 Lakhs', 'Rs. 5 - 10 Lakhs', 'Above Rs. 10 Lakhs'][n % 3],
         dep: 'No', match: 100, pep: 'No', fatca: 'Yes' },
+      // DISC-544: Liveness Check – Photo and Bank Details (sample); mandate amount = 2 × sanction (product “2 time(s) of Sanction amount”)
+      live: { face: 80 + n % 15, score: (95 + (n % 7) / 2.13).toFixed(2), otp: 'SUCCESS', loc: 'Tamil Nadu, 6000' + (10 + n % 80), lat: (13 + (n % 9) / 100).toFixed(4), lng: (80.2 + (n % 7) / 100).toFixed(4),
+        at: r[5].replace(/\//g, '-') + ' 21:33:0' + (n % 10) },
+      bank: { name: 'Sample Bank', holder: r[2], acc: '5010' + r[0].slice(-8), ifsc: 'SMPL000' + r[0].slice(-4), type: 'SAVINGS', branch: 'SAMPLE BRANCH',
+        emandate: 'ENA' + r[5].split('/').reverse().join('').slice(2) + utr(R).slice(8) + utr(R).slice(8) + utr(R).slice(8), start: r[5].replace(/\//g, '-'),
+        end: r[5].replace(/\//g, '-').replace(/\d{4}$/, function (y) { return +y + TENURE / 12; }), mandate: 2 * r[4], match: 100 },
       post: [['Loan Charges against PLEDGE', 531], ['Opening Balance', 0], ['Loan Schedule Approval Posting of One Time Charges against PROCESSING FEE', fee + gst - 885],
              ['Loan Charges against STAMP DUTY', 236], ['Loan Charges against COLLATERAL RELEASE', 118]],
       txns: [{ id: utr(R).slice(8) + utr(R).slice(8, 10), type: 'Pledge', date: r[5], time: (1 + n % 11) + ':' + (10 + n) + ':00', ampm: 'PM', status: 'Success' }] };
