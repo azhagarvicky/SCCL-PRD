@@ -404,7 +404,7 @@ MODULES = [
  },
  {
   'title': 'Module 6 – Loans',
-  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page (Overview, ≡ actions)',
+  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page: Overview (≡ actions) · Approvals · Disbursement & Repayments · Collateral',
   'rows': [
     {
       'sl': '17', 'shot': img('l17-active'),
@@ -429,7 +429,7 @@ MODULES = [
     {
       'sl': '18', 'shot': img('l18-loan'),
       'func': 'Ops user viewing one loan',
-      'desc': ('<p>Opened by clicking a loan in the list. The title row and the tabs stay at the top while the page scrolls. Only the Overview tab is described here; the other tabs and the ≡ actions are separate screens.</p>'
+      'desc': ('<p>Opened by clicking a loan in the list. The title row and the tabs stay at the top while the page scrolls. Tabs open in the same page (URL ?tab=0 Overview, 1 Approvals, 2 Disbursement & Repayments, 3 Collateral – Sl. No 19 – 21); the other tabs and the ≡ actions are separate screens.</p>'
                + screen_content([('Title', '“LAN Number: {LAN}” · “Active” pill · “No Risk” · “View status” · “Go to Simulator”'),
                    ('Tabs', '“Overview” · “Approvals” · “Disbursement & Repayments” · “Collateral” · “Transactions & Reports” · “KYC” · “Documents” · “Audit” · “Notes” · “Communication”'),
                    ('Loan Details', '“LSP” · “Sanctioned Amount” · “Drawing Power” · “Disbursed Amount” · “Repaid Amount” · “Principal Outstanding” · “Available for Disbursement” · “Utilized Drawing Power” · “Repayments” · “Deduction Date” · “Repayment Type” · “Disbursement Type” · “Rate of Interest” · “Processing Fee” · “Tenure” · “Product Name” · “Application Start Date” · “Application Submitted Date” · “Loan Start Date” · “Loan End Date”'),
@@ -453,6 +453,51 @@ MODULES = [
         (img('l18-coll'), spec(Field_Name='Collection Details', Field_Type='Card (read only)', Action='Collected / Due / Overdue for Interest, Principal and Charges.', Note='Charges Collected shows a minus value in UAT ' + pend('LP-10')), OK),
         (img('l18-client'), spec(Field_Name='Client Details', Field_Type='Card (read only)', Action='Client Name (capitals) is a link to the client page; Credit Score in green.'), OK),
         (img('l18-kfs'), spec(Field_Name='KFS Details', Field_Type='Card (read only)', Action='Charges of the product with GST; “-” when not applicable.'), OK),
+      ],
+    },
+    {
+      'sl': '19', 'shot': img('l19-approvals'),
+      'func': 'Ops user checking the approvals pending on this loan',
+      'desc': ('<p>Loan page → Approvals tab (URL ?tab=1). Lists the change requests of this loan waiting for approval.</p>'
+               + screen_content([('Empty', 'Icon · “No pending approvals for the application”')])),
+      'data': 'Pending requests of this LAN (none in the sample)',
+      'status': WIP,
+      'fields': [
+        (img('l19-approvals-empty'), spec(Field_Name='Approvals list', Field_Type='List', Condition='No pending request → icon and “No pending approvals for the application”. List layout with requests ' + pend('LP-11')), OK),
+      ],
+    },
+    {
+      'sl': '20', 'shot': img('l20-disb'),
+      'func': 'Ops user checking the disbursements, repayment schedule and prepayments of the loan',
+      'desc': ('<p>Loan page → Disbursement &amp; Repayments tab (URL ?tab=2) with three chips; Disbursement is open by default.</p>'
+               + screen_content([('Chips', '“Disbursement” · “Repayment Schedule” · “Prepayment”'), ('Disbursement columns', '“Sr. No.” · “Date” · “Amount” · “UTR Number” · “Status”'),
+                   ('Status', '“Initiated”'), ('Empty', '“No repayment schedule found” · “Customer has not made any prepayment”')])),
+      'data': 'Sr. No.: 1<br>Date: - (until disbursed)<br>Amount: ₹3,00,000<br>UTR Number: SIM-UTR-XXXXXXXX<br>Status: Initiated',
+      'status': WIP,
+      'fields': [
+        (states(('l20-chips', 'Disbursement'), ('l20-sched', 'Repayment Schedule'), ('l20-prepay', 'Prepayment')), spec(Field_Name='Disbursement / Repayment Schedule / Prepayment', Field_Type='Chips',
+            Prefilled_Value='Disbursement', Action='The open chip has a blue border and blue text; the others are grey.'), OK),
+        (img('l20-table'), spec(Field_Name='Disbursement table', Field_Type='Table (read only)',
+            Action='One row per disbursement request: Date “-” until it is disbursed, Amount, UTR Number (SIM-UTR-… in UAT), Status pill “Initiated”.',
+            Note='Other status values and when Date is filled ' + pend('LP-11')), OK),
+        ('', spec(Field_Name='Repayment Schedule', Field_Type='Table', Condition='No schedule yet → icon and “No repayment schedule found”. Schedule layout ' + pend('LP-11')), OK),
+        ('', spec(Field_Name='Prepayment', Field_Type='Table', Condition='No prepayment → icon and “Customer has not made any prepayment”.'), OK),
+      ],
+    },
+    {
+      'sl': '21', 'shot': img('l21-coll'),
+      'func': 'Ops user checking the mutual fund units pledged for the loan',
+      'desc': ('<p>Loan page → Collateral tab (URL ?tab=3) with the chips Overview (default) and History.</p>'
+               + screen_content([('Chips', '“Overview” · “History”'), ('Summary', '“Total Value Pledged” · “Aggregate LTV”'), ('CTA', '“Download”'),
+                   ('Columns', '“No.” · “Scheme Name” · “Type” · “LTV” · “Funding Percentage” · “ISIN Number” · “Folio No.” · “Market Value” · “Net Asset Value” “(As of DD-MM-YYYY HH:MM)” · “NAV at Pledge”')])),
+      'data': 'Total Value Pledged: ₹16,00,003.3256<br>Aggregate LTV: 75.000%<br>Type: Mutual funds<br>LTV: 75%<br>Funding Percentage: -<br>ISIN / Folio: (sample)<br>NAV: ₹4,185.8297 (As of DD-MM-YYYY HH:MM)',
+      'status': WIP,
+      'fields': [
+        (img('l21-sum'), spec(Field_Name='Total Value Pledged / Aggregate LTV', Field_Type='Text', Value_Type='System generated',
+            Action='Total market value of the pledged units (4 decimals) and the LTV (3 decimals). Drawing Power on the Overview = Total Value Pledged × LTV.'), OK),
+        ('', spec(Field_Name='Download', Field_Type='CTA (Button)', Action='Downloads the collateral list ' + pend('LP-11')), OK),
+        (img('l21-table'), spec(Field_Name='Collateral table', Field_Type='Table (read only)', Action='One row per pledged scheme; scrolls sideways. Market Value and NAV with 4 decimals; NAV shows its date and time.'), OK),
+        ('', spec(Field_Name='History', Field_Type='Chip', Action='Pledge / release history ' + pend('LP-11')), OK),
       ],
     },
   ],
@@ -480,7 +525,8 @@ PENDING = [
  ('LP-07', 'LOS', 'INT-L01 / L02 – default tenure on the LOS Application summary (prototype: the maximum); Credit Limit and Processing Fee on the LMS product’s offer card.'),
  ('LP-08', 'Module 6', 'Sl. No 17 – empty text of the In Default chip (prototype: “No in default application”); Risk Level values; what “Generated” shows.'),
  ('LP-09', 'Module 6', 'Sl. No 18 – the other loan tabs (Approvals … Communication) and each ≡ action flow – screenshots to be shared.'),
- ('LP-10', 'Module 6', 'Sl. No 18 – what View status and Go to Simulator open; when Unfreeze is enabled; why Charges “Collected” shows a minus value (₹-11,328) and Due is twice the processing fee; Drawing Power decimals (₹12,00,003.0765 in UAT).'),
+ ('LP-10', 'Module 6', 'Sl. No 18 – what View status and Go to Simulator open; when Unfreeze is enabled; why Charges “Collected” shows a minus value (₹-11,328) and Due is twice the processing fee; Drawing Power decimals (₹12,00,003.0765 in UAT – the prototype now shows Total Value Pledged × LTV with 4 decimals).'),
+ ('LP-11', 'Module 6', 'Sl. No 19 – 21 – Approvals list with requests; Disbursement status values and Date; Repayment Schedule layout; Collateral Download format, History chip and the columns after “NAV at Pledge”.'),
 ]
 COMPLETED = []
 TO_IMPLEMENT = []
