@@ -517,3 +517,24 @@ button.cp-next { font: inherit; font-weight: 700; font-size: 16px; cursor: point
 button.lv-dl { border: 0; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
 .ct-h { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
 .ct-h h1 { font-size: 18px; font-weight: 500; margin: 0 0 0 10px; }
+/* DISC-543: Transactions & Reports (Part-A / Part-B ledger, Reports cards, MTD Interest) and KYC */
+.lv-part { font-size: 15px; font-weight: 600; margin: 4px 0 18px; }
+.lv-led { margin-bottom: 30px; }
+.lv-led td:nth-child(2) { width: 50%; }
+.lv-rep { border: 1px solid #ececef; border-radius: 8px; padding: 0 16px 16px; }
+.lv-rep.shut { padding-bottom: 0; }
+.lv-rh { display: flex; width: 100%; justify-content: space-between; align-items: center; border: 0; background: none; font: inherit; font-size: 15.5px; font-weight: 600; padding: 20px 0 16px; cursor: pointer; color: #111; }
+.lv-rh svg { width: 18px; height: 18px; fill: none; stroke: #111; stroke-width: 1.8; transition: transform .15s; }
+.lv-rep.shut .lv-rh svg { transform: rotate(180deg); }
+.lv-rg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.lv-rg[hidden] { display: none; }
+.lv-rc { border: 1px solid #ececef; border-radius: 8px; padding: 14px 12px 18px; }
+.lv-rc svg { width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.6; stroke-linejoin: round; }
+.lv-rc p { font-size: 15px; margin: 12px 0 24px; }
+.lv-rd { margin-left: 16px; color: var(--blue); font-weight: 600; font-size: 15px; text-decoration: none; border: 0; background: none; font-family: inherit; padding: 0; }
+.lv-rd:disabled { color: #a3a7b0; cursor: default; }
+.lv-tr { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.lv-g > div { min-width: 0; }
+.lv-g b .lv-tr { font-size: inherit; color: inherit; margin: 0; }
+@media (max-width: 900px) { .lv-rg { grid-template-columns: 1fr; } }
+.lv-g b .lv-tr { min-width: 0; flex: 1; }

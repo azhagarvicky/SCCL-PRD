@@ -25,6 +25,8 @@ LMS_SCREENS = [
     ("14) Loan page – Disbursement & Repayments", "lms-app/loan-view.html?lan=SCCLMF20261100038&tab=2"),
     ("15) Loan page – Collateral (Overview, History, Download)", "lms-app/loan-view.html?lan=SCCLMF20261100038&tab=3"),
     ("16) Collateral transaction – View Details (Pledge)", "lms-app/collateral-txn.html?lan=SCCLMF20261100038"),
+    ("17) Loan page – Transactions & Reports (Transaction, Reports, MTD Interest)", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=4"),
+    ("18) Loan page – KYC", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=5"),
 ]
 
 

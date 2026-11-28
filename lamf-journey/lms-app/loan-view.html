@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lms.css?v=9">
-<link rel="stylesheet" href="app.css?v=42">
+<link rel="stylesheet" href="app.css?v=43">
 </head>
 <body class="app">
 <aside class="sb" id="sb">
@@ -75,10 +75,24 @@
         <div class="tb-wrap"><table class="tb lv-tb"><thead><tr><th>No.</th><th>Scheme Name</th><th>Type</th><th>LTV</th><th>Funding Percentage</th><th>ISIN Number</th><th>Folio No.</th><th class="r">Market Value</th><th class="r">Net Asset Value</th><th class="r">NAV at Pledge</th><th class="r">Submitted Units</th><th class="r">Pledged Units</th><th>Status</th></tr></thead><tbody id="lv-hold"></tbody></table></div></div>
       <div class="lv-s" data-g="co" data-s="1" hidden><div class="tb-wrap"><table class="tb lv-tb lv-hist"><thead><tr><th>Date</th><th>Transaction Type</th><th>Status</th><th></th></tr></thead><tbody id="lv-txn"></tbody></table></div></div>
     </div>
+    <div class="lv-p" data-p="4" hidden>
+      <div class="lv-ch" data-g="tr"><button type="button" class="on" data-s="0">Transaction</button><button type="button" data-s="1">Reports</button><button type="button" data-s="2">MTD Interest</button></div>
+      <div class="lv-s" data-g="tr" data-s="0"><h3 class="lv-part">Part-A</h3>
+        <div class="tb-wrap"><table class="tb lv-tb lv-led"><thead><tr><th>Date</th><th>Transaction Details</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th><th>DR/CR</th></tr></thead><tbody id="lv-pa"></tbody></table></div>
+        <h3 class="lv-part">Part-B</h3>
+        <div class="tb-wrap"><table class="tb lv-tb lv-led"><thead><tr><th>Date</th><th>Transaction Details</th><th>Debit</th><th>Credit</th><th class="r">Balance</th><th>DR/CR</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="lv-s" data-g="tr" data-s="1" hidden><section class="lv-rep" id="lv-rep"><button type="button" class="lv-rh" id="lv-rh" aria-expanded="true">Reports<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+        <div class="lv-rg" id="lv-rg"><div class="lv-rc"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M9 12.5h6M9 15.5h6"/></svg><p>Statement of Accounts</p><a class="lv-rd" href="#" data-todo="Loan – Reports – Statement of Accounts">Download</a></div><div class="lv-rc"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M9 12.5h6M9 15.5h6"/></svg><p>Foreclosure Statements</p><button type="button" class="lv-rd" disabled>Download</button></div><div class="lv-rc"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M9 12.5h6M9 15.5h6"/></svg><p>Holding Statements</p><a class="lv-rd" href="#" data-todo="Loan – Reports – Holding Statements">Download</a></div></div></section></div>
+      <div class="lv-s" data-g="tr" data-s="2" hidden><div class="tb-wrap"><table class="tb lv-tb"><thead><tr><th>Date</th><th class="r">Outstanding Amount</th><th class="r">Interest Rate</th><th class="r">Interest Amount</th></tr></thead><tbody id="lv-mtd"></tbody></table></div></div>
+    </div>
+    <div class="lv-p" data-p="5" hidden>
+      <section class="pv-c"><h2>Personal Details</h2><div class="lv-g" id="lv-kyc"></div></section>
+      <section class="pv-c"><h2>Declarations</h2><div class="lv-g" id="lv-dec"></div></section>
+    </div>
     <div class="lv-tip" id="lv-tip" role="tooltip" hidden></div>
   </main>
 </div>
-<script src="loan-data.js?v=3"></script>
+<script src="loan-data.js?v=4"></script>
 <script>
 (function () {   // DISC-539: loan page – Overview; DISC-541 Approvals, Disbursement & Repayments, Collateral; other tabs, ≡ actions, View status and Go to Simulator open Work in progress
   var $ = function (id) { return document.getElementById(id); }, inr = LMS_LOAN.inr;
@@ -91,15 +105,15 @@
   var tipd = function (o) { return esc(o.v) + ' ' + INFO.replace('TIP', esc(o.t)); };
   var cell = function (l, v, cls) { return '<div><span>' + l + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>'; };
   var TABS = ['Overview', 'Approvals', 'Disbursement & Repayments', 'Collateral', 'Transactions & Reports', 'KYC', 'Documents', 'Audit', 'Notes', 'Communication'];
-  // DISC-541: Overview, Approvals, Disbursement & Repayments, Collateral are built (URL ?tab=0…3 as in UAT); the other tabs open Work in progress
-  var q = new URLSearchParams(location.search), tab = /^[0-3]$/.test(q.get('tab')) ? +q.get('tab') : 0;
+  // DISC-541 / 543: Overview, Approvals, Disbursement & Repayments, Collateral, Transactions & Reports, KYC are built (URL ?tab=0…5 as in UAT); the other tabs open Work in progress
+  var q = new URLSearchParams(location.search), tab = /^[0-5]$/.test(q.get('tab')) ? +q.get('tab') : 0;
   $('lv-tabs').innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-i="' + i + '" data-t="' + t + '">' + esc(t) + '</button>'; }).join('');
   function showTab(i) {
     tab = i; [].forEach.call($('lv-tabs').children, function (b) { var on = +b.dataset.i === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     [].forEach.call(document.querySelectorAll('.lv-p'), function (p) { p.hidden = +p.dataset.p !== i; });
     history.replaceState(null, '', '?lan=' + encodeURIComponent(d.lan) + (i ? '&tab=' + i : ''));
   }
-  [].forEach.call($('lv-tabs').children, function (b) { b.addEventListener('click', function () { var i = +b.dataset.i; if (i > 3) location.href = wip('Loan – ' + b.dataset.t); else showTab(i); }); });
+  [].forEach.call($('lv-tabs').children, function (b) { b.addEventListener('click', function () { var i = +b.dataset.i; if (i > 5) location.href = wip('Loan – ' + b.dataset.t); else showTab(i); }); });
   [].forEach.call(document.querySelectorAll('.lv-ch'), function (g) { [].forEach.call(g.children, function (b) { b.addEventListener('click', function () {
     [].forEach.call(g.children, function (x) { x.classList.toggle('on', x === b); });
     [].forEach.call(document.querySelectorAll('.lv-s[data-g="' + g.dataset.g + '"]'), function (p) { p.hidden = p.dataset.s !== b.dataset.s; });
@@ -125,6 +139,20 @@
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
   if (q.get('sub') === '1') document.querySelector('.lv-ch[data-g="co"] [data-s="1"]').click();   // back from the transaction details → History open
+  // DISC-543: Transactions & Reports – Part-A ledger (running balance, DR), Reports cards (collapsible), MTD Interest (one row per day this month); KYC
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var dmy = function (t) { var a = t.split('/'); return a[0] + '-' + MON[+a[1] - 1] + '-' + a[2]; }, bal = 0;
+  $('lv-pa').innerHTML = d.post.map(function (x) { bal += x[1]; return '<tr><td>' + dmy(d.start) + '</td><td>' + x[0] + '</td><td class="r">' + inr(x[1]) + '</td><td class="r">' + inr(0) + '</td><td class="r">' + inr(bal) + '</td><td>DR</td></tr>'; }).join('');
+  var mtd = [], sd = d.start.split('/'), day = +sd[1] === 11 ? +sd[0] : 1;
+  for (var k = day; k <= 28; k++) mtd.push('<tr><td>' + (k < 10 ? '0' : '') + k + '-Nov-2026</td><td class="r">' + inr(0) + '</td><td class="r">' + d.roi + '</td><td class="r">' + inr(0) + '</td></tr>');
+  $('lv-mtd').innerHTML = mtd.join('');
+  $('lv-rh').addEventListener('click', function () { var open = $('lv-rg').hidden; $('lv-rg').hidden = !open; this.setAttribute('aria-expanded', open); $('lv-rep').classList.toggle('shut', !open); });
+  var k2 = d.kyc, tl = function (v) { return '<span class="lv-tr" title="' + esc(v) + '">' + esc(v) + '</span>'; };
+  $('lv-kyc').innerHTML = cell('Client Name', '<a class="lv-a" href="' + wip('Clients – ' + d.client) + '">' + esc(d.client.toUpperCase()) + '</a>') + cell('Client Id', k2.id) + cell('Email Id', esc(d.mail)) + cell('Contact Number', d.phone) +
+    cell('PAN', d.pan) + cell('Date of Birth', k2.dob) + cell('Gender', k2.gender) + cell('Aadhaar Number', k2.aadhaar) + cell('Purpose of Loan', k2.purpose) + cell('Current Address', tl(k2.cur)) +
+    cell('Permanent Address', tl(k2.perm)) + cell('Father\'s Name', k2.father) + cell('Mother\'s Name', k2.mother) + cell('Qualification', k2.qual) + cell('Occupation', k2.occ) +
+    cell('Nature of Business', k2.nature) + cell('Monthly Income', k2.income) + cell('Financial Dependence', k2.dep) + cell('PAN and Aadhaar Name Match Score', k2.match);
+  $('lv-dec').innerHTML = cell('Politically Exposed Person', k2.pep) + cell('FATCA (Tax Payer of India Only)', k2.fatca);
   showTab(tab);
   var ACTS = ['Disbursal', 'Repayment', 'Soft Freeze', 'Hard Freeze', 'Unfreeze', 'De-Pledge Assets', 'Liquidate Assets', 'Change ROI', 'Foreclose', 'Waive-off', 'Add Credit Note'];
   $('lv-dd').innerHTML = ACTS.map(function (a) { return '<button type="button"' + (a === 'Unfreeze' ? ' disabled' : '') + ' data-a="' + a + '">' + a + '</button>'; }).join('');

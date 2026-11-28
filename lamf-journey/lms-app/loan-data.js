@@ -42,6 +42,15 @@ window.LMS_LOAN = (function () {
       mail: first + '.sample@example.com', phone: '+9198765' + r[0].slice(-5),
       pledged: mv, dp: mv * 0.75, hold: hold, disb: disb, navAsOf: '28-11-2026 08:01',
       // DISC-542: collateral history – one Pledge transaction on the application start date (sample time); id used in the details link
+      // DISC-543: KYC (sample) and the charge postings of Part-A (they add up to the Processing Fee shown on the Overview)
+      kyc: { id: 'A0000000' + r[0].slice(-2), dob: ['10/07/1990', '22/03/1987', '05/12/1994', '18/09/1982'][n % 4], gender: /Priya|Meena|Divya|Lakshmi/.test(r[2]) ? 'Female' : 'Male',
+        aadhaar: 'xxxxxxxx' + (1000 + n * 37 % 9000), purpose: ['Home Renovation', 'Education', 'Business Expansion', 'Medical'][n % 4],
+        cur: n + '/12, Sample Street, Sample Nagar, Chennai, Tamil Nadu - 600001', perm: n + '/12, Sample Street, Sample Nagar, Chennai, Tamil Nadu - 600001',
+        father: 'Sample Father', mother: 'Sample Mother', qual: ['High School', 'Graduate', 'Post Graduate'][n % 3], occ: ['Salaried', 'Self Employed', 'Business'][n % 3],
+        nature: ['Agriculture', 'IT Services', 'Manufacturing', 'Retail'][n % 4], income: ['Up to Rs. 5 Lakhs', 'Rs. 5 - 10 Lakhs', 'Above Rs. 10 Lakhs'][n % 3],
+        dep: 'No', match: 100, pep: 'No', fatca: 'Yes' },
+      post: [['Loan Charges against PLEDGE', 531], ['Opening Balance', 0], ['Loan Schedule Approval Posting of One Time Charges against PROCESSING FEE', fee + gst - 885],
+             ['Loan Charges against STAMP DUTY', 236], ['Loan Charges against COLLATERAL RELEASE', 118]],
       txns: [{ id: utr(R).slice(8) + utr(R).slice(8, 10), type: 'Pledge', date: r[5], time: (1 + n % 11) + ':' + (10 + n) + ':00', ampm: 'PM', status: 'Success' }] };
   }
   return { inr: inr, all: function () { return L.map(get); }, find: function (lan) { for (var i = 0; i < L.length; i++) if (L[i][0] === lan) return get(L[i]); return null; } };
