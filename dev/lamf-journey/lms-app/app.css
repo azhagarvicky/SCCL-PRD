@@ -538,3 +538,22 @@ button.lv-dl { border: 0; font: inherit; font-weight: 600; font-size: 14px; curs
 .lv-g b .lv-tr { font-size: inherit; color: inherit; margin: 0; }
 @media (max-width: 900px) { .lv-rg { grid-template-columns: 1fr; } }
 .lv-g b .lv-tr { min-width: 0; flex: 1; }
+/* DISC-544: loan Documents tab – file cards (preview, type badge, name, time, view / download) */
+.lv-docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 20px; }
+.lv-doc { border-radius: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); background: #fff; overflow: hidden; }
+.lv-pv { height: 136px; background: #ececef; overflow: hidden; display: flex; align-items: flex-start; }
+.lv-pv img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.lv-noimg { font-size: 15px; padding: 6px 10px; color: #111; }
+.lv-df { display: flex; align-items: center; gap: 12px; padding: 14px 14px 16px; }
+.lv-ft { flex: none; width: 30px; height: 36px; border-radius: 4px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; font: 700 9.5px Arial; color: #fff; box-sizing: border-box; }
+.lv-ft.png { background: #21b15b; } .lv-ft.pdf { background: #e5252a; }
+.lv-ft.vid { background: #e5252a; align-items: center; padding: 0; }
+.lv-ft.vid svg { width: 18px; height: 18px; fill: #fff; stroke: none; }
+.lv-dn { flex: 1; min-width: 0; }
+.lv-dn b { display: block; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-dn span { font-size: 12.5px; color: #8a8f9c; }
+.lv-ic { flex: none; color: #333; display: flex; }
+.lv-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lv-ic:hover { color: var(--blue); }
+@media (max-width: 1100px) { .lv-docs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lv-pv img.ctr { object-position: center 35%; }
