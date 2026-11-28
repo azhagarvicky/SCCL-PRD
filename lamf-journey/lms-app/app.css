@@ -509,3 +509,11 @@ button.cp-next { font: inherit; font-weight: 700; font-size: 16px; cursor: point
 .lv-sum .lv-sp { flex: 1; }
 .lv-dl { background: var(--blue); color: #fff; border-radius: 6px; padding: 9px 12px; font-weight: 600; font-size: 14px; text-decoration: none; }
 .lv-dl:hover { background: var(--blue-d); }
+/* DISC-542: collateral Status pills, History table, pledge transaction details page */
+.lv-ok { background: #e8f7ee; color: #0a8a3a; font-size: 11.5px; }
+.lv-vd { color: var(--blue); font-weight: 600; text-decoration: none; }
+.lv-vd:hover { text-decoration: underline; }
+.lv-hist td:nth-child(2) { width: 60%; }
+button.lv-dl { border: 0; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.ct-h { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.ct-h h1 { font-size: 18px; font-weight: 500; margin: 0 0 0 10px; }

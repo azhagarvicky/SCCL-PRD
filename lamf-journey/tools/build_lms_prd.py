@@ -404,7 +404,7 @@ MODULES = [
  },
  {
   'title': 'Module 6 – Loans',
-  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page: Overview (≡ actions) · Approvals · Disbursement & Repayments · Collateral',
+  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page: Overview (≡ actions) · Approvals · Disbursement & Repayments · Collateral (Overview / History / Download) · Collateral transaction',
   'rows': [
     {
       'sl': '17', 'shot': img('l17-active'),
@@ -489,15 +489,30 @@ MODULES = [
       'func': 'Ops user checking the mutual fund units pledged for the loan',
       'desc': ('<p>Loan page → Collateral tab (URL ?tab=3) with the chips Overview (default) and History.</p>'
                + screen_content([('Chips', '“Overview” · “History”'), ('Summary', '“Total Value Pledged” · “Aggregate LTV”'), ('CTA', '“Download”'),
-                   ('Columns', '“No.” · “Scheme Name” · “Type” · “LTV” · “Funding Percentage” · “ISIN Number” · “Folio No.” · “Market Value” · “Net Asset Value” “(As of DD-MM-YYYY HH:MM)” · “NAV at Pledge”')])),
+                   ('Columns', '“No.” · “Scheme Name” · “Type” · “LTV” · “Funding Percentage” · “ISIN Number” · “Folio No.” · “Market Value” · “Net Asset Value” “(As of DD-MM-YYYY HH:MM)” · “NAV at Pledge” · “Submitted Units” · “Pledged Units” · “Status” (“SUCCESS”)'),
+                   ('History columns', '“Date” · “Transaction Type” · “Status” (“Success”) · “View Details”'), ('Download file', 'collateral_details_{LAN}.csv')])),
       'data': 'Total Value Pledged: ₹16,00,003.3256<br>Aggregate LTV: 75.000%<br>Type: Mutual funds<br>LTV: 75%<br>Funding Percentage: -<br>ISIN / Folio: (sample)<br>NAV: ₹4,185.8297 (As of DD-MM-YYYY HH:MM)',
       'status': WIP,
       'fields': [
         (img('l21-sum'), spec(Field_Name='Total Value Pledged / Aggregate LTV', Field_Type='Text', Value_Type='System generated',
             Action='Total market value of the pledged units (4 decimals) and the LTV (3 decimals). Drawing Power on the Overview = Total Value Pledged × LTV.'), OK),
-        ('', spec(Field_Name='Download', Field_Type='CTA (Button)', Action='Downloads the collateral list ' + pend('LP-11')), OK),
-        (img('l21-table'), spec(Field_Name='Collateral table', Field_Type='Table (read only)', Action='One row per pledged scheme; scrolls sideways. Market Value and NAV with 4 decimals; NAV shows its date and time.'), OK),
-        ('', spec(Field_Name='History', Field_Type='Chip', Action='Pledge / release history ' + pend('LP-11')), OK),
+        ('', spec(Field_Name='Download', Field_Type='CTA (Button)', Action='Downloads collateral_details_{LAN}.csv (opens in Excel) – one row per scheme with the columns Scheme Name, Exchange (“\'-”), Type, LTV (0.75), Funding Percentage (0.75), ISIN Number, Folio No., Market Value (7 decimals), Net Asset Value, NAV at Pledge, Submitted Units, Pledged Units, Status (SUCCESS). No “No.” column.',
+            Note='In the file Funding Percentage is 0.75 while the screen shows “-”; the Exchange value has a leading apostrophe – as the live file ' + pend('LP-11')), OK),
+        (img('l21-table'), spec(Field_Name='Collateral table', Field_Type='Table (read only)', Action='One row per pledged scheme; scrolls sideways. Market Value and NAV with 4 decimals (NAV with its date and time), NAV at Pledge with 3 decimals, Submitted / Pledged Units with 3 decimals, Status pill “SUCCESS” in green.'), OK),
+        (img('l21-history'), spec(Field_Name='History', Field_Type='Chip + table', Action='One row per collateral transaction: Date (DD/MM/YYYY HH:MM AM/PM), Transaction Type (Pledge …), Status pill “Success”, “View Details” link → the transaction page (Sl. No 22).',
+            Note='Other transaction types / statuses ' + pend('LP-11')), OK),
+      ],
+    },
+    {
+      'sl': '22', 'shot': img('l22-txn'),
+      'func': 'Ops user viewing one collateral transaction',
+      'desc': ('<p>Collateral → History → View Details. ← goes back to the loan’s Collateral History.</p>'
+               + screen_content([('Title', '“DD/MM/YYYY, HH:MM:SS - Pledge” · “Success” pill'),
+                   ('Columns', '“Identifier” · “Scheme Name” · “Asset Type” · “ISIN” · “Folio” · “Exchange” · “Units Requested” · “Units Confirmed” · “Status”')])),
+      'data': 'Identifier: client mobile number (+91…)<br>Asset Type: Mutual funds<br>Exchange: -<br>Units Requested / Confirmed: 3 decimals<br>Status: Success',
+      'status': WIP,
+      'fields': [
+        (img('l22-table'), spec(Field_Name='Transaction table', Field_Type='Table (read only)', Action='One row per scheme in the transaction; Identifier is the client’s registered mobile number.'), OK),
       ],
     },
   ],
@@ -526,7 +541,7 @@ PENDING = [
  ('LP-08', 'Module 6', 'Sl. No 17 – empty text of the In Default chip (prototype: “No in default application”); Risk Level values; what “Generated” shows.'),
  ('LP-09', 'Module 6', 'Sl. No 18 – the other loan tabs (Approvals … Communication) and each ≡ action flow – screenshots to be shared.'),
  ('LP-10', 'Module 6', 'Sl. No 18 – what View status and Go to Simulator open; when Unfreeze is enabled; why Charges “Collected” shows a minus value (₹-11,328) and Due is twice the processing fee; Drawing Power decimals (₹12,00,003.0765 in UAT – the prototype now shows Total Value Pledged × LTV with 4 decimals).'),
- ('LP-11', 'Module 6', 'Sl. No 19 – 21 – Approvals list with requests; Disbursement status values and Date; Repayment Schedule layout; Collateral Download format, History chip and the columns after “NAV at Pledge”.'),
+ ('LP-11', 'Module 6', 'Sl. No 19 – 21 – Approvals list with requests; Disbursement status values and Date; Repayment Schedule layout; Collateral transaction types other than Pledge (release, liquidation …) and their statuses; why the download shows Funding Percentage 0.75 while the screen shows “-”.'),
 ]
 COMPLETED = []
 TO_IMPLEMENT = []

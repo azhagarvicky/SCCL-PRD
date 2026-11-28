@@ -33,14 +33,16 @@ window.LMS_LOAN = (function () {
     // collateral: total value pledged = sanction ÷ 75% LTV (plus paise); one scheme, or two (60 / 40) for every third loan
     var mv = r[4] / 0.75 + Math.round(R() * 50000) / 10000, parts = n % 3 ? [1] : [0.6, 0.4], hold = parts.map(function (p, k) {
       var sc = SCH[(n + k) % SCH.length], v = Math.round(mv * p * 10000) / 10000;
-      return { scheme: sc[0], isin: sc[1], nav: sc[2], navPledge: sc[2], ltv: 75, folio: String(10000000 + Math.floor(R() * 89999999)), value: v };
+      return { scheme: sc[0], isin: sc[1], nav: sc[2], navPledge: Math.round(sc[2] * 100) / 100, ltv: 75, folio: String(10000000 + Math.floor(R() * 89999999)), value: v, units: Math.round(v / sc[2] * 1000) / 1000, status: 'SUCCESS' };
     });
     // disbursement requests: 1 – 3, each a quarter of the sanction, status Initiated (not yet disbursed – Disbursed Amount stays ₹0)
     var disb = []; for (var k = 0; k < n % 3 + 1; k++) disb.push({ amount: Math.round(r[4] / 4), utr: utr(R), status: 'Initiated' });
     return { lan: r[0], product: r[1], productName: PROD[r[1]] || r[1], client: r[2], pan: r[3], sanction: r[4], start: r[5], lsp: r[6], score: r[7],
       end: endDate(r[5], TENURE), tenure: TENURE, roi: '10.5%', fee: fee, gst: gst, pf: fee + gst,
       mail: first + '.sample@example.com', phone: '+9198765' + r[0].slice(-5),
-      pledged: mv, dp: mv * 0.75, hold: hold, disb: disb, navAsOf: '28-11-2026 08:01' };
+      pledged: mv, dp: mv * 0.75, hold: hold, disb: disb, navAsOf: '28-11-2026 08:01',
+      // DISC-542: collateral history – one Pledge transaction on the application start date (sample time); id used in the details link
+      txns: [{ id: utr(R).slice(8) + utr(R).slice(8, 10), type: 'Pledge', date: r[5], time: (1 + n % 11) + ':' + (10 + n) + ':00', ampm: 'PM', status: 'Success' }] };
   }
   return { inr: inr, all: function () { return L.map(get); }, find: function (lan) { for (var i = 0; i < L.length; i++) if (L[i][0] === lan) return get(L[i]); return null; } };
 })();

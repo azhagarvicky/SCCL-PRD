@@ -121,7 +121,9 @@ const PROD = { code: 'LAMF20261103', name: 'TEST Product SCCL', desc: 'This is T
   await go('loan-view.html?lan=SCCLMF20261100038&tab=2'); await shot('l20-disb'); await el('.lv-ch[data-g="dr"]', 'l20-chips'); await el('.lv-s[data-g="dr"][data-s="0"] table', 'l20-table');
   await p.click('.lv-ch[data-g="dr"] [data-s="1"]'); await area('.lv-ch[data-g="dr"]', 'l20-sched', -10, -10, 1000, 200);
   await p.click('.lv-ch[data-g="dr"] [data-s="2"]'); await area('.lv-ch[data-g="dr"]', 'l20-prepay', -10, -10, 1000, 200);
-  await go('loan-view.html?lan=SCCLMF20261100043&tab=3'); await shot('l21-coll'); await el('.lv-sum', 'l21-sum'); await el('.lv-s[data-g="co"][data-s="0"] .tb-wrap', 'l21-table');
+  await go('loan-view.html?lan=SCCLMF20261100043&tab=3'); await shot('l21-coll'); await el('.lv-sum', 'l21-sum'); await p.evaluate(() => document.querySelector('.lv-s[data-g="co"] .tb-wrap').scrollLeft = 9999); await el('.lv-s[data-g="co"][data-s="0"] .tb-wrap', 'l21-table');
+  await p.click('.lv-ch[data-g="co"] [data-s="1"]'); await area('.lv-ch[data-g="co"]', 'l21-history', -10, -10, 1320, 220);
+  await p.click('.lv-vd'); await p.waitForTimeout(400); await shot('l22-txn'); await el('.tb-wrap', 'l22-table');
   await b.close();
   console.log('LMS PRD shots:', fs.readdirSync(OUT).length);
 })();
