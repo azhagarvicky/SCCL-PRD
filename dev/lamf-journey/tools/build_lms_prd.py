@@ -404,7 +404,7 @@ MODULES = [
  },
  {
   'title': 'Module 6 – Loans',
-  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page: Overview (≡ actions) · Approvals · Disbursement & Repayments · Collateral (Overview / History / Download) · Collateral transaction',
+  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page: Overview (≡ actions) · Approvals · Disbursement & Repayments · Collateral (Overview / History / Download) · Collateral transaction · Transactions & Reports · KYC',
   'rows': [
     {
       'sl': '17', 'shot': img('l17-active'),
@@ -429,7 +429,7 @@ MODULES = [
     {
       'sl': '18', 'shot': img('l18-loan'),
       'func': 'Ops user viewing one loan',
-      'desc': ('<p>Opened by clicking a loan in the list. The title row and the tabs stay at the top while the page scrolls. Tabs open in the same page (URL ?tab=0 Overview, 1 Approvals, 2 Disbursement & Repayments, 3 Collateral – Sl. No 19 – 21); the other tabs and the ≡ actions are separate screens.</p>'
+      'desc': ('<p>Opened by clicking a loan in the list. The title row and the tabs stay at the top while the page scrolls. Tabs open in the same page (URL ?tab=0 Overview, 1 Approvals, 2 Disbursement & Repayments, 3 Collateral, 4 Transactions & Reports, 5 KYC – Sl. No 19 – 24); the other tabs and the ≡ actions are separate screens.</p>'
                + screen_content([('Title', '“LAN Number: {LAN}” · “Active” pill · “No Risk” · “View status” · “Go to Simulator”'),
                    ('Tabs', '“Overview” · “Approvals” · “Disbursement & Repayments” · “Collateral” · “Transactions & Reports” · “KYC” · “Documents” · “Audit” · “Notes” · “Communication”'),
                    ('Loan Details', '“LSP” · “Sanctioned Amount” · “Drawing Power” · “Disbursed Amount” · “Repaid Amount” · “Principal Outstanding” · “Available for Disbursement” · “Utilized Drawing Power” · “Repayments” · “Deduction Date” · “Repayment Type” · “Disbursement Type” · “Rate of Interest” · “Processing Fee” · “Tenure” · “Product Name” · “Application Start Date” · “Application Submitted Date” · “Loan Start Date” · “Loan End Date”'),
@@ -515,6 +515,42 @@ MODULES = [
         (img('l22-table'), spec(Field_Name='Transaction table', Field_Type='Table (read only)', Action='One row per scheme in the transaction; Identifier is the client’s registered mobile number.'), OK),
       ],
     },
+    {
+      'sl': '23', 'shot': img('l23-txn'),
+      'func': 'Ops user checking the loan account postings, statements and month-to-date interest',
+      'desc': ('<p>Loan page → Transactions &amp; Reports tab (URL ?tab=4) with the chips Transaction (default), Reports and MTD Interest.</p>'
+               + screen_content([('Chips', '“Transaction” · “Reports” · “MTD Interest”'), ('Transaction', '“Part-A” · “Part-B”; columns “Date” · “Transaction Details” · “Debit” · “Credit” · “Balance” · “DR/CR”'),
+                   ('Part-A postings', '“Loan Charges against PLEDGE” · “Opening Balance” · “Loan Schedule Approval Posting of One Time Charges against PROCESSING FEE” · “Loan Charges against STAMP DUTY” · “Loan Charges against COLLATERAL RELEASE”'),
+                   ('Reports', '“Reports” (collapsible) · “Statement of Accounts” · “Foreclosure Statements” · “Holding Statements” · “Download”'),
+                   ('MTD Interest', '“Date” · “Outstanding Amount” · “Interest Rate” · “Interest Amount”')])),
+      'data': 'Date: DD-Mon-YYYY<br>PLEDGE ₹531 · PROCESSING FEE ₹10,443 · STAMP DUTY ₹236 · COLLATERAL RELEASE ₹118<br>Balance: ₹11,328 DR (= Processing Fee on the Overview)<br>MTD: ₹0 at 10.5%',
+      'status': WIP,
+      'fields': [
+        (img('l23-chips'), spec(Field_Name='Transaction / Reports / MTD Interest', Field_Type='Chips', Prefilled_Value='Transaction', Action='The open chip has a blue border and blue text.'), OK),
+        (img('l23-parta'), spec(Field_Name='Part-A', Field_Type='Table (read only)',
+            Action='Charge postings in order with a running Balance and DR/CR. The posted charges add up to the Processing Fee shown on the Overview (₹11,328 = PLEDGE 531 + PROCESSING FEE 10,443 + STAMP DUTY 236 + COLLATERAL RELEASE 118).',
+            Note='What Part-A and Part-B each hold; why COLLATERAL RELEASE is charged at sanction ' + pend('LP-12')), OK),
+        (img('l23-partb'), spec(Field_Name='Part-B', Field_Type='Table (read only)', Condition='Only the column headings when there are no entries.'), OK),
+        (states(('l23-reports', 'Open'), ('l23-reports-shut', 'Collapsed')), spec(Field_Name='Reports', Field_Type='Collapsible card',
+            Action='^ collapses / opens the card. Statement of Accounts and Holding Statements – Download (blue). Foreclosure Statements – Download grey (not clickable) for this loan.',
+            Note='File format of each statement and when Foreclosure Statements is enabled ' + pend('LP-12')), OK),
+        (img('l23-mtd'), spec(Field_Name='MTD Interest', Field_Type='Table (read only)', Action='One row per day of the current month from the loan start date: Outstanding Amount, Interest Rate (loan ROI), Interest Amount.'), OK),
+      ],
+    },
+    {
+      'sl': '24', 'shot': img('l24-kyc'),
+      'func': 'Ops user checking the KYC details captured in the application',
+      'desc': ('<p>Loan page → KYC tab (URL ?tab=5).</p>'
+               + screen_content([('Personal Details', '“Client Name” · “Client Id” · “Email Id” · “Contact Number” · “PAN” · “Date of Birth” · “Gender” · “Aadhaar Number” · “Purpose of Loan” · “Current Address” · “Permanent Address” · “Father\'s Name” · “Mother\'s Name” · “Qualification” · “Occupation” · “Nature of Business” · “Monthly Income” · “Financial Dependence” · “PAN and Aadhaar Name Match Score”'),
+                   ('Declarations', '“Politically Exposed Person” · “FATCA (Tax Payer of India Only)”')])),
+      'data': 'Client Id: A0000000NN<br>Aadhaar Number: xxxxxxxx + last 4 digits<br>Date of Birth: DD/MM/YYYY<br>Monthly Income: Up to Rs. 5 Lakhs …<br>Name Match Score: 100<br>PEP / FATCA: Yes / No',
+      'status': WIP,
+      'fields': [
+        (img('l24-personal'), spec(Field_Name='Personal Details', Field_Type='Card (read only)',
+            Action='Values from the LOS application. Client Name (capitals) links to the client page; Aadhaar is masked (last 4 digits only); a long address ends with “…” (full text on hover).'), OK),
+        (img('l24-decl'), spec(Field_Name='Declarations', Field_Type='Card (read only)', Action='The customer’s answers to the PEP and FATCA declarations in LOS.'), OK),
+      ],
+    },
   ],
  },
 ]
@@ -542,6 +578,7 @@ PENDING = [
  ('LP-09', 'Module 6', 'Sl. No 18 – the other loan tabs (Approvals … Communication) and each ≡ action flow – screenshots to be shared.'),
  ('LP-10', 'Module 6', 'Sl. No 18 – what View status and Go to Simulator open; when Unfreeze is enabled; why Charges “Collected” shows a minus value (₹-11,328) and Due is twice the processing fee; Drawing Power decimals (₹12,00,003.0765 in UAT – the prototype now shows Total Value Pledged × LTV with 4 decimals).'),
  ('LP-11', 'Module 6', 'Sl. No 19 – 21 – Approvals list with requests; Disbursement status values and Date; Repayment Schedule layout; Collateral transaction types other than Pledge (release, liquidation …) and their statuses; why the download shows Funding Percentage 0.75 while the screen shows “-”.'),
+ ('LP-12', 'Module 6', 'Sl. No 23 – what Part-A and Part-B each hold; why COLLATERAL RELEASE is charged at sanction; the Statement of Accounts / Holding Statements file format; when Foreclosure Statements is enabled.'),
 ]
 COMPLETED = []
 TO_IMPLEMENT = []

@@ -124,6 +124,11 @@ const PROD = { code: 'LAMF20261103', name: 'TEST Product SCCL', desc: 'This is T
   await go('loan-view.html?lan=SCCLMF20261100043&tab=3'); await shot('l21-coll'); await el('.lv-sum', 'l21-sum'); await p.evaluate(() => document.querySelector('.lv-s[data-g="co"] .tb-wrap').scrollLeft = 9999); await el('.lv-s[data-g="co"][data-s="0"] .tb-wrap', 'l21-table');
   await p.click('.lv-ch[data-g="co"] [data-s="1"]'); await area('.lv-ch[data-g="co"]', 'l21-history', -10, -10, 1320, 220);
   await p.click('.lv-vd'); await p.waitForTimeout(400); await shot('l22-txn'); await el('.tb-wrap', 'l22-table');
+  await go('loan-view.html?lan=SCCLMF20261100043&tab=4'); await shot('l23-txn'); await el('.lv-ch[data-g="tr"]', 'l23-chips');
+  await el('.lv-s[data-g="tr"][data-s="0"] .tb-wrap >> nth=0', 'l23-parta'); await el('.lv-s[data-g="tr"][data-s="0"] .tb-wrap >> nth=1', 'l23-partb');
+  await p.click('.lv-ch[data-g="tr"] [data-s="1"]'); await el('#lv-rep', 'l23-reports'); await p.click('#lv-rh'); await el('#lv-rep', 'l23-reports-shut'); await p.click('#lv-rh');
+  await p.click('.lv-ch[data-g="tr"] [data-s="2"]'); await el('.lv-s[data-g="tr"][data-s="2"] .tb-wrap', 'l23-mtd');
+  await go('loan-view.html?lan=SCCLMF20261100043&tab=5'); await shot('l24-kyc'); await el('.lv-p[data-p="5"] .pv-c >> nth=0', 'l24-personal'); await el('.lv-p[data-p="5"] .pv-c >> nth=1', 'l24-decl');
   await b.close();
   console.log('LMS PRD shots:', fs.readdirSync(OUT).length);
 })();
