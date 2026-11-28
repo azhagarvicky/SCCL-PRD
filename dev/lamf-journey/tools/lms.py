@@ -21,6 +21,9 @@ LMS_SCREENS = [
     ("10) Approvals – My Pending Approvals / All Approvals", "lms-app/approvals.html"),
     ("11) Loans – Active (LSP filter, All / Shortfall / In Default)", "lms-app/loans-active.html"),
     ("12) Loan page – Overview (≡ loan actions, fee tooltips)", "lms-app/loan-view.html?lan=SCCLMF20261100043"),
+    ("13) Loan page – Approvals", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=1"),
+    ("14) Loan page – Disbursement & Repayments", "lms-app/loan-view.html?lan=SCCLMF20261100038&tab=2"),
+    ("15) Loan page – Collateral", "lms-app/loan-view.html?lan=SCCLMF20261100038&tab=3"),
 ]
 
 

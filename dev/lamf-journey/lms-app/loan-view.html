@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lms.css?v=9">
-<link rel="stylesheet" href="app.css?v=40">
+<link rel="stylesheet" href="app.css?v=41">
 </head>
 <body class="app">
 <aside class="sb" id="sb">
@@ -53,16 +53,34 @@
       </div>
       <div class="pv-tabs lv-tabs" role="tablist" id="lv-tabs"></div>
     </div>
-    <section class="pv-c"><h2>Loan Details</h2><div class="lv-g" id="lv-loan"></div></section>
-    <section class="pv-c"><h2>Collection Details</h2><div class="lv-g" id="lv-coll"></div></section>
-    <section class="pv-c"><h2>Client Details</h2><div class="lv-g" id="lv-cli"></div></section>
-    <section class="pv-c"><h2>KFS Details</h2><div class="lv-g" id="lv-kfs"></div></section>
+    <div class="lv-p" data-p="0">
+      <section class="pv-c"><h2>Loan Details</h2><div class="lv-g" id="lv-loan"></div></section>
+      <section class="pv-c"><h2>Collection Details</h2><div class="lv-g" id="lv-coll"></div></section>
+      <section class="pv-c"><h2>Client Details</h2><div class="lv-g" id="lv-cli"></div></section>
+      <section class="pv-c"><h2>KFS Details</h2><div class="lv-g" id="lv-kfs"></div></section>
+    </div>
+    <div class="lv-p" data-p="1" hidden><div class="ap-empty lv-empty lv-mid"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M32 35l2.2 2.2L38.5 33"/></svg>No pending approvals for the application</div></div>
+    <div class="lv-p" data-p="2" hidden>
+      <div class="lv-ch" data-g="dr"><button type="button" class="on" data-s="0">Disbursement</button><button type="button" data-s="1">Repayment Schedule</button><button type="button" data-s="2">Prepayment</button></div>
+      <div class="lv-s" data-g="dr" data-s="0"><div class="tb-wrap"><table class="tb lv-tb"><thead><tr><th>Sr. No.</th><th>Date</th><th>Amount</th><th>UTR Number</th><th>Status</th></tr></thead><tbody id="lv-disb"></tbody></table></div>
+        <div class="ap-empty lv-empty" id="lv-disb-e" hidden><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>No disbursement found</div></div>
+      <div class="lv-s" data-g="dr" data-s="1" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>No repayment schedule found</div></div>
+      <div class="lv-s" data-g="dr" data-s="2" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>Customer has not made any prepayment</div></div>
+    </div>
+    <div class="lv-p" data-p="3" hidden>
+      <div class="lv-ch" data-g="co"><button type="button" class="on" data-s="0">Overview</button><button type="button" data-s="1">History</button></div>
+      <div class="lv-s" data-g="co" data-s="0">
+        <div class="lv-sum"><div><span>Total Value Pledged</span><b id="lv-tvp"></b></div><div><span>Aggregate LTV</span><b id="lv-ltv"></b></div><span class="lv-sp"></span>
+          <a class="lv-dl" href="#" data-todo="Loan – Collateral – Download">Download</a></div>
+        <div class="tb-wrap"><table class="tb lv-tb"><thead><tr><th>No.</th><th>Scheme Name</th><th>Type</th><th>LTV</th><th>Funding Percentage</th><th>ISIN Number</th><th>Folio No.</th><th class="r">Market Value</th><th class="r">Net Asset Value</th><th class="r">NAV at Pledge</th></tr></thead><tbody id="lv-hold"></tbody></table></div></div>
+      <div class="lv-s" data-g="co" data-s="1" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>Collateral history – screen to be shared</div></div>
+    </div>
     <div class="lv-tip" id="lv-tip" role="tooltip" hidden></div>
   </main>
 </div>
-<script src="loan-data.js?v=1"></script>
+<script src="loan-data.js?v=2"></script>
 <script>
-(function () {   // DISC-539: loan page – Overview only; other tabs, ≡ actions, View status and Go to Simulator open Work in progress
+(function () {   // DISC-539: loan page – Overview; DISC-541 Approvals, Disbursement & Repayments, Collateral; other tabs, ≡ actions, View status and Go to Simulator open Work in progress
   var $ = function (id) { return document.getElementById(id); }, inr = LMS_LOAN.inr;
   var lan = new URLSearchParams(location.search).get('lan') || 'SCCLMF20261100043', d = LMS_LOAN.find(lan) || LMS_LOAN.all()[0];
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -73,8 +91,27 @@
   var tipd = function (o) { return esc(o.v) + ' ' + INFO.replace('TIP', esc(o.t)); };
   var cell = function (l, v, cls) { return '<div><span>' + l + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>'; };
   var TABS = ['Overview', 'Approvals', 'Disbursement & Repayments', 'Collateral', 'Transactions & Reports', 'KYC', 'Documents', 'Audit', 'Notes', 'Communication'];
-  $('lv-tabs').innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab"' + (i ? '' : ' class="on" aria-selected="true"') + ' data-t="' + t + '">' + esc(t) + '</button>'; }).join('');
-  [].forEach.call($('lv-tabs').children, function (b, i) { if (i) b.addEventListener('click', function () { location.href = wip('Loan – ' + b.dataset.t); }); });
+  // DISC-541: Overview, Approvals, Disbursement & Repayments, Collateral are built (URL ?tab=0…3 as in UAT); the other tabs open Work in progress
+  var q = new URLSearchParams(location.search), tab = /^[0-3]$/.test(q.get('tab')) ? +q.get('tab') : 0;
+  $('lv-tabs').innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-i="' + i + '" data-t="' + t + '">' + esc(t) + '</button>'; }).join('');
+  function showTab(i) {
+    tab = i; [].forEach.call($('lv-tabs').children, function (b) { var on = +b.dataset.i === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    [].forEach.call(document.querySelectorAll('.lv-p'), function (p) { p.hidden = +p.dataset.p !== i; });
+    history.replaceState(null, '', '?lan=' + encodeURIComponent(d.lan) + (i ? '&tab=' + i : ''));
+  }
+  [].forEach.call($('lv-tabs').children, function (b) { b.addEventListener('click', function () { var i = +b.dataset.i; if (i > 3) location.href = wip('Loan – ' + b.dataset.t); else showTab(i); }); });
+  [].forEach.call(document.querySelectorAll('.lv-ch'), function (g) { [].forEach.call(g.children, function (b) { b.addEventListener('click', function () {
+    [].forEach.call(g.children, function (x) { x.classList.toggle('on', x === b); });
+    [].forEach.call(document.querySelectorAll('.lv-s[data-g="' + g.dataset.g + '"]'), function (p) { p.hidden = p.dataset.s !== b.dataset.s; });
+  }); }); });
+  $('lv-disb').innerHTML = d.disb.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>-</td><td>' + inr(x.amount) + '</td><td>' + x.utr + '</td><td><span class="pill lv-ini">' + x.status + '</span></td></tr>'; }).join('');
+  $('lv-disb-e').hidden = !!d.disb.length;
+  $('lv-tvp').textContent = inr(d.pledged, 4); $('lv-ltv').textContent = '75.000%';
+  $('lv-hold').innerHTML = d.hold.map(function (h, i) {
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(h.scheme) + '</td><td>Mutual funds</td><td>' + h.ltv + '%</td><td>-</td><td>' + h.isin + '</td><td>' + h.folio + '</td><td class="r">' + inr(h.value, 4) +
+      '</td><td class="r">' + inr(h.nav, 4) + ' <small>(As of ' + d.navAsOf + ')</small></td><td class="r">' + inr(h.navPledge, 4) + '</td></tr>';
+  }).join('');
+  showTab(tab);
   var ACTS = ['Disbursal', 'Repayment', 'Soft Freeze', 'Hard Freeze', 'Unfreeze', 'De-Pledge Assets', 'Liquidate Assets', 'Change ROI', 'Foreclose', 'Waive-off', 'Add Credit Note'];
   $('lv-dd').innerHTML = ACTS.map(function (a) { return '<button type="button"' + (a === 'Unfreeze' ? ' disabled' : '') + ' data-a="' + a + '">' + a + '</button>'; }).join('');
   [].forEach.call($('lv-dd').children, function (b) { b.addEventListener('click', function () { location.href = wip('Loan – ' + b.dataset.a); }); });
@@ -82,7 +119,7 @@
   mb.addEventListener('click', function (e) { e.stopPropagation(); menu(dd.hidden); });
   document.addEventListener('click', function (e) { if (!dd.contains(e.target)) menu(false); });
   var pf = { v: inr(d.pf), t: 'Fee: ' + inr(d.fee) + ' | GST: ' + inr(d.gst) };
-  $('lv-loan').innerHTML = cell('LSP', esc(d.lsp)) + cell('Sanctioned Amount', inr(d.sanction)) + cell('Drawing Power', inr(d.sanction)) + cell('Disbursed Amount', inr(0)) +
+  $('lv-loan').innerHTML = cell('LSP', esc(d.lsp)) + cell('Sanctioned Amount', inr(d.sanction)) + cell('Drawing Power', inr(d.dp, 4)) + cell('Disbursed Amount', inr(0)) +
     cell('Repaid Amount', inr(0)) + cell('Principal Outstanding', inr(0)) + cell('Available for Disbursement', inr(d.sanction)) +
     cell('Utilized Drawing Power', '0% <svg class="lv-warn" viewBox="0 0 24 24" aria-label="Utilisation level"><path d="M12 3L2 21h20z"/><path d="M12 10v5M12 17.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>', 'g') +
     cell('Repayments', 'On time', 'g') + cell('Deduction Date', '5th, Monthly') + cell('Repayment Type', 'Interest Only') + cell('Disbursement Type', 'Revolving') +

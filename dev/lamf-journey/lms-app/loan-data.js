@@ -14,7 +14,7 @@ window.LMS_LOAN = (function () {
     ['SCCLMF20261100036', 'LAMF20261101', 'Lakshmi Test Devi', 'HIJPL8901H', 250000, '05/11/2026', 'Test', 812]
   ];
   function inr(n, dec) {   // Indian grouping: ₹12,00,000 / ₹1,178.82
-    var neg = n < 0, x = Math.abs(n), s = dec ? x.toFixed(2) : String(Math.round(x)), p = s.split('.'), i = p[0], last = i.slice(-3), rest = i.slice(0, -3);
+    var neg = n < 0, x = Math.abs(n), s = dec ? x.toFixed(dec === true ? 2 : dec) : String(Math.round(x)), p = s.split('.'), i = p[0], last = i.slice(-3), rest = i.slice(0, -3);
     if (rest) last = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last;
     return '₹' + (neg ? '-' : '') + last + (p[1] ? '.' + p[1] : '');
   }
@@ -23,11 +23,24 @@ window.LMS_LOAN = (function () {
     return z(t.getDate()) + '/' + z(t.getMonth() + 1) + '/' + t.getFullYear();
   }
   var TENURE = 48;
+  // DISC-541: sample mutual fund schemes (names / ISINs are SAMPLE, not real funds) and pseudo-random UTRs
+  var SCH = [['Sample Corporate Bond Fund - Growth - Direct Plan', 'INF000S01AB1', 4185.8297], ['Sample Liquid Fund - Growth - Direct Plan', 'INF000S02CD2', 3012.4410],
+             ['Sample Banking & PSU Debt Fund - Growth - Direct Plan', 'INF000S03EF3', 2264.1078], ['Sample Gilt Fund - Growth - Direct Plan', 'INF000S04GH4', 98.6612]];
+  function rnd(seed) { var x = seed % 2147483647; return function () { x = x * 16807 % 2147483647; return x / 2147483647; }; }
+  function utr(r) { var c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz0123456789', o = ''; for (var i = 0; i < 8; i++) o += c[Math.floor(r() * c.length)]; return 'SIM-UTR-' + o; }
   function get(r) {
-    var fee = Math.round(r[4] * 0.008), gst = Math.round(fee * 0.18), first = r[2].split(' ')[0].toLowerCase();
+    var fee = Math.round(r[4] * 0.008), gst = Math.round(fee * 0.18), first = r[2].split(' ')[0].toLowerCase(), n = +r[0].slice(-2), R = rnd(n * 7919 + 13);
+    // collateral: total value pledged = sanction ÷ 75% LTV (plus paise); one scheme, or two (60 / 40) for every third loan
+    var mv = r[4] / 0.75 + Math.round(R() * 50000) / 10000, parts = n % 3 ? [1] : [0.6, 0.4], hold = parts.map(function (p, k) {
+      var sc = SCH[(n + k) % SCH.length], v = Math.round(mv * p * 10000) / 10000;
+      return { scheme: sc[0], isin: sc[1], nav: sc[2], navPledge: sc[2], ltv: 75, folio: String(10000000 + Math.floor(R() * 89999999)), value: v };
+    });
+    // disbursement requests: 1 – 3, each a quarter of the sanction, status Initiated (not yet disbursed – Disbursed Amount stays ₹0)
+    var disb = []; for (var k = 0; k < n % 3 + 1; k++) disb.push({ amount: Math.round(r[4] / 4), utr: utr(R), status: 'Initiated' });
     return { lan: r[0], product: r[1], productName: PROD[r[1]] || r[1], client: r[2], pan: r[3], sanction: r[4], start: r[5], lsp: r[6], score: r[7],
       end: endDate(r[5], TENURE), tenure: TENURE, roi: '10.5%', fee: fee, gst: gst, pf: fee + gst,
-      mail: first + '.sample@example.com', phone: '+9198765' + r[0].slice(-5) };
+      mail: first + '.sample@example.com', phone: '+9198765' + r[0].slice(-5),
+      pledged: mv, dp: mv * 0.75, hold: hold, disb: disb, navAsOf: '28-11-2026 08:01' };
   }
   return { inr: inr, all: function () { return L.map(get); }, find: function (lan) { for (var i = 0; i < L.length; i++) if (L[i][0] === lan) return get(L[i]); return null; } };
 })();
