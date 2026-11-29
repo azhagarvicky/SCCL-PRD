@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAMF – Work in progress</title>
+<!-- DISC-552: LOS prototype – common Work in progress page. Any CTA / link whose behaviour is not defined yet opens it
+     (lamf.js adds ?p=<CTA name>&s=<screen>). Hand-written source file, same message as the LMS wip.html. -->
+<link rel="stylesheet" href="assets/lamf.css?v=45de161b">
+<style>
+  .wp-h { height: 75px; display: flex; align-items: center; padding: 0 4.75vw; box-shadow: 0 2px 6px rgba(0,0,0,.04); }
+  .wp-h img { height: 48px; }
+  .wp { min-height: calc(100vh - 75px); display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: linear-gradient(100deg, #fff 30%, #FFFAEA 75%); }
+  .wp-c { max-width: 520px; text-align: center; }
+  .wp-c svg { width: 56px; height: 56px; fill: none; stroke: #FFCB08; stroke-width: 1.8; stroke-linecap: round; }
+  .wp-c h1 { font-size: 28px; font-weight: 700; margin: 14px 0 10px; }
+  .wp-c p { font-size: 15px; color: #444; line-height: 1.6; margin: 0 0 8px; }
+  .wp-c b { color: #0A0A0A; }
+  .wp-c a { color: #1F4BD8; }
+  .wp-btns { display: flex; gap: 12px; justify-content: center; margin-top: 26px; }
+  .wp-btns .btn { height: 46px; padding: 0 28px; font-size: 15px; border-radius: 6px; }
+</style>
+</head>
+<body>
+  <header class="wp-h"><a href="01) LAMF Landing Page.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a></header>
+  <main class="wp"><div class="wp-c">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <h1>Work in progress</h1>
+    <p><b id="wp-p">This screen</b> <span id="wp-s"></span>is not ready yet.</p>
+    <p>Kindly reach <b>Azhagarsamy S</b> – <a href="mailto:azhagarsamy.s@shriramcredit.in">azhagarsamy.s@shriramcredit.in</a></p>
+    <div class="wp-btns"><button type="button" class="btn btn-primary" id="wp-back">‹ Go back</button><a class="btn btn-outline" href="01) LAMF Landing Page.html">Home</a></div>
+  </div></main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), p = q.get('p'), s = q.get('s');
+  if (p) document.getElementById('wp-p').textContent = '“' + p + '”';
+  if (s) document.getElementById('wp-s').textContent = 'on ' + s + ' ';
+  document.getElementById('wp-back').onclick = function () { if (history.length > 1) history.back(); else location.href = '01) LAMF Landing Page.html'; };
+})();
+</script>
+</body>
+</html>

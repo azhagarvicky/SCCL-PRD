@@ -102,6 +102,12 @@ TO_IMPLEMENT = [
  ('CR-18', 'Module 3', 'Sl. No 4 – PAN Number (4th character – individual PAN only)',
   change('Any letter is accepted in the 4th place (e.g. CBOCA8195B can be entered); a non-letter shows “4th character must be a letter”',
          'Only P is accepted in the 4th place (individual PAN only). Any other character is not entered and “The 4th character must be (P) – only individual PAN is allowed.” is shown at once next to the PAN Number label, so a non-individual PAN is stopped in the PAN Number field itself (DISC-137)'), '06-10-2026'),
+ ('CR-19', 'Module 8', 'Sl. No 17.3 – Ongoing application pop up (application with a rejection request in LMS)',
+  change('The customer with an ongoing application can always click Yes, Continue and carry on with that application',
+         'Once OPS raises a rejection request for the application in LMS (Waiver BRD), the customer cannot continue that existing loan '
+         'application – it stays stopped while the request is pending and after the LAN is REJECTED, and the LOS shows a message instead '
+         '(wording to be confirmed). The customer can still start a fresh loan application. If the checker or Treasury declines the '
+         'rejection request, the customer can continue the existing application again (DISC-465)'), '27-11-2026'),
 ]
 # Moved here only when the owner confirms the item is live in the LOS journey:
 # (ID, Module, Where in the PRD, What was implemented, Implemented on)
@@ -122,6 +128,9 @@ def todo(*ids):
 
 def img(src, w=None):   # w kept for call-site readability; sizing is handled by the stylesheet
     return f'<img src="prd-assets/{src}" alt="">'
+
+def icon(src):   # small icons are shown at their own size, not stretched to the column width
+    return f'<img class="icon" src="prd-assets/{src}" alt="">'
 
 def states(*pairs):
     """Several screenshots of one element, each with a caption (e.g. before / after) (DISC-105)."""
@@ -338,6 +347,982 @@ MODULES = [
     },
   ],
  },
+ {
+  'title': 'Module 4 – Mutual Fund Portfolio Fetch (MF Central)',
+  'screens': 'Screen 05) LOS to MF Central Redirection consent page · Screen 06) LOS to MF Central Redirection loading page · Screen 07.1) PAN and Mobile Number Combination No Data Available',
+  'rows': [
+    {
+      'sl': '5',
+      'shot': img('screen-05.png'),
+      'func': 'User giving consent to fetch the mutual fund portfolio from MF Central and clicking the “Check Credit Limit” CTA',
+      'desc': ('<p>On successful PAN verification (Sl. No 4) the system shall navigate the customer to the Credit Limit Against Mutual Fund page. '
+               'The PAN Number verified in Sl. No 4 is carried forward and displayed as a non editable field. '
+               'The customer gives consent to fetch the mutual fund portfolio from MF Central and clicks Check Credit Limit; the customer is then redirected to MF Central, where the portfolio for the entered PAN and mobile number is fetched to determine the eligible credit limit and the loan offers. '
+               'The left side of the page shows the loan highlights and the “How it works” steps (display only). '
+               'The top navigation (Credit Score and Profile icons) is described in Sl. No 6.</p>'
+               + screen_content([
+                   ('Header', 'Top navigation – Shriram Credit logo (left); Credit Score icon and Profile icon (right) – see Sl. No 6'),
+                   ('Left panel', '“Interest rates starting from 10.5% p.a.*”; “Get a Loan up to 75% of your eligible Mutual Fund portfolio”; “Interest-only EMI payments”; “Disbursal in 2 hours post application”'),
+                   ('How it works', '“How it works” – “Apply for loan within mins.” with 9 steps:<ol>'
+                    '<li>Check your eligibility, credit limit, and interest rates.</li>'
+                    '<li>Select mutual fund units to pledge.</li>'
+                    '<li>Complete your KYC verification.</li>'
+                    '<li>Pledge your selected mutual fund units.</li>'
+                    '<li>Your loan amount is approved, Sanction Letter with Key Fact Statement (KFS) is issued.</li>'
+                    '<li>e-Sign the loan agreement.</li>'
+                    '<li>Your loan account is ready to use.</li>'
+                    '<li>Withdraw funds as needed.</li>'
+                    '<li>Repay the loan at your convenience and regain complete control of your mutual fund holdings.</li></ol>'),
+                   ('Card title', '“Credit Limit Against Mutual Fund”'),
+                   ('Sub text', '“Mutual fund will be fetched from MF Central to determine the eligible credit limit and best loan offers”'),
+                   ('Field label', '“PAN Number”'),
+                   ('Consent checkbox text', '“I authorize Shriram Credit to fetch my mutual fund portfolio holdings from MF Central to assess my eligibility and credit limit for a Loan Against Mutual Funds.”'),
+                   ('CTA', '“Check Credit Limit” – grey until the consent is ticked, then yellow'),
+                   ('Validation messages', 'None on this page – the CTA stays grey until the consent is ticked'),
+               ])
+               + drop_off([
+                   ('When', 'The customer leaves the journey on this page before clicking Check Credit Limit (e.g. closes the browser or tab)'),
+                   ('On return', 'When the customer comes back and logs in again with the mobile number (Sl. No 2) and OTP (Sl. No 3), on OTP verification success the customer lands on this page, with the PAN Number prefilled'),
+               ])),
+      'data': ('<b>PAN Number:</b> ABCDE1234F (carried from Sl. No 4)<br><br>'
+               '<b>MF Central Consent:</b><ul><li>Yes</li><li>No</li></ul><br>'
+               '<b>Consent Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>Check Credit Limit Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (img('f05-pan.png'), spec(Field_Name='PAN Number', Field_Type='Display field',
+            Prefilled_Value='PAN Number verified in Sl. No 4, shown with spaces as ABCDE 1234 F', Action='Display only, not editable'), OK),
+        (states(('f05-consent.png', 'Before – unticked (default)'), ('f05-consent-ticked.png', 'After – ticked')),
+         spec(Field_Name='(Checkbox) MF Central consent', Field_Type='Check box',
+            Action='User has to tick this checkbox to authorize Shriram Credit to fetch the mutual fund portfolio holdings from MF Central to assess the eligibility and credit limit for a Loan Against Mutual Funds.',
+            Condition='Unticked by default. Check Credit Limit CTA is enabled only when this checkbox is ticked, so no validation is shown for the checkbox.'), OK),
+        (states(('f05-cta.png', 'Before – disabled (grey) until the consent is ticked'), ('f05-cta-enabled.png', 'After – enabled once the consent is ticked')),
+         spec(Field_Name='Check Credit Limit', Field_Type='CTA (Button)',
+            Action='On click, the system shall record the MF Central consent and open the MF Central redirection pop up (Sl. No 7); after the 5 second countdown the customer is redirected to MF Central to fetch the mutual fund portfolio for the entered PAN Number and mobile number.',
+            Condition='CTA is disabled (grey) and cannot be clicked until the consent checkbox is ticked, so no validation is shown.'), OK),
+      ],
+    },
+    {
+      'sl': '7',
+      'shot': img('f07-redirect.png'),
+      'func': 'MF Central redirection pop up after clicking “Check Credit Limit” – countdown, then redirect to MF Central',
+      'desc': ('<p>On clicking Check Credit Limit (Sl. No 5) the system shall open the MF Central redirection pop up over the page. '
+               'The pop up counts down from 5 seconds to 1 second (“Redirecting to MF Central in 5 seconds” … “1 seconds”) while the progress bar fills; '
+               'when the countdown ends, MF Central checks the PAN and mobile number combination: if data is available the customer is redirected to MF Central (Sl. No 8), otherwise the “isn’t linked to the PAN” page is shown (Sl. No 7.1). '
+               'If the customer clicks the close icon, a confirmation pop up asks whether to cancel the portfolio fetch.</p>'
+               + screen_content([
+                   ('Logo', 'MF Central logo'),
+                   ('Countdown', '“Redirecting to MF Central in N seconds” – N counts down 5, 4, 3, 2, 1; a yellow progress bar fills as it counts'),
+                   ('Heading', '“Here’s what you need to do”'),
+                   ('Steps', '<ol><li>Enter the 6-digit OTP received from MF Central on your mobile number.</li><li>Select all the AMCs and continue</li></ol>'),
+                   ('Note', '“Note You’ll return to the process automatically after completing this step.”'),
+                   ('Close icon', '(X) at the top right'),
+                   ('Cancel confirmation pop up', '“Are you sure you want to cancel your mutual fund portfolio fetch?” with “No, don’t” and “Yes, cancel”'),
+               ])),
+      'data': ('<b>Redirection Pop up Shown Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>Cancel Clicked:</b><ul><li>Yes, cancel</li><li>No, don’t</li></ul><br>'
+               '<b>Cancel Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>Redirected to MF Central Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (img('f07-countdown.png'), spec(Field_Name='Redirection countdown', Field_Type='Timer with progress bar',
+            Action='Starts at 5 seconds and counts down to 1 second; when it ends the customer is redirected to the MF Central page automatically.',
+            Condition='The countdown stops while the cancel confirmation pop up is open.'), OK),
+        (icon('f07-close.png'), spec(Field_Name='(X) Close icon', Field_Type='Icon',
+            Action='On click, the system shall open the cancel confirmation pop up.'), OK),
+        (img('f07-cancel.png'), spec(Field_Name='Cancel confirmation pop up', Field_Type='Pop up',
+            Action='Shows “Are you sure you want to cancel your mutual fund portfolio fetch?” with two CTAs: “No, don’t” and “Yes, cancel”.'), OK),
+        (img('f07-no.png'), spec(Field_Name='No, don’t', Field_Type='CTA (text button)',
+            Action='On click, the confirmation pop up closes and the redirection pop up continues, with the countdown starting again from 5 seconds.'), OK),
+        (img('f07-yes.png'), spec(Field_Name='Yes, cancel', Field_Type='CTA (Button)',
+            Action='On click, both pop ups close, the portfolio fetch is cancelled and the customer is back on the LOS to MF Central consent page (Sl. No 5).'), OK),
+      ],
+    },
+    {
+      'sl': '7.1',
+      'shot': img('screen-09.png'),
+      'func': 'PAN and mobile number not linked – MF Central has no data for the combination',
+      'desc': ('<p>After the redirection countdown (Sl. No 7), when MF Central has no data for the PAN and mobile number combination, the customer is not taken to MF Central; '
+               'a separate page is shown saying the mobile number is not linked to the PAN entered.</p>'
+               + screen_content([
+                   ('Header', 'Top navigation – see Sl. No 6'),
+                   ('Illustration', 'Three cards with question marks'),
+                   ('Message', '“The identifier below isn’t linked to the PAN you entered”'),
+                   ('Mobile number', 'Phone icon with the masked mobile number (e.g. +919XXXX1623)'),
+                   ('CTA', '“Refresh” with the refresh icon'),
+               ])),
+      'data': ('<b>Not Linked Page Shown Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>Refresh Clicked:</b><ul><li>Yes</li><li>No</li></ul><br>'
+               '<b>Refresh Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (img('f09-message.png'), spec(Field_Name='Not linked message', Field_Type='Display text',
+            Action='“The identifier below isn’t linked to the PAN you entered” – display only.'), OK),
+        (img('f09-mobile.png'), spec(Field_Name='Mobile number', Field_Type='Display field',
+            Prefilled_Value='Mobile number verified in Sl. No 2 and 3, masked as +91 + first digit + XXXX + last 4 digits',
+            Action='Display only, not editable'), OK),
+        (icon('f09-refresh.png'), spec(Field_Name='Refresh', Field_Type='CTA',
+            Action='On click, the MF Central fetch is tried again ' + pend('P-21')), OK),
+      ],
+    },
+  ],
+ },
+ {
+  'title': 'Module 5 – Mutual Fund Portfolio Fetching',
+  'screens': 'MF Central pages (owned by MF Central – LOS has no access; issues raised to MF Central by mail): Screen 07.2) OTP · 07.3) Select AMCs · 07.4) Portfolio Fetching · 07.5) Portfolio Discovery Complete',
+  'rows': [
+    {
+      'sl': '8',
+      'shot': img('screen-08.png'),
+      'func': 'User entering the 6-digit OTP received from MF Central and clicking “Authenticate with OTP”',
+      'desc': ('<p>After the redirection countdown (Sl. No 7), when MF Central has data for the PAN and mobile number combination, the customer is taken to the MF Central page (outside the LOS). '
+               'MF Central sends a 6-digit OTP to the mobile number; the customer enters it and clicks Authenticate with OTP to authorise sharing of the mutual fund portfolio for Loan Against Mutual Funds. <b>MF Central page:</b> this page is owned and run by MF Central, outside the LOS – the LOS redirects the customer to MF Central and MF Central redirects the customer back to the LOS when its process is complete. The LOS has no access to change it; any functional issue on this page is raised to MF Central by mail.</p>'
+               + screen_content([
+                   ('Logo', 'MF Central logo'),
+                   ('Usecase card', '“Usecase: Loan Against Mutual Funds”; “By authenticating, you authorize requesting platform registered with SEBI/RBI to securely access your mutual fund portfolio data from MF Central for Loan Against Mutual Funds”'),
+                   ('OTP label', '“Enter your 6-digit OTP”'),
+                   ('OTP boxes', '6 boxes; the digits are masked as dots'),
+                   ('CTA', '“Authenticate with OTP” – light until all 6 digits are entered, then dark'),
+                   ('Security card', '“Secure Authentication for Portfolio Access”: We do not store your OTP or sensitive credentials; Data is end to end encrypted and securely shared only on authentication of OTP by Investor; Access is limited to Personal Finance Management only; Consent artifact is valid for one time data sharing; MF Central follows an every time consent model for sharing the data'),
+               ])),
+      'data': ('<b>MF Central OTP Authenticated Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>MF Central OTP Status:</b><ul><li>Success</li><li>Failure</li></ul>'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (img('f08-usecase.png'), spec(Field_Name='Usecase card', Field_Type='Display',
+            Action='Shows the use case (Loan Against Mutual Funds) and the authorisation text – display only.'), OK),
+        (states(('f08-otp.png', 'Before – empty'), ('f08-otp-filled.png', 'After – 6 digits entered, shown as dots')),
+         spec(Field_Name='Enter your 6-digit OTP', Field_Type='OTP field (6 boxes)',
+            Minimum_Character='6 Char', Maximum_Character='6 Char', Input_Value_format='Numeric, masked',
+            Action='User has to enter the 6-digit OTP received from MF Central on the mobile number.',
+            Validation='Wrong OTP handling is done by MF Central (not controlled by the LOS).'), OK),
+        (states(('f08-auth.png', 'Before – light, until 6 digits are entered'), ('f08-auth-enabled.png', 'After – enabled once 6 digits are entered')),
+         spec(Field_Name='Authenticate with OTP', Field_Type='CTA (Button)',
+            Action='On click with the correct OTP, the customer moves to Select AMCs (Sl. No 9).',
+            Condition='Enabled only when all 6 digits are entered.'), OK),
+      ],
+    },
+    {
+      'sl': '9',
+      'shot': img('screen-10.png'),
+      'func': 'User selecting the AMCs whose mutual funds are to be fetched and clicking “Continue to Portfolio Import”',
+      'desc': ('<p>MF Central lists every AMC in which the customer holds mutual funds, with the market value of the holding. '
+               'The customer selects the AMCs to share; only the funds of the selected AMCs are fetched – funds of AMCs that are not selected are not fetched. <b>MF Central page:</b> this page is owned and run by MF Central, outside the LOS – the LOS redirects the customer to MF Central and MF Central redirects the customer back to the LOS when its process is complete. The LOS has no access to change it; any functional issue on this page is raised to MF Central by mail.</p>'
+               + screen_content([
+                   ('Logo', 'MF Central logo'),
+                   ('Usecase', '“Usecase: Loan Against Mutual Funds”'),
+                   ('Title', '“Select AMCs for Loan Assessment”'),
+                   ('Select all', '“Select All AMCs” checkbox'),
+                   ('AMC list', 'One row per AMC: checkbox, AMC logo, AMC name (e.g. DSP Mutual Fund, HDFC Mutual Fund, PPFAS Mutual Fund, Shriram Mutual Fund) and “MARKET VALUE” (e.g. ₹20,008.48)'),
+                   ('CTA', '“Continue to Portfolio Import” – grey until at least one AMC is selected'),
+               ])),
+      'data': ('<b>AMCs Listed:</b> names and market values shown<br><br>'
+               '<b>AMCs Selected:</b> names of the selected AMCs<br><br>'
+               '<b>Continue Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (states(('f10-selectall.png', 'Before – unticked'), ('f10-selectall-ticked.png', 'After – ticked')),
+         spec(Field_Name='Select All AMCs', Field_Type='Check box',
+            Action='Ticking selects every AMC in the list; unticking clears them all.',
+            Condition='Ticked automatically when every AMC is selected one by one; unticked when any AMC is unselected.'), OK),
+        (states(('f10-amc.png', 'Before – not selected'), ('f10-amc-ticked.png', 'After – selected (row highlighted)')),
+         spec(Field_Name='AMC row', Field_Type='Check box with AMC logo, name and market value',
+            Action='User ticks each AMC whose funds are to be fetched.',
+            Condition='Only the selected AMCs’ funds are fetched; unselected AMCs’ funds are not fetched.'), OK),
+        (states(('f10-cta.png', 'Before – disabled (grey) until an AMC is selected'), ('f10-cta-enabled.png', 'After – enabled')),
+         spec(Field_Name='Continue to Portfolio Import', Field_Type='CTA (Button)',
+            Action='On click, MF Central starts fetching the portfolio of the selected AMCs (Sl. No 10).',
+            Condition='Disabled until at least one AMC is selected.'), OK),
+      ],
+    },
+    {
+      'sl': '10',
+      'shot': img('screen-10-fetch.png'),
+      'func': 'MF Central fetching the mutual fund portfolio of the selected AMCs',
+      'desc': ('<p>After Continue to Portfolio Import, MF Central shows the Fetching Your Portfolio screen while it connects and fetches the portfolio of the selected AMCs. '
+               'No action is needed from the customer; when the fetch is complete the Portfolio Discovery Complete screen is shown (Sl. No 11). <b>MF Central page:</b> this page is owned and run by MF Central, outside the LOS – the LOS redirects the customer to MF Central and MF Central redirects the customer back to the LOS when its process is complete. The LOS has no access to change it; any functional issue on this page is raised to MF Central by mail.</p>'
+               + screen_content([
+                   ('Logo', 'MF Central logo'),
+                   ('Icon', 'Portfolio icon with an arrow'),
+                   ('Title', '“Fetching Your Portfolio...”'),
+                   ('Sub text', '“Connecting to MF Central and fetching your investment data”'),
+                   ('Progress steps', '“Connecting to MF Central” (purple bar, loading icon) and “Fetching your portfolio” (green bar, shield icon)'),
+                   ('Status line', '“Processing portfolio data” with three dots'),
+                   ('Footer', '“256-bit encryption” · “ISO 27001 compliant”'),
+               ])),
+      'data': ('<b>Portfolio Fetch Started Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>Portfolio Fetch Status:</b><ul><li>Success</li><li>Failure</li></ul>'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (img('f10-steps.png'), spec(Field_Name='Progress steps', Field_Type='Progress bars',
+            Action='Shows the two steps – Connecting to MF Central, then Fetching your portfolio – as they progress; display only.',
+            Condition='Failure handling is done by MF Central (not controlled by the LOS).'), OK),
+        (img('f10-processing.png'), spec(Field_Name='Processing portfolio data', Field_Type='Status text',
+            Action='Display only, shown while the data is processed. When the fetch completes the customer moves to Sl. No 11 automatically.'), OK),
+      ],
+    },
+    {
+      'sl': '11',
+      'shot': img('screen-11.png'),
+      'func': 'Portfolio Discovery Complete – MF Central confirms the fetch and redirects the customer back to the LOS',
+      'desc': ('<p>When the portfolio is fetched, MF Central shows the Portfolio Discovery Complete screen and redirects the customer back to the LOS within 3 seconds '
+               '(“Redirecting in 3s” counting down to 0s), to the Redirecting to Dashboard page in the LOS (Sl. No 12). <b>MF Central page:</b> this page is owned and run by MF Central, outside the LOS – the LOS redirects the customer to MF Central and MF Central redirects the customer back to the LOS when its process is complete. The LOS has no access to change it; any functional issue on this page is raised to MF Central by mail.</p>'
+               + screen_content([
+                   ('Logo', 'MF Central logo'),
+                   ('Icon', 'Green tick'),
+                   ('Title', '“Portfolio Discovery Complete!”'),
+                   ('Message', '“Your mutual fund portfolio has been successfully fetched and will now be sent to the Requested Platform.”'),
+                   ('Status', '“Data fetched successfully” – “All portfolio information secured”'),
+                   ('Redirect', '“Redirecting in Ns” with an arrow – N counts down from 3 to 0'),
+                   ('Footer', '“256-bit encryption” · “ISO 27001 compliant”'),
+               ])),
+      'data': ('<b>Portfolio Fetch Completed Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>Redirected to LOS Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (img('f12-status.png'), spec(Field_Name='Data fetched successfully', Field_Type='Status banner',
+            Action='Confirms the portfolio was fetched – display only.'), OK),
+        (img('f12-redirect.png'), spec(Field_Name='Redirecting in Ns', Field_Type='Timer',
+            Action='Counts down from 3 seconds to 0; then the customer is redirected to the LOS – Redirecting to Dashboard (Sl. No 12).'), OK),
+      ],
+    },
+  ],
+ },
+ {
+  'title': 'Module 6 – Mutual Fund Portfolio Processing',
+  'screens': 'Screen 08) MF Central to LOS Redirecting Page · 09) Fetching Mutual Fund Portfolio · 10) Analysing Mutual Fund Portfolio · 11) Generating Loan Offers',
+  'rows': [
+    {
+      'sl': '12',
+      'shot': img('screen-13.png'),
+      'func': 'Customer returns from MF Central to the LOS – Redirecting to Dashboard',
+      'desc': ('<p>After MF Central redirects the customer back (Sl. No 11), the LOS shows the Redirecting to Dashboard screen. '
+               'No action is needed from the customer; the Fetching Mutual Fund Portfolio screen opens automatically (Sl. No 13).</p>'
+               + screen_content([
+                   ('Header', 'Top navigation – see Sl. No 6'),
+                   ('Message', '“Redirecting to Dashboard...”'),
+               ])),
+      'data': '<b>Returned to LOS Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+    },
+    {
+      'sl': '13',
+      'shot': img('screen-14.png'),
+      'func': 'LOS fetching the mutual fund portfolio received from MF Central',
+      'desc': ('<p>The LOS shows a loader pop up over the Credit Limit Against Mutual Fund page while it fetches the mutual fund portfolio shared by MF Central. No action is needed from the customer; the next screen opens automatically (Sl. No 14).</p>'
+               + screen_content([
+                   ('Loader', 'Animated placeholder cards – only the loader pop up is shown; the page behind is blurred'),
+                   ('Title', '“Fetching your mutual fund portfolio..”'),
+                   ('Sub text', '“This might take a min, thanks for your patience”'),
+               ])),
+      'data': ('<b>Portfolio Received in LOS Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>Portfolio Fetch Status:</b><ul><li>Success</li><li>Failure</li></ul>'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+    },
+    {
+      'sl': '14',
+      'shot': img('screen-15.png'),
+      'func': 'LOS analysing the mutual fund portfolio',
+      'desc': ('<p>The LOS shows a loader pop up over the (blurred) Curated Offers page while it analyses the portfolio – eligible and non eligible funds and their values. No action is needed from the customer; the next screen opens automatically (Sl. No 15).</p>'
+               + screen_content([
+                   ('Loader', 'Animated placeholder cards – only the loader pop up is shown; the page behind is blurred'),
+                   ('Title', '“Analyzing your mutual fund portfolio..”'),
+                   ('Sub text', '“This might take a min, thanks for your patience”'),
+               ])),
+      'data': '<b>Portfolio Analysis Completed Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+    },
+    {
+      'sl': '15',
+      'shot': img('screen-16-gen.png'),
+      'func': 'LOS generating the best loan offers',
+      'desc': ('<p>The LOS shows a loader pop up over the (blurred) Curated Offers page while it generates the loan offers from the analysed portfolio. No action is needed from the customer; the next screen opens automatically (the Curated Offers page, Sl. No 16).</p>'
+               + screen_content([
+                   ('Loader', 'Animated placeholder cards – only the loader pop up is shown; the page behind is blurred'),
+                   ('Title', '“Generating best loan offers for you”'),
+                   ('Sub text', '“This might take a min, thanks for your patience”'),
+               ])),
+      'data': '<b>Loan Offers Generated Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': WIP,
+    },
+  ],
+ },
+ {
+  'title': 'Module 7 – Curated Offers',
+  'screens': 'Screen 12) Curated Offers Page · 12.1.1 – 12.1.3) How is it calculated · 12.2) Refresh portfolio · 12.2) Curated offers page for drop off view',
+  'rows': [
+    {
+      'sl': '16',
+      'shot': img('screen-16.png'),
+      'func': 'Customer viewing the credit limit and loan offer worked out from the mutual fund portfolio, and starting the application',
+      'desc': ('<p>After the loan offers are generated (Sl. No 15), the customer lands on the Curated Offers page. '
+               'It shows the credit limit worked out from the eligible mutual fund portfolio, the interest rate, processing fee and tenure, '
+               'the total portfolio value and every mutual fund fetched from MF Central. Every time the customer lands on this page a green toast “Portfolio fetched successfully” is shown and disappears after 3 seconds. The customer clicks Start Application to continue to the mutual fund selection (location access Sl. No 17.1, then Sl. No 17). '
+               'The 18 to 70 years age limit (from the DOB entered in Sl. No 4) is checked on this page. '
+               'The offer card comes from the LMS: a product created by the OPS Maker, approved by the OPS Checker and then enabled for SCCL LOS by the OPS Checker is shown as a card – Interest Rate and Tenure in Months (min – max) are taken from the LMS product; Credit Limit and Processing Fee are calculated by the LOS (LMS PRD INT-L01). '
+               'The customer was created as a client in the LMS when the portfolio was fetched from MF Central (Sl. No 13): the verified PAN details of Sl. No 4 (Name as per PAN, DOB, PAN) with a Client ID (first letter of the first name + 9 digits) – until then the LOS only keeps them (LMS PRD INT-L03). '
+               'Clicking Start Application on a product card creates the LAN (loan application number) in the LOS; it is kept in the LOS only and reaches the LMS as a DRAFT when Continue is clicked on the Application Summary (Sl. No 18, LMS PRD INT-L04). '
+               'Written from the prototype screen – to be checked against UAT ' + pend('P-23') + '</p>'
+               + screen_content([
+                   ('Header', 'Top navigation – see Sl. No 6'),
+                   ('Banner', 'Ticker – scrolls up through three messages one after another and repeats: “Borrow only what you need and pay interest only on the utilised amount”, “Avail a loan of up to 75% of your eligible Mutual Fund portfolio”, “Quick digital process with fast loan disbursal”'),
+                   ('Title', '“Curated offers for you”'),
+                   ('Sub text', '“Processing fee and monthly EMI shown are indicative. Final values will depend on the actual loan amount availed.”'),
+                   ('Hover messages', 'Interest Rate: “The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.” · Processing Fee: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.” · Tenure in Months: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'),
+                   ('Product card', '“Credit Limit” with the amount (e.g. ₹ 6,19,13,200, underlined and clickable); “Interest Rate” (e.g. 10.50% p.a.), “Processing Fee” (e.g. ₹ 3,09,566), “Tenure in Months” (e.g. 12 - 72); CTA “Start Application”'),
+                   ('Portfolio summary', '“Total Portfolio Value” (e.g. ₹ 12,04,62,749.99); “Last updated: DD-MM-YYYY HH:MM:SS” with “Refresh portfolio”'),
+                   ('Mobile strip', 'Masked mobile number (e.g. +919XXXX1623), number of securities and total value (e.g. 13 Security • ₹ 12,04,62,749.99)'),
+                   ('Fund cards', 'One card per mutual fund: AMC logo, fund name, “Folio No.”, “No. of Units”, “Current Value”'),
+                   ('Validation message', '“Applicant must be between 18 to 70 years of age.” – when the customer’s age is outside 18 to 70 ' + pend('P-18')),
+                   ('Success toast', '“Portfolio fetched successfully” – shown at the bottom of the page every time the customer lands on this page; “Portfolio refreshed successfully” after Refresh Portfolio (Sl. No 16.2). Disappears automatically after 3 seconds'),
+               ])
+               + drop_off([
+                   ('When', 'The customer leaves the journey on this page without clicking Start Application'),
+                   ('On return', 'After logging in again with the mobile number (Sl. No 2) and OTP (Sl. No 3), the customer lands on the drop off view of this page (Sl. No 16.3) ' + pend('P-23')),
+               ])),
+      'data': ('<b>Credit Limit:</b> amount<br><br>'
+               '<b>Interest Rate:</b> 10.5% p.a.<br><br>'
+               '<b>Processing Fee:</b> amount (slab on the sanctioned limit, without GST)<br><br>'
+               '<b>Tenure in Months:</b> 12 - 72<br><br>'
+               '<b>Total Portfolio Value:</b> amount<br><br>'
+               '<b>Number of Securities:</b> number<br><br>'
+               '<b>Age Check:</b><ul><li>Within 18 to 70</li><li>Outside 18 to 70</li></ul><br>'
+               '<b>Curated Offers Viewed Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>Start Application Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': WIP,
+      'fields': [
+        (states(('f16-tk1.png', 'Message 1'), ('f16-tk2.png', 'Message 2'), ('f16-tk3.png', 'Message 3')),
+         spec(Field_Name='Info banner (ticker)', Field_Type='Ticker – vertical scrolling text',
+            Action='Display only. The banner holds three messages; each one scrolls up and is replaced by the next, then the ticker starts again from the first:<ol><li>“Borrow only what you need and pay interest only on the utilised amount”</li><li>“Avail a loan of up to 75% of your eligible Mutual Fund portfolio”</li><li>“Quick digital process with fast loan disbursal”</li></ol>',
+            Condition='Shown on the Curated Offers page and its drop off view (Sl. No 16.3). How long each message stays on screen to be confirmed ' + pend('P-23')), OK),
+        (img('f16-offer.png'), spec(Field_Name='Product card', Field_Type='Card',
+            Action='Shows the loan offer: Credit Limit (clickable), Interest Rate, Processing Fee, Tenure in Months and the Start Application CTA (there is no KFS document row on the card – UAT 29-11-2026). Each element is described below.'), OK),
+        (img('f16-cl.png'), spec(Field_Name='Credit Limit', Field_Type='Amount (hyperlink) – in the product card',
+            Value_Type='₹ (X) – amount in Indian format, e.g. ₹ 6,19,13,200',
+            Action='Shows the maximum credit limit worked out from the eligible portfolio. The amount is clickable (the cursor turns into a hand on hover): on click, the customer is taken to the How is it calculated page with the All Portfolio tab selected (Sl. No 16.1).',
+            Note='How X (the credit limit) is calculated will be shared by the owner ' + pend('P-25')), OK),
+        (img('f16-tip-rate.png'), spec(Field_Name='Interest Rate', Field_Type='Display value with hover message – in the product card',
+            Value_Type='(X)% p.a. – X is 10.5 (shown as 10.50% p.a.)',
+            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.”'), OK),
+        (img('f16-tip-fee.png'), spec(Field_Name='Processing Fee', Field_Type='Display value with hover message – in the product card',
+            Value_Type='₹ (X) – amount in Indian format, worked out on the sanctioned limit (shown without GST):'
+              '<table class="mini"><tr><th>Sanctioned limit</th><th>Processing fee</th></tr>'
+              '<tr><td>Up to ₹ 10 lakh</td><td>1% of the sanctioned limit or ₹ 999, whichever is higher, + GST</td></tr>'
+              '<tr><td>₹ 10 lakh to ₹ 50 lakh</td><td>0.8% of the sanctioned limit + GST</td></tr>'
+              '<tr><td>More than ₹ 50 lakh</td><td>0.5% of the sanctioned limit + GST</td></tr></table>'
+              'e.g. credit limit ₹ 6,19,13,200 (more than ₹ 50 lakh) → 0.5% = ₹ 3,09,566. Exactly ₹ 10 lakh is taken in the first slab and exactly ₹ 50 lakh in the second ' + pend('P-25'),
+            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.”'), OK),
+        (img('f16-tip-tenure.png'), spec(Field_Name='Tenure in Months', Field_Type='Display value with hover message – in the product card',
+            Value_Type='(X) – (Y): minimum – maximum tenure of the LMS product (e.g. 12 - 72); one value when the product has one tenure',
+            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'), OK),
+        (states(('f16-start.png', 'Enabled – age within 18 to 70'), ('f16-offer-age.png', 'Disabled – age outside 18 to 70')),
+         spec(Field_Name='Start Application', Field_Type='CTA (Button)',
+            Action='On click, the customer continues to the mutual fund selection – location access (Sl. No 17.1), then the Mutual Fund Selection page (Sl. No 17).',
+            Condition='When the customer’s age (from the DOB entered in Sl. No 4) is outside 18 to 70, the CTA is disabled and the age message is shown.'), OK),
+        (img('f16-age.png'), spec(Field_Name='Age validation', Field_Type='Validation message',
+            Validation='“Applicant must be between 18 to 70 years of age.” – shown on this page only, when the age is outside 18 to 70 (customers are not blocked at PAN verification, so they can be tracked). Exact position on the page to be confirmed ' + pend('P-18')), OK),
+        (img('f16-tpv.png'), spec(Field_Name='Total Portfolio Value', Field_Type='Display value',
+            Action='Total current value of all the mutual funds fetched – display only.'), OK),
+        (img('f16-lu.png'), spec(Field_Name='Last updated / Refresh portfolio', Field_Type='Display date and time + hyperlink',
+            Action='Shows when the portfolio was last fetched. Refresh portfolio is a link: on hover the cursor turns into a hand; on click, the Refresh portfolio pop up opens (Sl. No 16.2).'), OK),
+        (img('f16-strip.png'), spec(Field_Name='Mobile strip', Field_Type='Display',
+            Action='Masked mobile number, number of securities and total value – display only.'), OK),
+        (states(('f16-toast.png', 'After the portfolio is fetched'), ('f16-toast-refresh.png', 'After Refresh Portfolio')),
+         spec(Field_Name='Portfolio success toast', Field_Type='Toast message (green, bottom of the page)',
+            Action='“Portfolio fetched successfully” is shown every time the customer lands on this page – after the portfolio is fetched (Sl. No 12 – 15), on coming back from How is it calculated (Sl. No 16.1), on logging in again, or on reloading the page. Right after Refresh Portfolio (Sl. No 16.2) the toast reads “Portfolio refreshed successfully”.',
+            Condition='Disappears automatically after 3 seconds.'), OK),
+        (img('f16-fund.png'), spec(Field_Name='Fund card', Field_Type='Display card (one per fund)',
+            Action='AMC logo, fund name, Folio No., No. of Units and Current Value of each fund – display only.'), OK),
+      ],
+    },
+    {
+      'sl': '16.1',
+      'shot': img('screen-16-1.png'),
+      'func': 'Customer viewing how the credit limit is calculated – All, Eligible and Non-Eligible portfolio',
+      'desc': ('<p>Opened by clicking the Credit Limit amount on the Curated Offers page (Sl. No 16). '
+               'It explains the credit limit: total portfolio value, minus the non-eligible portfolio, gives the eligible portfolio and the credit limit available. '
+               'Three tabs list the funds – All, Eligible Portfolio and Non-Eligible Portfolio; non-eligible funds carry a “Not Eligible” strip and a credit limit of ₹ 0.</p>'
+               + screen_content([
+                   ('Header', 'Top navigation – see Sl. No 6'),
+                   ('Back link', '“Loan Against Mutual Funds” with the back arrow'),
+                   ('Credit limit', '“Your maximum credit limit is” with the amount and a coins image'),
+                   ('Description', '“We determine your credit limit based on your eligible mutual fund portfolio and our lending policies. This is the maximum amount you can borrow.”'),
+                   ('Calculation', '“Total Portfolio Value”, “Non-Eligible Portfolio Value” (minus), “Eligible Portfolio Value”, “Credit Limit Available”'),
+                   ('Tabs', '“All”, “Eligible Portfolio”, “Non-Eligible Portfolio”'),
+                   ('Mobile strip', 'Masked mobile number and number of securities in the selected tab'),
+                   ('Fund cards', 'AMC logo, fund name, “Folio No.”, “Pledgeable Units”, “Current Value”, “Credit Limit”; “Not Eligible” strip on non-eligible funds'),
+               ])),
+      'data': ('<b>Tab Viewed:</b><ul><li>All</li><li>Eligible Portfolio</li><li>Non-Eligible Portfolio</li></ul><br>'
+               '<b>How is it calculated Viewed Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': WIP,
+      'fields': [
+        (img('f161-back.png'), spec(Field_Name='Loan Against Mutual Funds (back)', Field_Type='Back link',
+            Action='On click, the customer returns to the Curated Offers page (Sl. No 16).'), OK),
+        (img('f161-rows.png'), spec(Field_Name='Credit limit calculation', Field_Type='Display values',
+            Action='Total Portfolio Value − Non-Eligible Portfolio Value = Eligible Portfolio Value; Credit Limit Available is worked out from the eligible value – display only.'), OK),
+        (states(('f161-tabs.png', 'All'), ('f161-tabs-el.png', 'Eligible Portfolio'), ('f161-tabs-ne.png', 'Non-Eligible Portfolio')),
+         spec(Field_Name='Tabs', Field_Type='Tabs',
+            Action='On click, the fund list shows all funds, only eligible funds (sorted by credit limit) or only non-eligible funds; the selected tab is highlighted.',
+            Condition='All is selected by default.'), OK),
+        (img('f161-card.png'), spec(Field_Name='Fund card', Field_Type='Display card',
+            Action='Pledgeable Units, Current Value and Credit Limit of the fund – display only.'), OK),
+        (img('f161-ne.png'), spec(Field_Name='Not Eligible fund', Field_Type='Display card with strip',
+            Action='A fund that cannot be pledged shows the “Not Eligible” strip and Credit Limit ₹ 0.'), OK),
+      ],
+    },
+    {
+      'sl': '16.2',
+      'shot': img('screen-16-2.png'),
+      'func': 'Customer refreshing the linked mutual fund portfolio',
+      'desc': ('<p>Opened by clicking Refresh portfolio on the Curated Offers page. The pop up asks the customer to refresh all linked portfolios to see the current value of the investments and continue. '
+               'Refresh Portfolio refreshes the portfolio and returns to the Curated Offers page with the toast “Portfolio refreshed successfully”. When the pop up is shown automatically is to be confirmed ' + pend('P-23') + '</p>'
+               + screen_content([
+                   ('Title', '“Refresh all linked portfolios to continue”'),
+                   ('Text', '“Please refresh your portfolio to view the current value of your investments and continue with the application.”'),
+                   ('Portfolio box', 'Masked mobile number, “Last refreshed Today” and “Refresh Portfolio”'),
+                   ('Close icon', '(X) at the top right'),
+               ])),
+      'data': '<b>Refresh Portfolio Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': WIP,
+      'fields': [
+        (img('f162-box.png'), spec(Field_Name='Refresh Portfolio', Field_Type='Hyperlink',
+            Action='On click, the linked portfolio is refreshed: the pop up closes, the customer stays on the Curated Offers page, “Last updated” shows the date and time of this refresh and the green toast “Portfolio refreshed successfully” is shown for 3 seconds (Sl. No 16).'), OK),
+        ('', spec(Field_Name='(X) Close icon', Field_Type='Icon',
+            Action='On click, the pop up closes and the customer stays on the Curated Offers page.'), OK),
+      ],
+    },
+    {
+      'sl': '16.3',
+      'shot': img('screen-16-3.png'),
+      'func': 'Curated Offers page for a customer who dropped off and came back',
+      'desc': ('<p>A customer who left on the Curated Offers page and logs in again sees the drop off view of the page: a progress strip on the product card and two CTAs, Discard and Continue, in place of Start Application. '
+               'The rest of the page is the same as Sl. No 16.</p>'
+               + screen_content([
+                   ('Banner', 'Same ticker as Sl. No 16'),
+                   ('Progress strip', '“1/4 Complete your application to get cash”'),
+                   ('CTAs', '“Discard” and “Continue”'),
+               ])),
+      'data': ('<b>Drop off View Shown Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
+               '<b>CTA Clicked:</b><ul><li>Continue</li><li>Discard</li></ul>'),
+      'status': WIP,
+      'fields': [
+        (img('f163-prog.png'), spec(Field_Name='Progress strip', Field_Type='Display text',
+            Action='“1/4 Complete your application to get cash” – shows the application step the customer is on.'), OK),
+        (img('f163-btns.png'), spec(Field_Name='Discard / Continue', Field_Type='CTAs',
+            Action='Continue: the customer continues the application – location access (Sl. No 17.1), then the Mutual Fund Selection page (Sl. No 17). Discard: to be confirmed ' + pend('P-23')), OK),
+      ],
+    },
+  ],
+ },
+ {
+  'title': 'Module 8 – Mutual Fund Selection',
+  'screens': 'Screen 13.1) Location access · 13.2) Mutual Fund Selection Page · 13.3) Location disabled · 13.4) Ongoing application pop up · 13.5) Loan amount edit · 13.6) Fund wise amount edit',
+  'rows': [
+    {
+      'sl': '17',
+      'shot': img('screen-17.png'),
+      'func': 'Customer choosing the loan amount and the mutual funds to pledge',
+      'desc': ('<p>After Start Application on the Curated Offers page (Sl. No 16) and location access (Sl. No 17.1), the customer lands on the Mutual Fund Selection page, step 1 of 4. '
+               'The loan amount is set with the slider or typed (Sl. No 17.4); the LOS selects the funds needed to cover it. The customer can also tick or untick funds and edit the amount taken from each fund (Sl. No 17.5). '
+               'Continue to apply opens the Loan Application Summary (Sl. No 18). '
+               'Written from the prototype screen – to be checked against UAT ' + pend('P-24') + '</p>'
+               + screen_content([
+                   ('Header', 'Top navigation – see Sl. No 6'),
+                   ('Stepper', '“1 Selection of Mutual Fund”, “2 KYC Verification &amp; Bank details”, “3 Pledging of Mutual Fund”, “4 Agreement &amp; E-Mandate” – step 1 active'),
+                   ('Back link', '“Back”'),
+                   ('Loan amount box', '“Loan Amount” with the amount and edit pencil; slider from “₹ 10,000” to the credit limit (e.g. ₹ 2,00,00,000)'),
+                   ('Selection summary', '“Funds selected for pledging”; “Current market value of units selected for pledging” with the amount; “No. of funds selected” with the count'),
+                   ('Select All', 'Checkbox “Select All”'),
+                   ('Mobile strip', 'Masked mobile number, number of funds and total value (e.g. 9 Fund • ₹ 8,91,60,659.02)'),
+                   ('Fund cards', 'Checkbox, AMC logo, fund name, “Folio No.”, “Selected Amount” with edit pencil, “No of Units”, “Current Value”, “Max Limit” (each with an (i) icon)'),
+                   ('CTA', '“Continue to apply ₹ amount”'),
+               ])
+               + drop_off([
+                   ('When', 'The customer leaves the journey on this page'),
+                   ('On return', 'After logging in again, the ongoing application pop up is shown (Sl. No 17.3) ' + pend('P-24')),
+               ])),
+      'data': ('<b>Loan Amount Selected:</b> amount<br><br>'
+               '<b>Funds Selected:</b> fund name, folio no., selected amount, units – per fund<br><br>'
+               '<b>Market Value of Units Selected:</b> amount<br><br>'
+               '<b>No. of Funds Selected:</b> number<br><br>'
+               '<b>Continue to apply Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': WIP,
+      'fields': [
+        (img('f17-stepper.png'), spec(Field_Name='Stepper', Field_Type='Display',
+            Action='Shows the 4 application steps; the current step is highlighted and completed steps carry a tick – display only.'), OK),
+        (img('f17-loan.png'), spec(Field_Name='Loan Amount', Field_Type='Slider + amount with edit pencil', Value_Type='Amount (₹)',
+            Action='Moving the slider changes the loan amount; the funds to be pledged and the CTA amount are updated with it. On clicking the pencil, the amount can be typed (Sl. No 17.4).',
+            Condition='Minimum ₹ 10,000; maximum is the credit limit from the Curated Offers page.'), OK),
+        (icon('f17-selall.png'), spec(Field_Name='Select All', Field_Type='Checkbox',
+            Action='Ticks or unticks every fund. Shown part-ticked (–) when only some funds are selected.'), OK),
+        (img('f17-card.png'), spec(Field_Name='Fund card', Field_Type='Checkbox + display card',
+            Action='Ticking a fund adds it for pledging; unticking removes it. Selected Amount is the amount taken against the fund and can be edited with the pencil (Sl. No 17.5). No of Units, Current Value and Max Limit are display only.'), OK),
+        (img('f17-cta.png'), spec(Field_Name='Continue to apply', Field_Type='CTA (Button)',
+            Action='Shows the selected loan amount. On click, the Loan Application Summary opens (Sl. No 18).',
+            Condition='Disabled while the loan amount is being edited (Sl. No 17.4) or location access is not given (Sl. No 17.2).'), OK),
+        ('', spec(Field_Name='Back', Field_Type='Link',
+            Action='On click, the customer returns to the Curated Offers page (Sl. No 16).'), OK),
+      ],
+    },
+    {
+      'sl': '17.1',
+      'shot': img('screen-17-1.png'),
+      'func': 'Browser asking the customer for location access',
+      'desc': ('<p>When the customer starts the application, the browser asks for permission to read the location. '
+               'Allow or Just this Time opens the Mutual Fund Selection page (Sl. No 17); Block shows the location disabled view (Sl. No 17.2). '
+               'The pop up is the browser’s own; its look depends on the browser.</p>'
+               + screen_content([
+                   ('Title', '“uatlamf.shriramcredit.in wants to”'),
+                   ('Text', '“Know your location”'),
+                   ('Buttons', '“Block”, “Just this Time”, “Allow”'),
+               ])),
+      'data': ('<b>Location Permission:</b><ul><li>Allowed</li><li>Allowed this time</li><li>Blocked</li></ul><br>'
+               '<b>Customer Location:</b> latitude, longitude<br><br>'
+               '<b>Location Captured Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': WIP,
+      'fields': [
+        (img('f171-perm.png'), spec(Field_Name='Location permission', Field_Type='Browser pop up',
+            Action='Allow / Just this Time: the location is captured and the Mutual Fund Selection page opens. Block: the location disabled view opens (Sl. No 17.2).'), OK),
+      ],
+    },
+    {
+      'sl': '17.2',
+      'shot': img('screen-17-2.png'),
+      'func': 'Mutual Fund Selection page when location access is blocked',
+      'desc': ('<p>When the customer blocks location access, the Mutual Fund Selection page shows a message asking for location access and Continue to apply stays disabled. '
+               'Refresh asks for the location again (Sl. No 17.1).</p>'
+               + screen_content([
+                   ('Message', '“Kindly provide location access in order to proceed with the loan application.” with “Refresh”'),
+                   ('CTA', '“Continue to apply ₹ amount” – disabled'),
+               ])),
+      'data': '<b>Location Blocked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': WIP,
+      'fields': [
+        (img('f172-toast.png'), spec(Field_Name='Location message', Field_Type='Message with hyperlink',
+            Action='On clicking Refresh, the browser location pop up is shown again (Sl. No 17.1).'), OK),
+        (img('f172-cta.png'), spec(Field_Name='Continue to apply', Field_Type='CTA (Button) – disabled',
+            Condition='Stays disabled until location access is given.'), OK),
+      ],
+    },
+    {
+      'sl': '17.3',
+      'shot': img('screen-17-3.png'),
+      'func': 'Customer with an ongoing application choosing to continue it',
+      'desc': ('<p>A customer who already has an application in progress is asked whether to continue it. '
+               'Yes, Continue opens the Mutual Fund Selection page (Sl. No 17); No, Take me to the dashboard returns to the Curated Offers page (Sl. No 16). '
+               'When exactly this pop up is shown is to be confirmed ' + pend('P-24') + '</p>'
+               + screen_content([
+                   ('Text', '“You have an ongoing loan application, would you like to proceed further with it?”'),
+                   ('CTAs', '“No, Take me to the dashboard” and “Yes, Continue” ' + todo('CR-19')),
+               ])),
+      'data': '<b>Ongoing Application Choice:</b><ul><li>Yes, Continue</li><li>No, Take me to the dashboard</li></ul>',
+      'status': WIP,
+      'fields': [
+        (img('f173-modal.png'), spec(Field_Name='No, Take me to the dashboard / Yes, Continue', Field_Type='CTAs',
+            Action='Yes, Continue: the Mutual Fund Selection page opens. No, Take me to the dashboard: the Curated Offers page opens. ' + todo('CR-19')), OK),
+      ],
+    },
+    {
+      'sl': '17.4',
+      'shot': img('screen-17-4.png'),
+      'func': 'Customer typing the loan amount',
+      'desc': ('<p>On clicking the pencil next to the loan amount, the amount becomes an input box with an Update link. '
+               'Continue to apply is disabled until the customer clicks Update; then the funds and the CTA amount are recalculated for the typed amount.</p>'
+               + screen_content([
+                   ('Loan amount box', '“Loan Amount”, “₹” input with the amount and “Update”'),
+                   ('CTA', '“Continue to apply ₹ amount” – disabled while editing'),
+               ])),
+      'data': '<b>Loan Amount Entered:</b> amount',
+      'status': WIP,
+      'fields': [
+        (img('f174-loan.png'), spec(Field_Name='Loan Amount', Field_Type='Input box + Update link', Value_Type='Numeric',
+            Action='On clicking Update, the slider, the selected funds and the CTA amount change to the typed amount.',
+            Condition='Minimum ₹ 10,000; maximum is the credit limit.',
+            Validation='Message for an amount below the minimum or above the credit limit – to be confirmed ' + pend('P-24')), OK),
+      ],
+    },
+    {
+      'sl': '17.5',
+      'shot': img('screen-17-5.png'),
+      'func': 'Customer editing the amount taken from one fund',
+      'desc': ('<p>On clicking the pencil next to a fund’s Selected Amount, the amount becomes an input box with a tick. '
+               'The customer types the amount to take from that fund (up to its Max Limit) and confirms it with the tick; the loan amount and CTA amount are updated.</p>'
+               + screen_content([
+                   ('Fund card', '“Selected Amount” input with the tick, “No of Units”, “Current Value”, “Max Limit”'),
+               ])),
+      'data': '<b>Selected Amount per Fund:</b> amount',
+      'status': WIP,
+      'fields': [
+        (img('f175-card.png'), spec(Field_Name='Selected Amount', Field_Type='Input box + tick', Value_Type='Numeric',
+            Action='On clicking the tick, the amount is saved for the fund and the loan amount is updated.',
+            Condition='Up to the Max Limit of the fund.',
+            Validation='Message for an amount above the Max Limit – to be confirmed ' + pend('P-24')), OK),
+      ],
+    },
+  ],
+ },
+ {
+  'title': 'Module 9 – Loan Application Summary',
+  'screens': 'Screen 14) Loan Application Summary',
+  'rows': [
+    {
+      'sl': '18',
+      'shot': img('screen-18.png'),
+      'func': 'Customer reviewing the loan terms and charges before KYC',
+      'desc': ('<p>After Continue to apply (Sl. No 17), the customer sees the summary of the application: loan amount, pledge value, tenure, disbursement and repayment type, interest rate, monthly interest, charges and repayment details. '
+               'Continue opens KYC Verification (Sl. No 19); Back returns to the Mutual Fund Selection page. '
+               'The terms follow the LMS product the customer chose on the Curated Offers page (LMS PRD INT-L02): the conditions set when the product was created in the LMS apply to that product only. '
+               'Continue sends the LAN created at Start Application (Sl. No 16) to the LMS with status DRAFT (Loans → Draft) – only the loan terms, product, client (Name, Client Id, PAN, DOB, contact number, credit score) and the product charges are sent at this stage (LMS PRD INT-L04). '
+               'Tenure – a product with one tenure (e.g. only 12 months) shows just that value (“12”); a product with several tenures (e.g. 12, 24, 36) shows a drop-down with exactly those months, while the Curated Offers card shows them as min – max (“12 - 36”). Repayment Type – a drop-down when the product allows both types, otherwise the one type. Interest Rate – the product’s rate. '
+               'Written from the prototype screen – to be checked against UAT ' + pend('P-24') + '</p>'
+               + screen_content([
+                   ('Header', 'Top navigation – see Sl. No 6; stepper – step 1 active'),
+                   ('Back link', '“Back”'),
+                   ('Title', '“Application details”'),
+                   ('Amount box', '“Loan amount” and “Pledge Value”'),
+                   ('Terms', '“Tenure (in months)” – one value (e.g. 12) or a drop-down of the product’s tenures (e.g. 12 / 24 / 36); “Disbursement Type” (e.g. Multiple); “Repayment Type” (e.g. Interest Only)'),
+                   ('Rate box', '“Interest Rate” (e.g. 10.5% p.a) and “Monthly Interest” (e.g. ₹ 1,35,940.88), each with an (i) icon'),
+                   ('Charges', '“Charges (Inclusive of GST)”: “Processing fee”, “Stamp duty”, “Lien Marking Charges”, “Lien Removal Charges”, each with an (i) icon'),
+                   ('Repayment details', '“Interest autopay” – “5th of every month”'),
+                   ('CTA', '“Continue”'),
+               ])),
+      'data': ('<b>Loan Amount:</b> amount<br><br><b>Pledge Value:</b> amount<br><br><b>Tenure:</b> months<br><br>'
+               '<b>Disbursement Type:</b> Multiple<br><br><b>Repayment Type:</b> Interest Only<br><br>'
+               '<b>Interest Rate:</b> % p.a<br><br><b>Monthly Interest:</b> amount<br><br>'
+               '<b>Processing fee, Stamp duty, Lien Marking Charges, Lien Removal Charges:</b> amount each<br><br>'
+               '<b>Summary Continue Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': WIP,
+      'fields': [
+        (img('f18-box.png'), spec(Field_Name='Loan amount / Pledge Value', Field_Type='Display values',
+            Action='Loan amount selected on Sl. No 17 and the market value of the units pledged – display only.'), OK),
+        (img('f18-rate.png'), spec(Field_Name='Interest Rate / Monthly Interest', Field_Type='Display values with (i)',
+            Action='Display only; the (i) icon explains the value. Monthly Interest is worked out on the loan amount.'), OK),
+        (img('f18-cta.png'), spec(Field_Name='Continue', Field_Type='CTA (Button)',
+            Action='On click, KYC Verification opens (Sl. No 19).'), OK),
+      ],
+    },
+  ],
+ },
+ {
+  'title': 'Module 10 – KYC Verification',
+  'screens': 'Screen 16.1) KYC Verification Page · 16.2) View details pop up · 16.3) Email OTP pop up · 16.4) Email verified · 16.5.1 – 16.5.7) Aadhaar verification with DigiLocker (Digio) · 16.5.8) Getting status · 16.5.9) Aadhaar verified',
+  'rows': [
+    {
+      'sl': '19',
+      'shot': img('screen-19.png'),
+      'func': 'Customer completing KYC – Email, PAN, Aadhaar, Photo and Bank Details',
+      'desc': ('<p>Step 2 of 4. The KYC Verification page lists five checks done one after the other: Email Verification, PAN Verification (already Complete from Sl. No 4), Aadhaar Verification with DigiLocker, Photo Verification and Bank Details. '
+               'Only the current check is open; the later ones show Pending. '
+               'Written from the prototype screen – to be checked against UAT ' + pend('P-24') + '</p>'
+               + screen_content([
+                   ('Header', 'Top navigation – see Sl. No 6; stepper – step 1 ticked, step 2 active'),
+                   ('Back link', '“Back”'),
+                   ('Loan strip', '“Your loan amount is ₹ amount” with “View details”'),
+                   ('Title', '“KYC Verification” – “This step is required as per our lending guidelines.”'),
+                   ('1 Email Verification', 'Email input; “We will use this email address for all official communications related to your loan application and account.”; CTA “Verify”'),
+                   ('2 PAN Verification', '“Complete”'),
+                   ('3 Aadhaar Verification with DigiLocker', '“Pending”'),
+                   ('4 Photo Verification', '“Pending”'),
+                   ('5 Bank Details', '“Pending”'),
+               ])),
+      'data': ('<b>Email ID:</b> email address<br><br>'
+               '<b>KYC Page Viewed Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': WIP,
+      'fields': [
+        (img('f19-strip.png'), spec(Field_Name='Your loan amount is / View details', Field_Type='Display + hyperlink',
+            Action='On clicking View details, the Loan details pop up opens (Sl. No 19.1).'), OK),
+        ('', spec(Field_Name='Email Verification', Field_Type='Input box', Value_Type='Email address',
+            Validation='Message for an empty or invalid email – to be confirmed ' + pend('P-24')), OK),
+        (img('f19-verify.png'), spec(Field_Name='Verify', Field_Type='CTA (Button)',
+            Action='On click, an OTP is sent to the email and the Enter OTP pop up opens (Sl. No 19.2).'), OK),
+        ('', spec(Field_Name='Back', Field_Type='Link',
+            Action='On click, the Loan Application Summary opens (Sl. No 18).'), OK),
+      ],
+    },
+    {
+      'sl': '19.1',
+      'shot': img('screen-19-1.png'),
+      'func': 'Customer viewing the loan details from the KYC page',
+      'desc': ('<p>Opened by View details on the KYC page. Shows the loan amount, the market value and number of mutual funds selected, and a card for each fund selected for pledging.</p>'
+               + screen_content([
+                   ('Title', '“Loan details”'),
+                   ('Values', '“Loan Amount”, “Market Value of MF selected”, “No. of MF selected”'),
+                   ('Sub title', '“Mutual Fund selected for pledging”'),
+                   ('Fund cards', 'Fund name, “Folio No.”, “Selected Amount”, “Selected Units”, “Current Value”, “Max Limit”'),
+                   ('Close icon', '(X) at the top right'),
+               ])),
+      'data': 'No data captured',
+      'status': WIP,
+      'fields': [
+        (img('f191-modal.png'), spec(Field_Name='Loan details pop up', Field_Type='Pop up',
+            Action='Display only. (X) closes the pop up and the customer stays on the KYC page.'), OK),
+      ],
+    },
+    {
+      'sl': '19.2',
+      'shot': img('screen-19-2.png'),
+      'func': 'Customer verifying the email with OTP',
+      'desc': ('<p>A 6 digit OTP is sent to the email entered. Submit OTP is enabled once all 6 digits are entered; a correct OTP marks Email Verification Complete (Sl. No 19.3). '
+               'Resend timer, attempts and wrong OTP message – to be confirmed ' + pend('P-24') + '</p>'
+               + screen_content([
+                   ('Title', '“Enter OTP”'),
+                   ('Text', '“A 6-digit OTP has been sent to your registered email address” with the email'),
+                   ('OTP boxes', '6 boxes'),
+                   ('Resend', '“Didn’t receive OTP?” timer and “Resend OTP”'),
+                   ('CTA', '“Submit OTP”'),
+               ])),
+      'data': ('<b>Email OTP Verified:</b><ul><li>Yes</li><li>No</li></ul><br>'
+               '<b>Email Verified Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': WIP,
+      'fields': [
+        (img('f192-modal.png'), spec(Field_Name='Enter OTP', Field_Type='6 OTP boxes + CTA', Value_Type='Numeric',
+            Action='On Submit OTP with the correct OTP, the pop up closes and Email Verification shows Complete.',
+            Condition='Submit OTP is enabled only when all 6 digits are entered.'), OK),
+      ],
+    },
+    {
+      'sl': '19.3',
+      'shot': img('screen-19-3.png'),
+      'func': 'Email verified – customer starting Aadhaar KYC',
+      'desc': ('<p>After the email is verified, Email Verification shows Complete and Aadhaar Verification with DigiLocker opens with Start KYC. '
+               'Start KYC opens the Digio page (Sl. No 19.4).</p>'
+               + screen_content([
+                   ('1 Email Verification', '“Complete”'),
+                   ('3 Aadhaar Verification with DigiLocker', 'CTA “Start KYC”'),
+               ])),
+      'data': '<b>Start KYC Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': WIP,
+      'fields': [
+        (img('f193-start.png'), spec(Field_Name='Start KYC', Field_Type='CTA (Button)',
+            Action='On click, the customer is taken to Digio to fetch the Aadhaar from DigiLocker (Sl. No 19.4).'), OK),
+      ],
+    },
+    {
+      'sl': '19.4',
+      'shot': img('screen-19-4.png'),
+      'func': 'Digio page – consent to fetch documents from DigiLocker',
+      'desc': ('<p>Digio page (third party). Shows the steps to fetch the documents and the documents requested (Aadhaar Card and PAN Verification Record) with the customer’s consent. '
+               'Proceed opens DigiLocker (Sl. No 19.5); Cancel returns to the KYC page.</p>'
+               + screen_content([
+                   ('Header', 'Digio logo, “Secured by digio”'),
+                   ('Title', '“Steps to securely fetch documents”'),
+                   ('Steps', '“Enter Aadhaar number”, “Enter OTP and PIN (optional)”, “Select requested documents:” (Aadhaar Card, PAN Verification Record), “Document fetch from DigiLocker”'),
+                   ('Requested', '“Requested: Aadhaar Card | PAN Card” with the consent text'),
+                   ('Consent', '“By proceeding further I hereby authorize Digio to pull my documents from Digilocker and share with SHRIRAM CREDIT COMPANY LIMITED”'),
+                   ('CTAs', '“Cancel” and “Proceed”'),
+               ])),
+      'data': '<b>Digio Consent Given Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': WIP,
+    },
+    {
+      'sl': '19.5',
+      'shot': img('screen-19-5.png'),
+      'func': 'DigiLocker – customer entering the Aadhaar number',
+      'desc': ('<p>DigiLocker page (third party). The customer enters the 12 digit Aadhaar number and clicks Next.</p>'
+               + screen_content([
+                   ('Title', '“Sign up” – “It takes just a minute”'),
+                   ('Field', '“Enter your Aadhaar Number” – 3 boxes of 4 digits'),
+                   ('Text', '“DigiLocker uses Aadhaar to enable authentic document access”'),
+                   ('CTA', '“Next”; link “Try another way”'),
+               ])),
+      'data': 'Not captured by the LOS (entered on DigiLocker)',
+      'status': WIP,
+    },
+    {
+      'sl': '19.6',
+      'shot': img('screen-19-6.png'),
+      'func': 'DigiLocker – customer entering the Aadhaar OTP',
+      'desc': ('<p>DigiLocker page (third party). An OTP is sent to the mobile number linked to the Aadhaar; the customer enters it and clicks Submit.</p>'
+               + screen_content([
+                   ('Title', '“Verify Aadhaar OTP”'),
+                   ('Text', '“DigiLocker has sent you an OTP to your registered mobile (xxxxxx1623)”; “Please enter OTP to complete verification”'),
+                   ('CTA', '“Submit”; “Didn’t get the OTP? Resend OTP”'),
+               ])),
+      'data': 'Not captured by the LOS (entered on DigiLocker)',
+      'status': WIP,
+    },
+    {
+      'sl': '19.7',
+      'shot': img('screen-19-7.png'),
+      'func': 'DigiLocker – customer entering the Security PIN',
+      'desc': ('<p>DigiLocker page (third party), shown when the customer is already registered with DigiLocker. The customer enters the 6 digit Security PIN and clicks Done.</p>'
+               + screen_content([
+                   ('Title', '“You are already registered with DigiLocker”'),
+                   ('Field', '“Please enter your 6 digit Security PIN to Signin” – 6 boxes; “Forgot my PIN”'),
+                   ('CTA', '“Done”'),
+               ])),
+      'data': 'Not captured by the LOS (entered on DigiLocker)',
+      'status': WIP,
+    },
+    {
+      'sl': '19.8',
+      'shot': img('screen-19-8.png'),
+      'func': 'Digio fetching the documents',
+      'desc': ('<p>Digio page (third party). The documents are fetched from DigiLocker; no action is needed from the customer.</p>'
+               + screen_content([
+                   ('Message', '“Securely fetching documents” – “Please do not refresh or close the window”'),
+               ])),
+      'data': 'No data captured',
+      'status': WIP,
+    },
+    {
+      'sl': '19.9',
+      'shot': img('screen-19-9.png'),
+      'func': 'Digio – KYC process completed',
+      'desc': ('<p>Digio page (third party). Shown when the documents are fetched; the customer is redirected back to the LOS automatically.</p>'
+               + screen_content([
+                   ('Message', '“KYC process completed” – “Do not close the window. You will be redirected.”'),
+               ])),
+      'data': '<b>Digio KYC Completed Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': WIP,
+    },
+    {
+      'sl': '19.10',
+      'shot': img('screen-19-10.png'),
+      'func': 'LOS – KYC successfully completed, redirecting',
+      'desc': ('<p>LOS page shown when the customer comes back from Digio; it returns to the KYC page automatically.</p>'
+               + screen_content([
+                   ('Message', '“KYC successfully completed.” – “Redirecting you back to the process in 1 seconds”'),
+               ])),
+      'data': '<b>Returned from Digio Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': WIP,
+    },
+    {
+      'sl': '19.11',
+      'shot': img('screen-19-11.png'),
+      'func': 'KYC page – Aadhaar status being updated',
+      'desc': ('<p>Back on the KYC page, Aadhaar Verification shows Getting status while the Aadhaar details are received from DigiLocker. When the status is received, Aadhaar Verification shows Complete (Sl. No 19.12). '
+               'What is shown if the status is not received in time – to be confirmed ' + pend('P-24') + '</p>'
+               + screen_content([
+                   ('Status', '“Getting status” – “This might take up to 2m:58s” (count down)'),
+                   ('Text', '“Your Aadhaar details are being fetched from DigiLocker. This process may take a few minutes. Please keep this tab open and avoid refreshing the page.”'),
+               ])),
+      'data': ('<b>Aadhaar Fetch Status:</b><ul><li>Success</li><li>Failure</li></ul><br>'
+               '<b>Aadhaar Details Received Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': WIP,
+      'fields': [
+        (img('f1911-status.png'), spec(Field_Name='Getting status', Field_Type='Status (Button, not clickable) with timer',
+            Action='Counts down while the status is fetched – display only.'), OK),
+      ],
+    },
+    {
+      'sl': '19.12',
+      'shot': img('screen-19-12.png'),
+      'func': 'Aadhaar verified – customer starting Photo Verification',
+      'desc': ('<p>Aadhaar Verification shows Complete and Photo Verification opens with Start. The Photo Verification and Bank Details steps follow ' + pend('P-24') + '</p>'
+               + screen_content([
+                   ('3 Aadhaar Verification with DigiLocker', '“Complete”'),
+                   ('4 Photo Verification', 'CTA “Start”'),
+                   ('5 Bank Details', '“Pending”'),
+               ])),
+      'data': '<b>Aadhaar Verified Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS',
+      'status': WIP,
+      'fields': [
+        (img('f1912-start.png'), spec(Field_Name='Start (Photo Verification)', Field_Type='CTA (Button)',
+            Action='On click, the photo verification starts ' + pend('P-24')), OK),
+      ],
+    },
+  ],
+ },
+ {
+  'title': 'Top Navigation',
+  'screens': 'Screen 04) Enter PAN Details – logo and Logout only (Sl. No 6.3) · every LOS page from Screen 05) LOS to MF Central Redirection consent page onwards (not on the MF Central pages or the Digio / DigiLocker pages) – logo, Credit Score and Profile (Sl. No 6, 6.1, 6.2)',
+  'rows': [
+    {
+      'sl': '6',
+      'shot': img('f06-topnav.png'),
+      'func': 'Top navigation shown on every page after PAN verification',
+      'desc': ('<p>The top navigation is shown at the top of every LOS page from Sl. No 5 onwards (it is not shown on the MF Central pages, Sl. No 8 – 11, or on the Digio / DigiLocker pages and the KYC redirect page, Sl. No 19.4 – 19.10) and stays fixed when the page is scrolled (the PAN Details page has its own top navigation – see Sl. No 6.3). '
+               'It gives the customer access to the credit score fetched from Experian and to the profile (with Logout) from any page.</p>'
+               + screen_content([
+                   ('Left', 'Shriram Credit logo'),
+                   ('Right', 'Credit Score icon (Sl. No 6.1) and Profile icon (Sl. No 6.2)'),
+               ])),
+      'data': 'Captured in Sl. No 6.1 and 6.2',
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (icon('f06-logo.png'), spec(Field_Name='Shriram Credit logo', Field_Type='Image (top navigation, left corner)',
+            Action='Display only.'), OK),
+        (icon('f05-credit-icon.png'), spec(Field_Name='Credit Score icon', Field_Type='Icon (top navigation, right corner)',
+            Action='On click, opens the credit score pop up – see Sl. No 6.1.'), OK),
+        (icon('f05-profile-icon.png'), spec(Field_Name='Profile icon', Field_Type='Icon (top navigation, right corner)',
+            Action='On click, opens the Profiles pop up – see Sl. No 6.2.'), OK),
+      ],
+    },
+    {
+      'sl': '6.1',
+      'shot': img('f05-credit-report.png'),
+      'func': 'User clicking the Credit Score icon in the top navigation to view the credit score',
+      'desc': ('<p>The Credit Score icon is part of the top navigation (Sl. No 6). '
+               'On click, the system shall open the credit score pop up over the current page, showing the credit score fetched from Experian (Sl. No 3). '
+               'The customer stays on the same page; closing the pop up returns to it. What the pop up shows when Experian returns no score (no credit history / no record found / Experian call failed) is to be confirmed ' + pend('P-20') + '</p>'
+               + screen_content([
+                   ('Title', '“Your credit score as of DD MMM YYYY” – the date the score was fetched (e.g. 07 Oct 2026)'),
+                   ('Score meter', 'The score on a 300 – 900 meter (e.g. 790), with its category below it (e.g. “Very Good”); “300” and “900” at the ends'),
+                   ('Category table', '<table class="mini"><tr><th>Category</th><th>Score Range</th></tr><tr><td><i style="background:#1E8E3E"></i>Excellent</td><td><b>826 - 900</b></td></tr><tr><td><i style="background:#34C759"></i>Very Good</td><td><b>776 - 825</b></td></tr><tr><td><i style="background:#FFC107"></i>Good</td><td><b>701 - 775</b></td></tr><tr><td><i style="background:#FF8C1A"></i>Average</td><td><b>601 - 700</b></td></tr><tr><td><i style="background:#E02424"></i>Needs Help</td><td><b>300 - 600</b></td></tr></table>'),
+                   ('Issue line', '“Issue with your Credit Score? Raise an issue”'),
+                   ('Footer', '“Powered by experian”'),
+                   ('Close icon', '(X) at the top right'),
+               ])),
+      'data': ('<b>Credit Score Viewed:</b><ul><li>Yes</li><li>No</li></ul><br>'
+               '<b>Credit Score Viewed Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (icon('f05-credit-icon.png'), spec(Field_Name='Credit Score icon', Field_Type='Icon (top navigation, right corner)',
+            Action='On click, the system shall open the credit score pop up.'), OK),
+        (img('f06-raise-issue.png'), spec(Field_Name='Raise an issue', Field_Type='Hyperlink',
+            Action='Shown as “Issue with your Credit Score? Raise an issue”. On click, the system shall open https://www.experian.com/help/dispute-credit/ in a new tab; the pop up stays open.'), OK),
+        (icon('f06-close-credit.png'), spec(Field_Name='(X) Close icon', Field_Type='Icon',
+            Action='On click, the credit score pop up is closed and the customer stays on the same page.'), OK),
+      ],
+    },
+    {
+      'sl': '6.2',
+      'shot': img('f05-profile.png'),
+      'func': 'User clicking the Profile icon in the top navigation to view the profile or log out',
+      'desc': ('<p>The Profile icon is part of the top navigation (Sl. No 6). '
+               'On click, the system shall open the Profiles pop up over the current page, showing the name fetched from the PAN records and the PAN Number, with the Logout CTA.</p>'
+               + screen_content([
+                   ('Title', '“Profiles”'),
+                   ('Profile card', 'Initial letter of the name, the name as per PAN (e.g. AZHAGARSAMY SUBBURAJ) and the PAN Number (e.g. CBOPA8195B), with a tick'),
+                   ('CTA', '“Logout” with the logout icon'),
+                   ('Close icon', '(X) at the top right'),
+               ])),
+      'data': ('<b>Profile Viewed:</b><ul><li>Yes</li><li>No</li></ul><br>'
+               '<b>Profile Viewed Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (icon('f05-profile-icon.png'), spec(Field_Name='Profile icon', Field_Type='Icon (top navigation, right corner)',
+            Action='On click, the system shall open the Profiles pop up.'), OK),
+        (icon('f06-logout-cta.png'), spec(Field_Name='Logout', Field_Type='CTA',
+            Action='On click, the customer is logged out and lands on the Landing page (Sl. No 1).'), OK),
+        (icon('f06-close-profile.png'), spec(Field_Name='(X) Close icon', Field_Type='Icon',
+            Action='On click, the profile pop up is closed and the customer stays on the same page.'), OK),
+      ],
+    },
+    {
+      'sl': '6.3',
+      'shot': img('f06-topnav-pan.png'),
+      'func': 'Top navigation on the PAN Details page – logo and Logout',
+      'desc': ('<p>On the PAN Details page (Sl. No 4) only, the top navigation shows the Shriram Credit logo and the Logout icon. '
+               'The Logout icon is shown directly in the top navigation (not inside the Profiles pop up). '
+               'The Credit Score and Profile icons are not shown on this page; from Sl. No 5 onwards Logout is available inside the Profiles pop up (Sl. No 6.2).</p>'
+               + screen_content([
+                   ('Left', 'Shriram Credit logo'),
+                   ('Right', 'Logout icon'),
+               ])),
+      'data': 'No data captured from this navigation',
+      'status': DONE,   # confirmed by the owner (DISC-170) – do not change without the owner's instruction
+      'fields': [
+        (icon('f06-logo.png'), spec(Field_Name='Shriram Credit logo', Field_Type='Image (top navigation, left corner)',
+            Action='Display only.'), OK),
+        (icon('f06-logout-icon.png'), spec(Field_Name='Logout', Field_Type='Icon (top navigation, right corner)',
+            Action='On click, the customer is logged out and lands on the Landing page (Sl. No 1).',
+            Condition='Shown only on the PAN Details page (Sl. No 4).'), OK),
+      ],
+    },
+  ],
+ },
 ]
 
 # Column guide shown by the (i) next to the Integration Requirements heading
@@ -400,7 +1385,12 @@ COMPLETED_COLUMNS = [
 ]
 
 PENDING = [
- ('P-18', 'Module 4', 'Curated Offers page: the 18 to 70 years age limit (from the DOB entered on the PAN Details page) is validated on this page, not on PAN Details, so customers outside the limit are not blocked at PAN verification and can be tracked. Confirm the live message and what the customer can do (prototype: “This loan is available for applicants aged 18 to 70 years.” above the offer, Start Application disabled).'),
+ ('P-25', 'Curated Offers', 'Sl. No 16 – product card: (a) how the Credit Limit (X) is calculated – to be shared by the owner; (b) Processing Fee slabs at the boundaries: is a sanctioned limit of exactly ₹ 10 lakh in the first slab (1% / ₹ 999) or the second (0.8%), and exactly ₹ 50 lakh in the second (0.8%) or the third (0.5%)? The PRD and prototype take ₹ 10 lakh in the first and ₹ 50 lakh in the second. (c) Is the fee rounded to the nearest rupee?'),
+ ('P-24', 'Modules 8 – 10', 'Sl. No 17 – 19.12 (Mutual Fund Selection, Loan Application Summary, KYC Verification) are written from the prototype screens. Please share the UAT screenshots and confirm: (a) when the ongoing application pop up (17.3) is shown; (b) messages for a loan amount or fund amount outside the limits (17.4, 17.5) and for an invalid email (19); (c) email OTP resend timer, attempts and wrong OTP message (19.2); (d) what is shown if the Aadhaar status is not received in time (19.11); (e) the Photo Verification and Bank Details steps (19.12 onwards).'),
+ ('P-23', 'Curated Offers', 'Sl. No 16 – 16.3 are written from the prototype screens. Please share the UAT screenshots of the Curated Offers page, How is it calculated, the Refresh portfolio pop up and the drop off view, and confirm: (a) when the Refresh pop up is shown automatically, and whether Refresh Portfolio asks for an MF Central OTP before refreshing (the prototype refreshes in place and shows “Portfolio refreshed successfully”, as in the UAT screenshot of 12-10-2026); (b) what Discard does in the drop off view; (c) whether a returning customer always lands on the drop off view; (d) what the KFS document link on the product card opens; (e) how long each banner ticker message stays before the next one scrolls up (prototype: 3 seconds).'),
+ ('P-21', 'Module 4', 'Sl. No 7.1 (LOS page) – what exactly happens on Refresh (MF Central checked again and the redirection pop up shown again, or something else), and can the customer change the mobile number or PAN from here? (The MF Central OTP part of this question is answered – see P-22.)'),
+ ('P-20', 'Top Navigation', 'Sl. No 6.1 – credit score pop up when there is no valid score. Experian scores run from 300 to 900, so a score below 300 is not returned; instead the response can carry no score for (a) a customer with no or too little credit history (new to credit), (b) no record found for the mobile number / PAN, or (c) the Experian call failing or timing out. Please check on UAT (e.g. with a new-to-credit customer) or with the tech team what the live journey does in each case: is the Credit Score icon still shown, what does the pop up show (e.g. “Score not available”, a blank meter, or an error), and does the journey continue as normal?'),
+ ('P-18', 'Curated Offers', 'Curated Offers page: the 18 to 70 years age limit (from the DOB entered on the PAN Details page) is validated on this page, not on PAN Details, so customers outside the limit are not blocked at PAN verification and can be tracked. Message confirmed by the owner: “Applicant must be between 18 to 70 years of age.” (DISC-139). Still to confirm: where exactly on the Curated Offers page it is shown, and whether Start Application is blocked.'),
  ('P-02', 'Module 1', 'Does the Continue CTA call an OTP send API at this point, and what is the failure behaviour?'),
  ('P-03', 'Module 1', 'Any backend check on the mobile number at this stage (existing customer, ongoing application, blacklist)?'),
  ('P-05', 'Module 2', 'Resend and wrong attempt blocks to be enforced server side against the mobile number (currently held in the prototype browser storage). Confirm reset conditions for the counters.'),
@@ -413,6 +1403,10 @@ PENDING = [
 # Answered clarifications: (ID, Module, Question, Answer, Answered on).
 # P-11 – P-15 were answered on 23-09-2026, before this PRD was written (log PEND-006 – PEND-010).
 COMPLETED = [
+ ('P-22', 'Module 5', 'Sl. No 10 – MF Central Fetching Your Portfolio screen: the screenshot is shared (DISC-160); please confirm what is shown if the fetch fails or times out, and where the customer goes from there. Also: wrong OTP message and attempts on the MF Central OTP page (was P-21 b).',
+  'The MF Central pages (OTP, Select AMCs, Fetching, Portfolio Discovery Complete) belong to MF Central; the LOS has no access to them. Their behaviour, including failures and wrong OTP handling, is MF Central’s; any functional issue is raised to MF Central by mail (DISC-161).', '09-10-2026'),
+ ('P-19', 'Module 4', 'Sl. No 5 – LOS to MF Central consent page: the row is written from the prototype screen. Please share the UAT screenshots so the screenshot and field crops can be replaced, and confirm what the Dashboard and Profile icons (top right) do on this page.',
+  'UAT screenshots shared (DISC-142). Credit Score icon opens the credit score pop up (score from Experian, fetched date, category, Raise an issue link to Experian, close); Profile icon opens the Profiles pop up (name as per PAN, PAN Number, Logout to the Landing page, close).', '07-10-2026'),
  ('P-16', 'Module 2', 'Experian consent checkbox: the UAT screenshots shared on 30-09-2026 (uatlamf.shriramcredit.in) show the Enter OTP pop up without the Experian consent checkbox, and Submit OTP turns yellow as soon as 6 digits are entered. Sl. No 3 describes the checkbox as mandatory. Confirm whether the checkbox is part of the live journey.',
   'The checkbox is displayed only when the customer verifies the OTP for the first time. A customer who has already verified the OTP earlier sees the Enter OTP pop up without the checkbox, and Submit OTP is enabled once all 6 digits are entered (DISC-129).', '05-10-2026'),
  ('P-17', 'Module 3', 'PAN Details page: the exact live text for (a) a PAN Number not in the ABCDE1234F format, and (b) the PAN verification failures – name match below 60%, DOB not matching the PAN records, PAN not available. Also: where does the customer land after Logout?',
@@ -449,7 +1443,7 @@ def render():
         for r in m['rows']:
             fields = r.get('fields', [])
             span = f' rowspan="{len(fields) + 1}"' if fields else ''
-            out.append(f'<tr><td{span} class="sl">{r["sl"]}</td><td class="shot">{r["shot"]}</td>'
+            out.append(f'<tr id="sl-{r["sl"]}"><td{span} class="sl">{r["sl"]}</td><td class="shot">{r["shot"]}</td>'
                        f'<td{span}>{r["func"]}</td><td>{r["desc"]}</td>'
                        f'<td{span} class="dp">{data_points(r["data"])}</td><td{span}><span class="tag {TAG[r["status"]]}">{r["status"]}</span></td></tr>')
             for shot, desc, st in fields:
@@ -532,6 +1526,15 @@ HTML = f"""<!doctype html>
 <p class="foot">Screenshots are taken from the clickable LAMF prototype hosted locally at <code>http://localhost:8080</code>.</p>
 </main>
 <script src="assets/review.js"></script>
+<script src="assets/colresize.js"></script>
+<script>
+  // Opened from the journey's "Go to PRD" button (#sl-5 etc.): bring that row into view and highlight it (DISC-153)
+  (function () {{
+    var t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!t) return;
+    setTimeout(function () {{ t.scrollIntoView({{ block: 'start' }}); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); }}, 60);
+  }})();
+</script>
 </body>
 </html>
 """
@@ -557,3 +1560,4 @@ BODY = f"""<header class="prd-head">
 with open(os.path.join(ROOT, 'assets', 'prd-body.js'), 'w') as f:
     f.write('window.PRD_HTML = ' + _json.dumps(BODY) + ';\n')
 print('SCCL_LAMF_LOS_PRD.html + assets/prd-body.js written')
+import apply_access; apply_access.apply()   # DISC-528 module-wise access check on every module page
