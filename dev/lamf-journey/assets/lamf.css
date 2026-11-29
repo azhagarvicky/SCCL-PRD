@@ -60,7 +60,7 @@ img { display: block; }
 /* public site header */
 .hdr.site { padding: 0 5.2vw 0 4.75vw; height: 75px; }
 .hdr.site .logo img { height: 56px; }   /* DISC-548: logo, nav and hero sizes matched to the owner's zoomed UAT screenshot */
-.site-nav { display: flex; gap: 32px; margin-left: 34px; margin-right: auto; font-size: 13.9px; font-weight: 500; }
+.site-nav { display: flex; gap: 32px; margin-left: 34px; margin-right: auto; font-size: 13.5px; font-weight: 700; color: #000; }   /* DISC-549: bold black as UAT (Satoshi 700; the extra width matched UAT, so the size goes back to 13.5px) */
 .site-right { display: flex; align-items: center; gap: 28px; font-size: 13.5px; font-weight: 500; }
 .site-right .phone { display: flex; align-items: center; gap: 8px; }
 .site-right .phones { display: flex; flex-direction: column; gap: 6px; }   /* toll-free on top, mobile below (DISC-325) */
