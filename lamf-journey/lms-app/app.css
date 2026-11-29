@@ -658,3 +658,15 @@ button.lv-dl { border: 0; font: inherit; font-weight: 600; font-size: 14px; curs
 .nu-md .fe { display: flex; margin: 6px 0 0; }
 .nu-md .fe:empty { display: none; }
 .nu-r .sel-l { max-height: 220px; overflow: auto; }
+
+/* DISC-574: Draft loans list and the DRAFT loan page */
+.pill.p-ldraft, .p-ldraft { background: #eef3ff; color: #1f5bd8; }
+.dv-mw { position: relative; }
+.dv-menu { cursor: not-allowed; }
+.dv-na { position: absolute; right: -8px; top: calc(100% + 10px); z-index: 9; background: #fff; border: 1px solid #ececef; border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12); padding: 12px 18px; font-size: 16px; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity .12s; }
+.dv-na b { font-weight: 700; }
+.dv-mw:hover .dv-na { opacity: 1; visibility: visible; }   /* shows only while hovered (DISC-568 rule) */
+.lv-g b.dv-gr { color: #0a8a3a; background: none; }
+.au-per select { height: 40px; padding: 0 30px 0 14px; border: 1px solid #e4e6eb; border-radius: 6px; font: inherit; font-size: 16px; background: #fff; cursor: pointer; }
+.lv-aupg button.pp-b { border: 0; background: none; cursor: pointer; } .lv-aupg button.pp-b.dis { cursor: default; opacity: .4; }

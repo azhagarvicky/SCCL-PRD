@@ -42,3 +42,6 @@ owner says “deploy”** (every dev push publishes the site). Until then the wo
 |---|---|---|---|
 | 1 | Product created (Maker) → approved + “display in SCCL LOS” enabled (Checker) | 12) Curated Offers card | Interest rate, tenure (min – max) from the product; credit limit + PF calculated in LOS (N-02) |
 | 2 | Clients → new client (Client ID) | 04) PAN details kept → pushed when 12) Curated Offers opens | Name, DOB, PAN; Client ID = first letter + 9 digits; client page shows only these for now (N-01) |
+| 3 | Loans → Draft (LAN DRAFT) | Start Application on 12 creates the LAN (LOS only) → Continue on 14 pushes it | Overview (terms, product, client, KFS charges), KYC (Name, Client Id, PAN, DOB), Audit (17 entries); other tabs empty (DISC-574) |
+
+Correction (DISC-574): the client (row 2) is pushed when the portfolio is fetched from MF Central (09), not when 12 opens.

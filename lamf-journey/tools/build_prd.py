@@ -660,7 +660,8 @@ MODULES = [
                'the total portfolio value and every mutual fund fetched from MF Central. Every time the customer lands on this page a green toast “Portfolio fetched successfully” is shown and disappears after 3 seconds. The customer clicks Start Application to continue to the mutual fund selection (location access Sl. No 17.1, then Sl. No 17). '
                'The 18 to 70 years age limit (from the DOB entered in Sl. No 4) is checked on this page. '
                'The offer card comes from the LMS: a product created by the OPS Maker, approved by the OPS Checker and then enabled for SCCL LOS by the OPS Checker is shown as a card – Interest Rate and Tenure in Months (min – max) are taken from the LMS product; Credit Limit and Processing Fee are calculated by the LOS (LMS PRD INT-L01). '
-               'When this page opens, the customer is created as a client in the LMS from the PAN details of Sl. No 4 (Name as per PAN, DOB, PAN) with a Client ID (first letter of the first name + 9 digits); until then the LOS only keeps these details and sends nothing to the LMS (LMS PRD INT-L03). '
+               'The customer was created as a client in the LMS when the portfolio was fetched from MF Central (Sl. No 13): the verified PAN details of Sl. No 4 (Name as per PAN, DOB, PAN) with a Client ID (first letter of the first name + 9 digits) – until then the LOS only keeps them (LMS PRD INT-L03). '
+               'Clicking Start Application on a product card creates the LAN (loan application number) in the LOS; it is kept in the LOS only and reaches the LMS as a DRAFT when Continue is clicked on the Application Summary (Sl. No 18, LMS PRD INT-L04). '
                'Written from the prototype screen – to be checked against UAT ' + pend('P-23') + '</p>'
                + screen_content([
                    ('Header', 'Top navigation – see Sl. No 6'),
@@ -971,6 +972,7 @@ MODULES = [
       'desc': ('<p>After Continue to apply (Sl. No 17), the customer sees the summary of the application: loan amount, pledge value, tenure, disbursement and repayment type, interest rate, monthly interest, charges and repayment details. '
                'Continue opens KYC Verification (Sl. No 19); Back returns to the Mutual Fund Selection page. '
                'The terms follow the LMS product the customer chose on the Curated Offers page (LMS PRD INT-L02): the conditions set when the product was created in the LMS apply to that product only. '
+               'Continue sends the LAN created at Start Application (Sl. No 16) to the LMS with status DRAFT (Loans → Draft) – only the loan terms, product, client (Name, Client Id, PAN, DOB, contact number, credit score) and the product charges are sent at this stage (LMS PRD INT-L04). '
                'Tenure – a product with one tenure (e.g. only 12 months) shows just that value (“12”); a product with several tenures (e.g. 12, 24, 36) shows a drop-down with exactly those months, while the Curated Offers card shows them as min – max (“12 - 36”). Repayment Type – a drop-down when the product allows both types, otherwise the one type. Interest Rate – the product’s rate. '
                'Written from the prototype screen – to be checked against UAT ' + pend('P-24') + '</p>'
                + screen_content([

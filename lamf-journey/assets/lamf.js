@@ -1477,7 +1477,8 @@
     on('start-application', SEL);
     // DISC-534: remember which offer was started (an LMS product, or the standard offer) for the Application summary
     document.querySelectorAll('[data-cta="start-application"]').forEach((b) => b.addEventListener('click', () => {
-      try { if (b.dataset.lms) sessionStorage.setItem('lamf.lmsOffer', b.dataset.lms); else sessionStorage.removeItem('lamf.lmsOffer'); } catch (e) {} }, true));
+      try { if (b.dataset.lms) sessionStorage.setItem('lamf.lmsOffer', b.dataset.lms); else sessionStorage.removeItem('lamf.lmsOffer'); } catch (e) {}
+      newLan(); }, true));   // DISC-574: the LAN is created here, kept in the LOS
     on('continue', SEL);
   };
   // Success toast (DISC-172, DISC-174): every time the customer lands on the Curated Offers page it shows
@@ -1498,8 +1499,8 @@
     const t = store.get(TOAST_KEY); store.set(TOAST_KEY, null);
     successToast(t === 'refreshed' ? 'Portfolio refreshed successfully' : 'Portfolio fetched successfully');
   };
-  // DISC-555: LOS → LMS. When the customer lands on the Curated Offers page (after the PAN check, MF Central and the BRE),
-  // the client is created in the LMS with the PAN page details: Client Id (first letter of the name + 9 digits), First / Last Name
+  // DISC-555 / DISC-574: LOS → LMS. When the customer's mutual fund portfolio is fetched from MF Central (09 Fetching), the
+  // client is created in the LMS with the verified PAN page details (until then the LOS only keeps them): Client Id (first letter of the name + 9 digits), First / Last Name
   // (Name as per PAN split at the first space), PAN and DOB. The other client fields stay “-” until the owner maps them.
   // Prototype: kept in this browser (localStorage 'lms-los-clients'), read by lms-app/loan-data.js. Same PAN → same client (updated).
   const pushClientToLms = () => {
@@ -1514,7 +1515,31 @@
     }
     store.set('lms-los-clients', list);
   };
-  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); pushClientToLms(); }; });
+  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
+  // DISC-574: LAN – created in the LOS when Start Application is clicked on a product card (kept in the LOS only), pushed to the LMS as
+  // a DRAFT when Continue is clicked on 14) Loan Application Summary (→ 16.1 KYC Verification). Prototype: localStorage 'lms-los-drafts',
+  // read by lms-app/draft-data.js (Loans → Draft). Only what the LMS has at this stage is sent (see draft-data.js).
+  const newLan = () => {
+    const n = store.get('lamf.lanSeq', 100) + 1; store.set('lamf.lanSeq', n);
+    const lan = 'SCCLMF2026110' + String(n).padStart(4, '0'); try { sessionStorage.setItem('lamf.lan', lan); } catch (e) {} return lan;
+  };
+  const pushDraftToLms = () => {
+    let lan = null; try { lan = sessionStorage.getItem('lamf.lan'); } catch (e) {} if (!lan) lan = newLan();
+    pushClientToLms();
+    const pd = store.get(K.mobile + '.pan') || {}, cl = (store.get('lms-los-clients', []).filter((c) => c.pan === pd.pan)[0]) || {};
+    const x = lmsProduct(), t = (x && x.terms) || {}, k = (x && x.coll) || {}, c = (x && x.charges) || {};
+    const num = (v, d) => (v === undefined || v === '' ? d : +v);
+    const z = (v) => (v < 10 ? '0' : '') + v, w = new Date();
+    const draft = { lan, product: x ? x.code : 'LAMF20261102', productName: x ? x.name : 'LAMF_UAT_SCCL_LOC',
+      client: { id: cl.id || '-', name: pd.name || '-', pan: pd.pan || '-', dob: pd.dob || '-' }, mobile: store.get(K.mobile) || '', mail: '', score: 767,
+      roi: (x ? +t['t-ri1'] : 10.5) + '%', disb: x && x.disb !== 'Revolving Overdraft' ? (x.disb || '').replace(' Disbursement', '') : 'Revolving',
+      rep: k.fa && !k.bt ? 'Fully Amortized' : 'Interest Only', ded: (k.day || '5th') + ', Monthly', sanction: 0, pf: k.pf === '1st Collection' ? 'FIRST COLLECTION' : 'FIRST DISBURSEMENT',
+      gen: z(w.getDate()) + '/' + z(w.getMonth() + 1) + '/' + w.getFullYear(), at: z(w.getHours()) + ':' + z(w.getMinutes()) + ':' + z(w.getSeconds()), lsp: 'SCCL LOS',
+      ch: { ren: num(c['c-ren'], 999), bou: num(c['c-bou'], 100), bms: num(c['c-bms'], 250), pen: num(c['c-pen'], 36), liq: num(c['c-liq'], 0), pre: num(c['c-pre'], 0),
+        lienM: 450, lienR: 100, stamp: 200, inv: 0, amc: 0 } };
+    const list = store.get('lms-los-drafts', []).filter((d) => d.lan !== lan); list.unshift(draft); store.set('lms-los-drafts', list);
+  };
+
   ['12.1.1) How is it calculated_All Portfolio', '12.1.2) How is it calculated_Eligible Portfolio', '12.1.3) How is it calculated_Non Eligible Portfolio'].forEach((k) => {
     BEHAVIOUR[k] = () => {
       const tab = { all: '12.1.1) How is it calculated_All Portfolio', eligible: '12.1.2) How is it calculated_Eligible Portfolio', ne: '12.1.3) How is it calculated_Non Eligible Portfolio' };
@@ -1694,6 +1719,10 @@
       });
     };
   });
+  { const prev09 = BEHAVIOUR['09) MF Central to LOS Fetching Mutual Fund Portfolio Page'];   // DISC-574: portfolio fetched → client created in the LMS
+    BEHAVIOUR['09) MF Central to LOS Fetching Mutual Fund Portfolio Page'] = () => { pushClientToLms(); if (prev09) prev09(); }; }
+  { const prevSum = BEHAVIOUR[S13.sum];   // DISC-574: Continue on the Application Summary pushes the LAN to the LMS as a DRAFT
+    BEHAVIOUR[S13.sum] = () => { prevSum(); document.querySelectorAll('[data-cta="continue"]').forEach((el) => el.addEventListener('click', pushDraftToLms, true)); }; }
   AUTO.forEach(([from, to, ms]) => { const prev = BEHAVIOUR[from]; BEHAVIOUR[from] = () => { if (prev) prev(); TIMERS.push(setTimeout(() => go(to), ms)); }; });
 
   // Screens 16.6 – 24 (DISC-171): Photo → Bank → Customer details → Pledging → Agreement & E-Mandate → Submitted → Your loans.
