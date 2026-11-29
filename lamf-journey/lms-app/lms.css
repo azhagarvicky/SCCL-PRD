@@ -1,5 +1,9 @@
 /* LMS prototype (DISC-484, DISC-486) – rebuilt from the live LMS (uatlms.shriramcredit.in) UAT screenshots. Source file.
    Sizes measured from the owner's UAT screenshot (1440 px wide window). */
+/* DISC-569: every clickable item shows the hand (pointer) cursor on hover – links (also those without an href), CTAs, menu items,
+   checkboxes / radios and their labels, drop-downs. Disabled CTAs keep their own not-allowed cursor (more specific rules below). */
+a, [data-cta], [role="button"], summary, select, label[for], label:has(> input[type="checkbox"]), label:has(> input[type="radio"]),
+input[type="checkbox"], input[type="radio"] { cursor: pointer; }
 :root {
   --blue: #1f6bff; --blue-d: #1a5ce0; --ink: #0b0b0f; --muted: #5b6170; --line: #e4e6eb; --ph: #9aa0ab; --err: #d92d20;
   --font: "Figtree", "Segoe UI", Arial, Helvetica, sans-serif;   /* the live LMS font (owner's Inspect, DISC-506) */

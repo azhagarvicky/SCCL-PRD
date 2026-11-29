@@ -48,7 +48,11 @@ GitHub is the only shared memory, so these rules apply to every session, local o
    from the existing crop — and record the live behaviour. Add a “To be changed” change request only when the
    user says the behaviour has to change. When the user confirms a flow, update both the PRD and the prototype
    journey (DISC-108).
-5. Promote `dev` → `main` (production, https://azhagarvicky.github.io/SCCL-PRD/) **only when the
+5. **Fix the rule, not only the example (DISC-569):** when the user reports a problem on one item, apply the fix to every
+   similar item in the whole system (LOS, LMS, pop-ups, PRDs) and check them all. Standing UI rules: every clickable item
+   shows the hand (pointer) cursor (disabled CTAs: not-allowed); a hover message shows only while hovered; any clickable
+   item with no defined action opens the Work in progress page (LOS `wip.html`, LMS `lms-app/wip.html`).
+6. Promote `dev` → `main` (production, https://azhagarvicky.github.io/SCCL-PRD/) **only when the
    user explicitly says so** ("push to production"). Then production gets everything that is on
    `dev`, unchanged, so both sites are identical (DISC-027).
 
