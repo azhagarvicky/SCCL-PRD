@@ -1112,19 +1112,20 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             + (f'<a class="home-cta" href="{prd}">Open the PRD document →</a>' if "lms" in HIDE else '<a class="home-cta" href="#prd-pop">Open the PRD document →</a>')   # DISC-535: pop-up with LOS PRD / LMS PRD
             + ('' if "brd" in HIDE else f'<a class="home-cta" href="{brd}">Open BRD document →</a>')
             + '<a class="home-cta" href="#los-pop">LOS →</a>'   # DISC-531 renamed from "Start the LAMF journey"; DISC-571: opens the product type pop-up
-            '<a class="home-cta" href="#comms-pop">Communications →</a>'
+            + (f'<a class="home-cta" href="{comms}">Communications →</a>' if "internal" in HIDE else '<a class="home-cta" href="#comms-pop">Communications →</a>')   # DISC-577: production – customer communications only
             + ('' if "calc" in HIDE else f'<a class="home-cta" href="{calc}">Calculator →</a>')
             + ('' if "lms" in HIDE else '<a class="home-cta" href="lms-screens.html">LMS →</a>')
             + ('' if "flowchart" in HIDE else '<a class="home-cta" href="flowchart.html">Flowchart →</a>')   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
             + '</div>' + CONTACT + '</main>'
+            + ('' if "internal" in HIDE else
             '<div class="home-pop" id="comms-pop" role="dialog" aria-label="Communications"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
             '<div class="home-pop-box"><a class="home-pop-x" href="#" aria-label="Close">×</a><h2>Communications</h2>'
             '<p>Choose the communications to open.</p><div class="home-pop-ctas">'
             f'<a class="home-cta" href="{comms}">Customer communications →</a>'
-            f'<a class="home-cta" href="{internal}">Internal communications →</a></div></div></div>'
+            f'<a class="home-cta" href="{internal}">Internal communications →</a></div></div></div>')
             # DISC-571: LOS → product type pop-up. The current journey is the Multiple disbursement journey; Credit line and
             # Single disbursement have no journey defined yet → LOS Work in progress page
-            '<div class="home-pop" id="los-pop" role="dialog" aria-label="LOS product type"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
+            + '<div class="home-pop" id="los-pop" role="dialog" aria-label="LOS product type"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
             '<div class="home-pop-box"><a class="home-pop-x" href="#" aria-label="Close">×</a><h2>LOS – product type</h2>'
             '<p>Choose the product type to open its journey.</p><div class="home-pop-ctas">'
             '<a class="home-cta" href="wip.html?p=Credit%20line&amp;s=LOS%20%E2%80%93%20product%20type">Credit line →</a>'
@@ -1282,7 +1283,7 @@ screens_js.append("};")
 screens_js.append("window.HOME_HTML = " + _json.dumps(home_body("#", "#PRD", "#SCREENS", "#COMMS", "#CALC", "#INTERNAL", "#BRD")) + ";")
 screens_js.append("window.COMMS_HTML = " + _json.dumps(comms_body("#")) + ";")
 screens_js.append("window.CALC_HTML = " + _json.dumps("" if "calc" in HIDE else calc_body("#")) + ";")   # DISC-576
-screens_js.append("window.INTERNAL_HTML = " + _json.dumps(internal_body("#")) + ";")
+screens_js.append("window.INTERNAL_HTML = " + _json.dumps("" if "internal" in HIDE else internal_body("#")) + ";")   # DISC-577
 screens_js.append("window.BRD_HTML = " + _json.dumps({} if "brd" in HIDE else {"": brd_list_body("#", lambda b: "#BRD/" + b["slug"]),
                                                       **{b["slug"]: brd_body("#", "#BRD", b) for b in BRDS}}) + ";")   # DISC-576
 screens_js.append("window.SCREENS_HTML = " + _json.dumps(screens_body("#", lambda n: "#" + _q(n))) + ";")
@@ -1343,11 +1344,11 @@ CLOUD = """<!doctype html>
     if (name === 'SCREENS') { LAMF.render(window.SCREENS_HTML, { bodyClass: 'page-screens' }); return; }
     if (name.split('/')[0] === 'BRD' && window.BRD_HTML[name.split('/')[1] || ''] !== undefined) {
       LAMF.render(window.BRD_HTML[name.split('/')[1] || ''], { bodyClass: 'page-screens' }); document.body.classList.add('page-brd'); return; }
-    if (name === 'INTERNAL') { LAMF.render(window.INTERNAL_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-comms', 'page-ic'); return; }
+    if (name === 'INTERNAL' && window.INTERNAL_HTML) { LAMF.render(window.INTERNAL_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-comms', 'page-ic'); return; }
     if (name === 'CALC' && window.CALC_HTML) { LAMF.render(window.CALC_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-calc'); window.LAMFCalc.init(); return; }
     if (name === 'COMMS') { LAMF.render(window.COMMS_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-comms'); return; }
     LAMF.render(window.HOME_HTML, { bodyClass: 'page-home' });
-    if (name === 'comms-pop') document.getElementById('comms-pop').classList.add('open');
+    if (name === 'comms-pop' && document.getElementById('comms-pop')) document.getElementById('comms-pop').classList.add('open');
     if (name === 'prd-pop' && document.getElementById('prd-pop')) document.getElementById('prd-pop').classList.add('open');
     if (name === 'los-pop') document.getElementById('los-pop').classList.add('open');   // DISC-571   // DISC-535   // Communications pop-up (DISC-269)
   }
