@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="assets/access.js?v=2" data-m="prd"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAMF – LMS flowchart</title>
+<!-- DISC-558: LMS swimlane flowchart by user role – system, OPS Maker, OPS Checker, Treasury, Accounts / UNO, Admin. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
+<link rel="stylesheet" href="assets/lamf.css?v=b2fed17e">
+<link rel="stylesheet" href="assets/flow.css?v=4138d495">
+</head>
+<body>
+<header class="fc-h"><a href="index.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a><h1>LMS flowchart</h1><span class="sp"></span><a class="bk" href="flowchart.html">‹ Flowcharts</a><a class="bk" href="index.html">Home</a></header>
+<div class="fc-in">
+  <p>What happens in the LMS, one lane per <b>user role</b>: what the system does by itself, what the <b>OPS Maker</b> raises, what the <b>OPS Checker</b> approves, where <b>Treasury</b> gives the final approval, what is posted to <b>Accounts / UNO</b>, and what the <b>Admin</b> manages. Blue boxes open the LMS prototype screen.</p>
+  <div class="lg"><span><i class="lk"></i>Opens the screen (click)</span><span><i class="b"></i>Step</span><span><i class="d"></i>To be confirmed</span><span><i class="u"></i>Service needed – provider not known</span><span><i class="q"></i>Decision</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Flow</span><span><i class="lnd"></i>Flow to be confirmed</span></div>
+</div>
+<div class="fc-wrap"><svg id="fc" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div class="tb-w"><p style="font-size:13.5px;color:#444;margin:14px 0 0">Roles as in the BRDs: OPS maker = OPS L1; OPS checker = OPS L2 or OPS L3; Treasury = Treasury L1, L2 or L3 (final approval when charges are waived). User Management also has Accounts_L1 / L3 and Admin roles. Product maker / checker in the prototype: opsmaker@ / opschecker@shriramcredit.in.</p>
+  <h2>Steps</h2>
+  <table class="st"><thead><tr><th>#</th><th>Lane</th><th>Step</th><th>Where it is defined</th><th>State</th></tr></thead><tbody id="st"></tbody></table>
+</div>
+<script src="assets/flow.js?v=fdaf3385"></script>
+<script>
+(function () {
+  var H = function (p) { return 'lms-app/' + p; };   // link to the LMS prototype screen
+  var LANES = [
+    ['sys', 'LMS – system (automatic)', '#F3F6FF'],
+    ['om', 'OPS Maker (OPS L1)', '#FFFBEA'],
+    ['oc', 'OPS Checker (OPS L2 / L3)', '#FFFFFF'],
+    ['tr', 'Treasury (L1 / L2 / L3)', '#F2FBF5'],
+    ['acc', 'Accounts / UNO', '#FBF5FF'],
+    ['adm', 'Admin', '#F7F8FA']
+  ];
+  var FLOW = [
+    // Product set-up
+    ['p1', 'om', 0, 'Create a product', '6 steps → Submit (In Review)', 's', 1, '', 'LMS PRD Sl. No 8 – 13', ['p2'], H('create-product.html')],
+    ['p2', 'oc', 1, 'Approve product?', 'note mandatory', 'd', 1, '', 'LMS PRD Sl. No 14 – 16', ['p3'], H('approvals.html')],
+    ['p3', 'sys', 2, 'Product Active', 'listed in Products', 's', 1, '', 'LMS PRD Sl. No 7', ['p4'], H('product-view.html?code=LAMF20261102')],
+    ['p4', 'om', 3, 'Update Access Policy', '≡ → switch on “SCCL LOS”', 's', 1, '', 'LMS PRD Sl. No 7', ['p5'], H('product-view.html?code=LAMF20261102')],
+    ['p5', 'sys', 4, 'Offer shown in LOS', 'Curated Offers, Application Summary', 's', 1, '', 'LMS INT-L01 / L02', []],
+    // Loan application
+    ['l1', 'sys', 5, 'Client created', 'customer reached Curated Offers', 's', 1, '', 'LMS INT-L03 (DISC-555)', ['l2'], H('clients.html')],
+    ['l2', 'sys', 6, 'LAN created', 'customer started the application', 's', 1, 'DRAFT', 'Waiver / DRAFT LAN Rejection BRD', ['l3', 'r1']],
+    ['l3', 'sys', 7, 'Pledged in 30 days?', 'No → INACTIVE', 'd', 1, '', 'DRAFT LAN Rejection BRD', []],
+    ['r1', 'om', 7, 'Reject a pledged DRAFT', 'on the customer’s mail; note + file mandatory', 's', 1, '', 'Waiver BRD S 2 – 4', ['r2']],
+    ['r2', 'oc', 8, 'Approve rejection?', 'note mandatory', 'd', 1, '', 'Waiver BRD', ['r3']],
+    ['r3', 'tr', 9, 'Final approval', 'only with a waive-off; note mandatory', 's', 1, '', 'Waiver BRD', ['r4']],
+    ['r4', 'sys', 10, 'Loan rejected, de-pledge', 'lien removed', 's', 1, 'REJECTED', 'Waiver BRD; DRAFT LAN Rejection BRD', []],
+    ['a1', 'sys', 11, 'Application submitted', 'after the customer’s e-Mandate', 's', 1, 'SUBMITTED', 'Waiver BRD S 5', ['a2'], H('approvals.html')],
+    ['a2', 'oc', 12, 'Approve loan?', 'note mandatory', 'd', 1, '', 'Waiver BRD S 5', ['a3', 'a4']],
+    ['a3', 'tr', 13, 'Final approval', 'only with a waive-off', 's', 1, '', 'Waiver BRD S 5', ['a4']],
+    ['a4', 'sys', 14, 'Account opened → loan lodgement', 'customer gets the SMS / mail', 's', 1, 'ACTIVE', 'Waiver BRD S 6 – 7', ['a5'], H('loan-view.html?lan=SCCLMF20261100043')],
+    ['a5', 'acc', 15, 'Charges posted in UNO', 'PF, lien marking / removal, stamp duty, IGST', 's', 1, '', 'Waiver BRD – UNO entries', []],
+    // Active loan
+    ['w1', 'om', 16, 'Waive-off request', 'loan page ≡ → Waive-off', 's', 1, '', 'Waiver BRD S 7', ['w2'], H('loan-view.html?lan=SCCLMF20261100043')],
+    ['w2', 'oc', 17, 'Approve waive-off?', 'note mandatory', 'd', 1, '', 'Waiver BRD S 7', ['w3']],
+    ['w3', 'tr', 18, 'Final approval', 'note mandatory', 's', 1, '', 'Waiver BRD S 7', ['w4']],
+    ['w4', 'acc', 19, 'SOA updated', 'waived amount not posted', 's', 1, '', 'Waiver BRD S 7', []],
+    ['d1', 'om', 20, 'Disbursal', 'loan page ≡ → Disbursal', 's', 0, '', 'LMS loan page ≡ (flow not shared)', ['~d2']],
+    ['d2', 'tr', 21, 'Payout', 'from the SCCL Axis Bank account', 's', 0, '', 'To be confirmed', ['~d3']],
+    ['d3', 'acc', 22, 'UNO entry', 'disbursal', 's', 0, '', 'To be confirmed', []],
+    ['c1', 'sys', 23, 'Repayment received', 'eNACH / payment gateway → Axis Bank', 's', 1, '', 'KFS BRD; Waiver BRD', ['c2']],
+    ['c2', 'acc', 24, 'UNO entry against the LAN', 'Dr Axis Bank · Cr charges / IGST', 's', 1, '', 'Waiver BRD – UNO entries', []],
+    ['f1', 'om', 25, 'Foreclose / de-pledge', 'loan page ≡', 's', 1, '', 'Waiver BRD; LMS ≡ menu', ['f2']],
+    ['f2', 'oc', 26, 'Approve?', 'note mandatory', 'd', 1, '', 'Waiver BRD (de-pledge: OPS maker → OPS checker)', ['~f3']],
+    ['f3', 'tr', 27, 'Treasury confirmation', 'dues received', 's', 0, '', 'To be confirmed', ['~f4']],
+    ['f4', 'sys', 28, 'Loan closed, lien removed', 'units released', 's', 0, 'CLOSED', 'To be confirmed', []],
+    // Admin
+    ['m1', 'adm', 0, 'Users & roles', 'Add a new user: Ops / Accounts / Admin roles', 's', 1, '', 'LMS PRD Sl. No 32 – 33', [], H('settings-users.html')],
+    ['m2', 'adm', 1, 'Reports', 'MIS reports, collateral actions', 's', 1, '', 'LMS PRD Sl. No 30 – 31', [], H('reports.html')]
+  ];
+  LAMF_FLOW.draw({ lanes: LANES, flow: FLOW, cols: 29 });
+})();
+</script>
+</body>
+</html>

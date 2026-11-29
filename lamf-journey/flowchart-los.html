@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="assets/access.js?v=2" data-m="prd"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAMF – LOS flowchart</title>
+<!-- DISC-558: LOS (customer journey) flowchart, page by page – every screen box opens the prototype screen. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
+<link rel="stylesheet" href="assets/lamf.css?v=b2fed17e">
+<link rel="stylesheet" href="assets/flow.css?v=4138d495">
+</head>
+<body>
+<header class="fc-h"><a href="index.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a><h1>LOS flowchart</h1><span class="sp"></span><a class="bk" href="flowchart.html">‹ Flowcharts</a><a class="bk" href="index.html">Home</a></header>
+<div class="fc-in">
+  <p>The customer journey on the lender’s website, page by page. Each <b>screen box opens that screen</b> of the prototype (screen numbers as in the Screens list). Below the screens: the <b>checks and decisions</b> the LOS makes, the <b>outside services</b> it calls, and the <b>other screens</b> a step can lead to (errors, pop-ups).</p>
+  <div class="lg"><span><i class="lk"></i>Opens the screen (click)</span><span><i class="b"></i>Step</span><span><i class="d"></i>To be confirmed</span><span><i class="u"></i>Service needed – provider not known</span><span><i class="q"></i>Decision</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Flow</span><span><i class="lnd"></i>Flow to be confirmed</span></div>
+</div>
+<div class="fc-wrap"><svg id="fc" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div class="tb-w">
+  <h2>Steps</h2>
+  <table class="st"><thead><tr><th>#</th><th>Lane</th><th>Step</th><th>Where it is defined</th><th>State</th></tr></thead><tbody id="st"></tbody></table>
+</div>
+<script src="assets/flow.js?v=fdaf3385"></script>
+<script>
+(function () {
+  var S = function (n) { return encodeURI(n + '.html'); };   // link to the prototype screen
+  var LANES = [
+    ['cust', 'Customer – LOS screens', '#FFFBEA'],
+    ['los', 'LOS – checks & decisions', '#FFFFFF'],
+    ['tp', 'Third-party services', '#F7F8FA'],
+    ['alt', 'Other screens on that step', '#F3F6FF']
+  ];
+  var FLOW = [
+    ['c01', 'cust', 0, '01) Landing page', 'Check your eligibility / Login', 's', 1, '', 'LOS PRD Sl. No 1', ['c02'], S('01) LAMF Landing Page')],
+    ['c02', 'cust', 1, '02) MF linked mobile number', 'T&C consent', 's', 1, '', 'LOS PRD Sl. No 2', ['d02'], S('02) Enter MF linked Mobile Number')],
+    ['d02', 'los', 2, 'Mobile & consent OK?', 'No → error', 'd', 1, '', 'LOS PRD Sl. No 2', ['c03']],
+    ['c03', 'cust', 3, '03) Enter OTP', 'Experian consent – first OTP only', 's', 1, '', 'LOS PRD Sl. No 3', ['t03', 'x03', 'd03'], S('03) Enter OTP for MF linked Mobile Number Verification')],
+    ['t03', 'tp', 3, 'OTP / SMS provider', 'send & verify the OTP', 'u', 1, '', 'LOS PRD INT-002 (P-10)', []],
+    ['x03', 'tp', 4, 'Experian', 'credit information (after consent)', 's', 1, '', 'LOS PRD INT-001', []],
+    ['d03', 'los', 4, 'OTP correct?', 'No → error / block', 'd', 1, '', 'LOS PRD Sl. No 3 (OTP_RULES)', ['c04']],
+    ['c04', 'cust', 5, '04) PAN details', 'Name as per PAN · DOB · PAN', 's', 1, '', 'LOS PRD Sl. No 4', ['t04', 'd04'], S('04) Enter PAN Details')],
+    ['t04', 'tp', 5, 'PAN verification', 'name / DOB / PAN check', 'u', 1, '', 'LOS PRD Sl. No 4', []],
+    ['d04', 'los', 6, 'PAN verified?', 'No → field message', 'd', 1, '', 'LOS PRD Sl. No 4', ['c05']],
+    ['c05', 'cust', 7, '05 – 06) MF Central consent & redirect', 'Proceed to MF Central', 's', 1, '', 'LOS PRD Sl. No 5 – 7', ['t05', 'd07'], S('05) LOS to MF Central Redirection consent page')],
+    ['t05', 'tp', 7, 'MF Central (CAMS + KFintech)', 'portfolio for PAN + mobile', 's', 1, '', 'LOS PRD Sl. No 7 – 13', []],
+    ['d07', 'los', 8, 'MF data found?', 'No → 07.1', 'd', 1, '', 'LOS PRD Sl. No 7 – 7.1', ['a07', 'c072']],
+    ['a07', 'alt', 8, '07.1) No data available', 'PAN and mobile combination', 's', 1, '', 'LOS PRD Sl. No 7.1', [], S('07.1) PAN and Mobile Number Combination No Data Available')],
+    ['c072', 'cust', 9, '07.2 – 07.5) MF Central OTP, AMCs, fetch', 'portfolio discovery complete', 's', 1, '', 'LOS PRD Sl. No 8 – 11', ['c08'], S('07.2) MF Central OTP Page')],
+    ['c08', 'cust', 10, '08 – 11) Back to LOS: fetch, analyse, generate', 'loading pages', 's', 1, '', 'LOS PRD Sl. No 12 – 15', ['dbr'], S('08) MF Central to LOS Redirecting Page')],
+    ['dbr', 'los', 11, 'BRE: eligible?', 'credit limit & offers', 'd', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01', ['c12']],
+    ['c12', 'cust', 12, '12) Curated Offers', 'offer cards; client created in LMS', 's', 1, '', 'LOS PRD Sl. No 16; LMS INT-L03', ['a12', 'd12'], S('12) Curated Offers Page')],
+    ['a12', 'alt', 12, '12.1 – 12.2) How it is calculated, refresh, drop-off view', 'pop-ups / return visit', 's', 1, '', 'LOS PRD Sl. No 16.1 – 16.3', [], S('12.1.1) How is it calculated_All Portfolio')],
+    ['d12', 'los', 13, 'Age 18 – 70?', 'No → cannot start', 'd', 1, '', 'LOS PRD Sl. No 16 (DISC-119)', ['c13']],
+    ['c13', 'cust', 14, '13.1 – 13.6) Select mutual funds', 'loan amount, fund-wise edit', 's', 1, '', 'LOS PRD Sl. No 17 – 17.5', ['d13'], S('13.2) Mutual Fund Selection Page')],
+    ['d13', 'los', 15, 'Location allowed?', 'No → 13.3 / 13.4', 'd', 1, '', 'LOS PRD Sl. No 17.1 – 17.2', ['a13', 'c14']],
+    ['a13', 'alt', 15, '13.3 – 13.4) Location disabled', 'proceed without location', 's', 1, '', 'LOS PRD Sl. No 17.2 – 17.3', [], S('13.3) Mutual Fund Selection page if location disabled')],
+    ['c14', 'cust', 16, '14) Loan Application Summary', 'tenure, repayment type', 's', 1, '', 'LOS PRD Sl. No 18; LMS INT-L02', ['lan'], S('14) Loan Application Summary')],
+    ['lan', 'los', 17, 'LAN created', 'loan application number', 's', 1, 'DRAFT', 'Waiver / DRAFT LAN Rejection BRD', ['c161']],
+    ['c161', 'cust', 18, '16.1 – 16.4) KYC – details & email', 'email verification pop-up', 's', 1, '', 'LOS PRD Sl. No 19 – 19.3', ['c165'], S('16.1) KYC Verification Page')],
+    ['c165', 'cust', 19, '16.5.1 – 16.5.9) Aadhaar via DigiLocker', 'Aadhaar, OTP, PIN, redirect', 's', 1, '', 'LOS PRD Sl. No 19.4 – 19.12', ['t165', 'c166'], S('16.5.1) KYC Verification Page Aadhar verification')],
+    ['t165', 'tp', 19, 'DigiLocker / Digio', 'Aadhaar e-KYC', 's', 1, '', 'LOS PRD Sl. No 19.4 – 19.12', []],
+    ['c166', 'cust', 20, '16.6) Photo verification', 'liveness photo', 's', 1, '', 'LOS screens 16.6 – 16.6.1', ['t166', 'd166'], S('16.6) KYC Verification Page Photo verification Mock')],
+    ['t166', 'tp', 20, 'Digio liveness', 'face match / liveness score', 's', 1, '', 'LMS KYC tab (Liveness Check)', []],
+    ['d166', 'los', 21, 'Photo passed?', 'No → 16.6.1', 'd', 1, '', 'LOS screens 16.6 – 16.6.1', ['a166', 'c167']],
+    ['a166', 'alt', 21, '16.6.1) Photo verification failed', 'retry', 's', 1, '', 'LOS screen 16.6.1', [], S('16.6.1) KYC Verification Page Photo verification failed')],
+    ['c167', 'cust', 22, '16.7 – 16.8) Bank details, KYC done', 'account no., IFSC', 's', 1, '', 'LOS screens 16.7 – 16.8', ['t167', 'c17'], S('16.7) KYC Verification Page Bank details')],
+    ['t167', 'tp', 22, 'Bank verification', 'name match', 'u', 0, '', 'LMS KYC tab (Beneficiary Name Match) – to be confirmed', []],
+    ['c17', 'cust', 23, '17) Customer Details', 'personal details & declarations', 's', 1, '', 'LOS screen 17', ['c18'], S('17) Customer Details Page')],
+    ['c18', 'cust', 24, '18 – 18.2) Pledge mutual funds', 'pledge OTP', 's', 1, '', 'LOS screens 18 – 18.2', ['t18', 'c19'], S('18) Pledging of Mutual Fund Page')],
+    ['t18', 'tp', 24, 'MF Central / RTA', 'lien marked on the units', 's', 1, '', 'LMS Collateral → History', []],
+    ['c19', 'cust', 25, '19 – 21.3) Sanction Letter, e-Sign agreement', 'KFS; e-Sign OTP', 's', 1, '', 'LOS screens 19 – 21.3; KFS BRD', ['t19', 'c22'], S('19) Agreement and E-Mandate Page')],
+    ['t19', 'tp', 25, 'Digio e-Sign', 'signed loan agreement', 's', 1, '', 'LOS screens 21 – 21.1', []],
+    ['c22', 'cust', 26, '22 – 22.2) E-Mandate', 'eNACH up to 2 × sanction / ₹1 crore', 's', 1, '', 'LOS screens 22 – 22.2', ['t22', 'd22'], S('22) E-Mandate Page')],
+    ['t22', 'tp', 26, 'NPCI e-Mandate', 'mandate authentication', 's', 1, '', 'LOS screen 22.1', []],
+    ['d22', 'los', 27, 'Mandate OK?', 'No → 19.2', 'd', 1, '', 'LOS screens 22.2 / 19.2', ['a22', 'c23']],
+    ['a22', 'alt', 27, '19.2) E-Mandate failed', 'retry the mandate', 's', 1, '', 'LOS screen 19.2', [], S('19.2) Agreement and E-Mandate Page E-Mandate failed')],
+    ['c23', 'cust', 28, '23) Application submitted', 'sent to the LMS for approval', 's', 1, 'SUBMITTED', 'LOS screen 23; Waiver BRD S 5', ['c24'], S('23) Loan Application Submitted Page')],
+    ['c24', 'cust', 29, '24) Your Loans', 'after Ops approval: ACTIVE', 's', 1, '', 'LOS screen 24', [], S('24) Your Loans Page')]
+  ];
+  LAMF_FLOW.draw({ lanes: LANES, flow: FLOW, cols: 30 });
+})();
+</script>
+</body>
+</html>
