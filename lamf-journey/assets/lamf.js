@@ -40,6 +40,7 @@
     '12.1.3) How is it calculated_Non Eligible Portfolio',
     '12.2) Curated offers page for dorpoff view',
     '12.2) Refresh portfolio',
+    '12.3) Curated Offers Page Credit line',   // DISC-580: Credit line product – a copy of 12, changed page by page later
     '13.1) Mutual Fund Selection Location access',
     '13.2) Mutual Fund Selection Page',
     '13.3) Mutual Fund Selection page if location disabled',
@@ -1515,7 +1516,47 @@
     }
     store.set('lms-los-clients', list);
   };
-  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
+  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view', '12.3) Curated Offers Page Credit line'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
+  // DISC-580 (prototype only, not in the PRD): after 11 Generating loan offers, a scenario pop-up stands in for the BRE result and the
+  // product type – Eligible + Multiple disbursement → 12 Curated Offers (current journey); Eligible + Credit line → 12.3 (a copy of 12,
+  // to be changed page by page); Eligible + Single disbursement → Work in progress; Not eligible → Work in progress (screen to be shared).
+  const breMock = () => {
+    if (document.querySelector('.bre-mock-ov')) return;
+    const card = (n, v, title, desc, tag = '') => `<label class="sc-card"><input type="radio" name="${n}" value="${v}"><i class="sc-dot"></i>
+        <span class="sc-txt"><b>${title}${tag ? ` <em>${tag}</em>` : ''}</b><small>${desc}</small></span></label>`;
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay pan-mock-ov bre-mock-ov"><div class="modal pan-mock sc-mock">
+      <span class="sim-tag">Prototype only · test scenario</span>
+      <h3>Loan offer scenario</h3>
+      <p>Pick the BRE result and the product type to see that journey.</p>
+      <div class="sc-list" role="radiogroup" aria-label="BRE result">
+        <div class="sc-grp">BRE result</div>
+        ${card('bre', 'yes', 'Eligible as per BRE', 'Credit limit and offers are generated – Curated Offers page')}
+        ${card('bre', 'no', 'Not eligible as per BRE', 'Screen to be shared', 'Work in progress')}
+      </div>
+      <div class="sc-list sc-prod" role="radiogroup" aria-label="Product type">
+        <div class="sc-grp">Product type</div>
+        ${card('prod', 'cl', 'Credit line', 'Credit line journey – Curated Offers (copy, to be changed)')}
+        ${card('prod', 'single', 'Single disbursement', 'Single disbursement journey', 'Work in progress')}
+        ${card('prod', 'multiple', 'Multiple disbursement', 'Current journey – Curated Offers page')}
+      </div>
+      <button class="btn btn-primary bold sc-go" data-go disabled>Continue</button>
+    </div></div>`);
+    const ov = document.querySelector('.bre-mock-ov'), goBtn = ov.querySelector('[data-go]'), prod = ov.querySelector('.sc-prod');
+    const val = (n) => (ov.querySelector(`input[name="${n}"]:checked`) || {}).value;
+    const sync = () => {
+      const no = val('bre') === 'no';
+      prod.classList.toggle('sc-off', no); prod.querySelectorAll('input').forEach((i) => { i.disabled = no; });
+      goBtn.disabled = !val('bre') || (!no && !val('prod'));
+    };
+    ov.querySelectorAll('input').forEach((r) => { r.onchange = sync; });
+    goBtn.onclick = () => {
+      const wip = (p) => { location.href = 'wip.html?p=' + encodeURIComponent(p) + '&s=' + encodeURIComponent('Loan offer scenario'); };
+      if (val('bre') === 'no') return wip('Not eligible as per BRE');
+      store.set('lamf.product', val('prod'));
+      if (val('prod') === 'single') return wip('Single disbursement');
+      ov.remove(); go(val('prod') === 'cl' ? '12.3) Curated Offers Page Credit line' : '12) Curated Offers Page');
+    };
+  };
   // DISC-574: LAN – created in the LOS when Start Application is clicked on a product card (kept in the LOS only), pushed to the LMS as
   // a DRAFT when Continue is clicked on 14) Loan Application Summary (→ 16.1 KYC Verification). Prototype: localStorage 'lms-los-drafts',
   // read by lms-app/draft-data.js (Loans → Draft). Only what the LMS has at this stage is sent (see draft-data.js).
@@ -1679,8 +1720,8 @@
   [['08) MF Central to LOS Redirecting Page', '09) MF Central to LOS Fetching Mutual Fund Portfolio Page', 1500],
    ['09) MF Central to LOS Fetching Mutual Fund Portfolio Page', '10) MF Central to LOS Analysing Mutual Fund Portfolio Page', 3000],
    ['10) MF Central to LOS Analysing Mutual Fund Portfolio Page', '11) MF Central to LOS Generating Loan Page', 3000],
-   ['11) MF Central to LOS Generating Loan Page', '12) Curated Offers Page', 3000]]
-    .forEach(([from, to, ms]) => { BEHAVIOUR[from] = () => { TIMERS.push(setTimeout(() => go(to), ms)); }; });
+   ['11) MF Central to LOS Generating Loan Page', null, 3000]]   // DISC-580: 11 → BRE / product scenario pop-up (breMock), then 12 / 12.3
+    .forEach(([from, to, ms]) => { BEHAVIOUR[from] = () => { TIMERS.push(setTimeout(() => (to ? go(to) : breMock()), ms)); }; });
   // Back from MF Central with the portfolio → the Curated Offers page shows the success toast
   { const prev08 = BEHAVIOUR['08) MF Central to LOS Redirecting Page'];
     BEHAVIOUR['08) MF Central to LOS Redirecting Page'] = () => { store.set(TOAST_KEY, 'fetched'); store.set(LU_KEY, null); prev08(); }; }

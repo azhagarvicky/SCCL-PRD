@@ -1653,3 +1653,9 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 .m-otp .resend .link-yellow { font-weight: 400; }
 .m-otp .chk { font-size: 14px; }
 .m-otp .m-foot .btn { height: 46px; }
+
+/* DISC-580: loan offer scenario pop-up – two groups; the product group is greyed when Not eligible is picked */
+.bre-mock-ov .sc-list { margin: 16px 0 6px; }
+.bre-mock-ov .sc-prod { margin-bottom: 22px; }
+.sc-prod.sc-off { opacity: .45; }
+.sc-prod.sc-off .sc-card { cursor: not-allowed; }
