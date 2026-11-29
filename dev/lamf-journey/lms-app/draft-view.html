@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../assets/access.js?v=2" data-m="lms"></script>
+<script src="wip-guard.js?v=2"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMS – Draft loan</title>
+<!-- DISC-574: LMS prototype – DRAFT loan page (LAN pushed from the LOS at Continue on 14 Application Summary): only what the LMS has at this stage; from the owner's UAT screenshots (29-11-2026). Sample data only. Source file. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css?v=12">
+<link rel="stylesheet" href="app.css?v=51">
+</head>
+<body class="app">
+<aside class="sb" id="sb">
+  <div class="sb-top"><img class="sb-logo" src="../assets/img/shriram-logo.png" alt="Shriram Credit">
+    <button type="button" class="sb-av" id="sb-av" title="Profile" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+    <button type="button" class="sb-x" id="sb-x" aria-label="Expand menu"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="pf" id="pf" hidden>
+    <div class="pf-n" id="pf-n">Azhagarsamy S</div><div class="pf-m" id="pf-m">azhagarsamy.s@shriramcredit.in</div>
+    <button type="button" class="pf-out" id="pf-out">Logout <svg viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M10 12h10M16 8l4 4-4 4"/></svg></button>
+  </div>
+  <nav class="sb-nav">
+    <a class="sb-i" href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M6 15l4-5 4 3 6-7"/></svg><span>Dashboard</span></a>
+    <a class="sb-i" href="products.html"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg><span>Products</span></a>
+    <div class="sb-grp">
+      <span class="sb-i sb-p"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="3.2" height="6" rx="1"/><path d="M5.2 14.2h3.3c1.3 0 2.2-1.4 3.8-1.4h2.4a1.2 1.2 0 0 1 0 2.4h-3.2"/><path d="M5.2 18.6h8.6c.9 0 1.6-.3 2.3-.8l3.6-3a1.2 1.2 0 0 0-1.5-1.8l-3 2.1"/><circle cx="15.2" cy="5.6" r="2.3"/><circle cx="18.6" cy="7.9" r="2.3"/></svg><span>Loans</span></span>
+      <a class="sb-s" href="loans-active.html">Active</a><a class="sb-s" href="#" data-todo="Loans – Inactive">Inactive</a>
+      <a class="sb-s on" href="loans-draft.html" aria-current="page">Draft</a><a class="sb-s" href="#" data-todo="Loans – Submitted">Submitted</a>
+      <a class="sb-s" href="#" data-todo="Loans – Closed">Closed</a><a class="sb-s" href="#" data-todo="Loans – Rejected">Rejected</a>
+    </div>
+    <a class="sb-i" href="#" data-todo="Collaterals"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5z" fill="currentColor"/><path d="M9 12.5h6M9 15.5h6"/></svg><span>Collaterals</span></a>
+    <a class="sb-i" href="clients.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="4"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="M15.2 4.6a4 4 0 0 1 0 7.8"/><path d="M18 14.8a6.5 6.5 0 0 1 3.5 5.7"/></svg><span>Clients</span></a>
+    <a class="sb-i" href="approvals.html"><svg viewBox="0 0 24 24"><path d="M2 13l4 4 8-9M11 16l1 1 9-10"/></svg><span>Approvals</span></a>
+    <a class="sb-i" href="#" data-todo="Disbursement Management"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.3 1.7 2.8-.2.9 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.9 2.7-2.8-.2L12 21.5l-2.3-1.7-2.8.2-.9-2.7-2.4-1.5.9-2.7-.9-2.7 2.4-1.5.9-2.7 2.8.2z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span data-long="Disbursement Management">Disbursem...</span></a>
+    <a class="sb-i" href="reports.html"><svg viewBox="0 0 24 24"><path d="M5.5 11V3.5h8l4 4V11"/><path d="M13.5 3.5v4h4z" fill="currentColor"/><text x="11.5" y="21" text-anchor="middle" font-size="7.6" font-weight="700" stroke="none" fill="currentColor" font-family="Arial">DOC</text></svg><span>Reports</span></a>
+    <a class="sb-i" href="settings-users.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
+  </nav>
+</aside>
+
+<div class="mn">
+  <main class="pg lv">
+    <div class="lv-top">
+      <div class="lv-h">
+        <a class="lv-back" href="loans-draft.html" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></a>
+        <h1>LAN Number: <span id="lv-lan"></span></h1><span class="pill p-ldraft">Draft</span>
+        <a class="lv-lk" href="#" data-todo="Draft loan – View status">View status</a>
+        <span class="lv-sp"></span>
+        <div class="pv-mw dv-mw"><button type="button" class="pv-menu dv-menu" aria-label="Loan actions" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <div class="dv-na" role="tooltip">Loan is not <b>"ACTIVE"</b></div></div>
+      </div>
+      <div class="pv-tabs lv-tabs" role="tablist" id="lv-tabs"></div>
+    </div>
+    <div class="lv-p" data-p="0">
+      <section class="pv-c"><h2>Loan Details</h2><div class="lv-g" id="lv-loan"></div></section>
+      <section class="pv-c"><h2>Collection Details</h2><div class="lv-g" id="lv-coll"></div></section>
+      <section class="pv-c"><h2>Client Details</h2><div class="lv-g" id="lv-cli"></div></section>
+      <section class="pv-c"><h2>KFS Details</h2><div class="lv-g" id="lv-kfs"></div></section>
+    </div>
+    <div class="lv-p" data-p="1" hidden>
+      <div class="lv-ch" data-g="dr"><button type="button" class="on" data-s="0">Disbursement</button><button type="button" data-s="1">Repayment Schedule</button><button type="button" data-s="2">Prepayment</button></div>
+      <div class="lv-s" data-g="dr" data-s="0"><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>No disbursement found</div></div>
+      <div class="lv-s" data-g="dr" data-s="1" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>No repayment schedule found</div></div>
+      <div class="lv-s" data-g="dr" data-s="2" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>Customer has not made any prepayment</div></div>
+    </div>
+    <div class="lv-p" data-p="2" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>No collateral pledged yet</div></div>
+    <div class="lv-p" data-p="3" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>No transactions yet</div></div>
+    <div class="lv-p" data-p="4" hidden>
+      <section class="pv-c"><h2>Personal Details</h2><div class="lv-g" id="lv-kyc"></div></section>
+      <section class="pv-c"><h2>Declarations</h2><div class="lv-g" id="lv-dec"></div></section>
+      <section class="pv-c"><h2>Liveness Check - Photo</h2><div class="lv-g" id="lv-liv"></div></section>
+      <section class="pv-c"><h2>Bank Details</h2><div class="lv-g" id="lv-bank"></div></section>
+    </div>
+    <div class="lv-p" data-p="5" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>No documents uploaded yet</div></div>
+    <div class="lv-p" data-p="6" hidden><ul class="lv-au" id="lv-au"></ul>
+      <div class="pager lv-aupg"><span></span><span class="pager-r"><span class="sel au-per"><select id="au-per" aria-label="Rows per page"><option>10</option><option>20</option><option>40</option></select></span> rows/page
+        <button type="button" class="pp-b dis" id="au-prev" aria-label="Previous page" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="pp-b" id="au-next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></span></div></div>
+    <div class="lv-p" data-p="7" hidden><textarea class="lv-nt" id="lv-nt" placeholder="Type here" maxlength="1000"></textarea>
+      <button type="button" class="lv-nb" id="lv-nb">Add note</button><ul class="lv-nl" id="lv-nl"></ul></div>
+    <div class="lv-tip" id="lv-tip" role="tooltip" hidden></div>
+  </main>
+</div>
+<script src="draft-data.js?v=1"></script>
+<script>
+(function () {   // DISC-574: DRAFT loan page – only what the LOS has pushed by Continue on 14 Application Summary; the rest is “-” / empty
+  var $ = function (id) { return document.getElementById(id); };
+  var lan = new URLSearchParams(location.search).get('lan'), d = LMS_DRAFT.find(lan) || LMS_DRAFT.all()[0], c = d.client, ch = d.ch;
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); };
+  var inr = function (n, dec) { var s = dec ? n.toFixed(2) : String(Math.round(n)), p = s.split('.'), i = p[0], last = i.slice(-3), rest = i.slice(0, -3);
+    if (rest) last = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last; return '₹' + last + (p[1] ? '.' + p[1] : ''); };
+  var INFO = '<button type="button" class="lv-i" aria-label="Fee and GST" data-tip="TIP"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6"/></svg></button>';
+  var fg = function (fee) { var g = Math.round(fee * 18) / 100, tot = fee + g; return esc(inr(tot, tot % 1 !== 0)) + ' ' + INFO.replace('TIP', esc('Fee: ' + inr(fee) + ' | GST: ' + inr(g, g % 1 !== 0))); };
+  var cell = function (l, v, cls) { return '<div><span>' + l + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>'; };
+  var D = '-';
+  $('lv-lan').textContent = d.lan; document.title = 'LMS – ' + d.lan;
+  var TABS = ['Overview', 'Disbursement & Repayments', 'Collateral', 'Transactions & Reports', 'KYC', 'Documents', 'Audit', 'Notes', 'Communication'];
+  var q = new URLSearchParams(location.search), tab = Math.min(Math.max(+q.get('tab') || 0, 0), 7);
+  $('lv-tabs').innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-i="' + i + '" data-t="' + t + '">' + esc(t) + '</button>'; }).join('');
+  function showTab(i) {
+    tab = i; [].forEach.call($('lv-tabs').children, function (b) { var on = +b.dataset.i === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    [].forEach.call(document.querySelectorAll('.lv-p'), function (p) { p.hidden = +p.dataset.p !== i; });
+    history.replaceState(null, '', '?lan=' + encodeURIComponent(d.lan) + (i ? '&tab=' + i : ''));
+  }
+  [].forEach.call($('lv-tabs').children, function (b) { b.addEventListener('click', function () { var i = +b.dataset.i; if (i > 7) location.href = 'wip.html?p=' + encodeURIComponent('Draft loan – ' + b.dataset.t); else showTab(i); }); });
+  [].forEach.call(document.querySelectorAll('.lv-ch'), function (g) { [].forEach.call(g.children, function (b) { b.addEventListener('click', function () {
+    [].forEach.call(g.children, function (x) { x.classList.toggle('on', x === b); });
+    [].forEach.call(document.querySelectorAll('.lv-s[data-g="' + g.dataset.g + '"]'), function (p) { p.hidden = p.dataset.s !== b.dataset.s; });
+  }); }); });
+  // Overview – Loan Details: only LSP, Deduction Date, Repayment Type, Disbursement Type, Rate of Interest, Product Name and Application Start Date are known
+  $('lv-loan').innerHTML = cell('LSP', d.lsp) + cell('Sanctioned Amount', d.sanction ? inr(d.sanction) : D) + cell('Drawing Power', D) + cell('Disbursed Amount', D) +
+    cell('Repaid Amount', D) + cell('Principal Outstanding', D) + cell('Available for Disbursement', D) + cell('Utilized Drawing Power', D) +
+    cell('Repayments', D, 'dv-gr') + cell('Deduction Date', d.ded) + cell('Repayment Type', d.rep) + cell('Disbursement Type', d.disb) +
+    cell('Rate of Interest', d.roi) + cell('Processing Fee', D + ' ' + INFO.replace('TIP', 'Fee: - | GST: -')) + cell('Tenure', D) +
+    cell('Product Name', '<a class="lv-a" href="product-view.html?code=' + encodeURIComponent(d.product) + '" data-newtab="1" title="Opens the product page in a new tab">' + esc(d.productName || d.product) + '</a>') +
+    cell('Application Start Date', d.gen) + cell('Application Submitted Date', D) + cell('Loan Start Date', D) + cell('Loan End Date', D);
+  var cc = function (l) { return '<div><span>' + l + '</span><b class="lv-ln">Collected: ₹0</b><b class="lv-ln">Due: ₹0</b><b class="lv-ln">Overdue: ₹0</b></div>'; };
+  $('lv-coll').innerHTML = cc('Interest') + cc('Principal') + cc('Charges');
+  $('lv-cli').innerHTML = cell('Client Name', '<a class="lv-a" href="client-view.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.name.toUpperCase()) + '</a>') + cell('PAN', c.pan) +
+    cell('Email Id', d.mail ? esc(d.mail) : D) + cell('Contact Number', d.mobile ? '+91' + d.mobile : D) + cell('Credit Score', d.score || D, d.score ? 'dv-gr' : '');
+  // KFS Details – the product / LAN charges with GST (ⓘ shows Fee | GST); 0 shows “-”
+  var pc = function (v) { return v ? v + '%' : D; };
+  $('lv-kfs').innerHTML = cell('Renewal Charges', fg(ch.ren)) + cell('Bounce Charges', fg(ch.bou)) + cell('Penal Charges (P.A)', pc(ch.pen)) + cell('Liquidation Charges', pc(ch.liq)) +
+    cell('Prepayment Charges/Foreclosure', pc(ch.pre)) + cell('Bank Mandate Swap Charges', fg(ch.bms)) + cell('Lien Marking Charges', fg(ch.lienM)) + cell('Lien Removal Charges', fg(ch.lienR)) +
+    cell('Stamp Duty', fg(ch.stamp));
+  // KYC – only Client Name, Client Id, PAN and Date of Birth are pushed at this stage; every other field is “-”
+  $('lv-kyc').innerHTML = cell('Client Name', '<a class="lv-a" href="client-view.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.name.toUpperCase()) + '</a>') + cell('Client Id', c.id) +
+    cell('PAN', c.pan) + cell('Date of Birth', c.dob) + ['Purpose of Loan', 'Current Address', 'Email Id', 'Contact Number', 'Gender', 'Aadhaar Number', 'Permanent Address', "Father's Name", "Mother's Name",
+      'Qualification', 'Occupation', 'Nature of Business', 'Monthly Income', 'Financial Dependence', 'PAN and Aadhaar Name Match Score'].map(function (l) { return cell(l, D); }).join('');
+  $('lv-dec').innerHTML = cell('Politically Exposed Person', D) + cell('FATCA (Tax Payer of India Only)', D);
+  $('lv-liv').innerHTML = ['Aadhaar Face Match Score', 'Photo Liveness Score', 'OTP Validation Result', 'Location', 'Completed At'].map(function (l) { return cell(l, D); }).join('');
+  $('lv-bank').innerHTML = ['Bank Name', 'Account Holder Name', 'Account Number', 'IFSC Code', 'Account Type', 'Branch Name', 'E-Mandate ID', 'Start Date', 'End Date', 'Mandate Amount',
+    'Aadhaar Beneficiary Name Match Score'].map(function (l) { return cell(l, D); }).join('');
+  // Audit – the charges set on the LAN when it reached the LMS, initiated by the LSP; ▶ opens “Approved by -” / “Initiated by …”
+  var MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var ds = d.gen.split('/'), n = +ds[0], ord = n + ([, 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
+  var r2 = function (v) { return inr(v, true); };
+  var AU = ['Lien marking charge charge is set to ' + r2(ch.lienM), 'Penal charge is set to ' + ch.pen + '%', 'Invocation charge percentage charge is set to ' + r2(ch.inv),
+    'Annual maintenance fee charge is set to ' + r2(ch.amc), 'Bank mandate swap charge is set to ' + r2(ch.bms), 'Renewal charge is set to ' + r2(ch.ren), 'Bounce charge is set to ' + r2(ch.bou),
+    'Stamp duty charge is set to ' + r2(ch.stamp), 'Foreclosure charge is set to ' + ch.pre + '%', 'Lien removal charge charge is set to ' + r2(ch.lienR),
+    'Liquidation charge is set to ' + ch.liq + '%', 'Schedule is set to Every Month on the ' + d.ded.split(',')[0], 'Installment type is set to ' + d.rep.toUpperCase(),
+    'Roi is set to ' + d.roi, 'Disbursement type is set to ' + d.disb.toUpperCase(), 'PF collection type is set to ' + (d.pf || 'FIRST DISBURSEMENT'), 'Draft created'];   // 17 entries (UAT, 29-11-2026)
+  // Audit paging (UAT): 10 rows per page by default (2 pages for the 17 entries); rows/page 10 / 20 / 40; ‹ › move between pages
+  var per = 10, pg = 0;
+  function drawAu() {
+  var pages = Math.ceil(AU.length / per); pg = Math.min(pg, pages - 1);
+  $('lv-au').innerHTML = AU.slice(pg * per, pg * per + per).map(function (m) {
+    return '<li><span class="lv-at">' + d.gen + ', ' + d.at + '</span><div class="lv-ab"><button type="button" class="lv-ah" aria-expanded="false"><i aria-hidden="true"></i>' + esc(m) + '</button>' +
+      '<div class="lv-ad" hidden><p>Approved by -</p><p>Initiated by "' + esc(d.lsp) + '" at "' + ord + ' ' + MONL[+ds[1] - 1] + ' ' + ds[2] + ', ' + d.at + '" - "-"</p></div></div></li>';
+  }).join('');
+  [].forEach.call(document.querySelectorAll('.lv-ah'), function (b) { b.addEventListener('click', function () {
+    var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on;
+  }); });
+  $('au-prev').classList.toggle('dis', pg === 0); $('au-prev').setAttribute('aria-disabled', pg === 0);
+  $('au-next').classList.toggle('dis', pg >= pages - 1); $('au-next').setAttribute('aria-disabled', pg >= pages - 1);
+  }
+  $('au-per').addEventListener('change', function () { per = +this.value; pg = 0; drawAu(); });
+  $('au-prev').addEventListener('click', function () { if (pg > 0) { pg -= 1; drawAu(); } });
+  $('au-next').addEventListener('click', function () { if ((pg + 1) * per < AU.length) { pg += 1; drawAu(); } });
+  drawAu();
+  // Notes – as on the active loan page (this browser only)
+  var NK = 'lms-notes-' + d.lan, notes = []; try { notes = JSON.parse(localStorage.getItem(NK)) || []; } catch (e) {}
+  function drawNotes() { $('lv-nl').innerHTML = notes.map(function (x) { return '<li><p>' + esc(x.t) + '</p><span>' + esc(x.by) + ' · ' + x.on + '</span></li>'; }).join(''); }
+  $('lv-nb').addEventListener('click', function () {
+    var t = $('lv-nt').value.trim(); if (!t) return;
+    var z = function (v) { return (v < 10 ? '0' : '') + v; }, w = new Date(), who = ''; try { who = sessionStorage.getItem('lms-user') || ''; } catch (e) {}
+    notes.unshift({ t: t, by: who || 'LMS user', on: z(w.getDate()) + '/' + z(w.getMonth() + 1) + '/' + w.getFullYear() + ', ' + z(w.getHours()) + ':' + z(w.getMinutes()) });
+    try { localStorage.setItem(NK, JSON.stringify(notes)); } catch (e) {} $('lv-nt').value = ''; drawNotes();
+  });
+  drawNotes();
+  // Product Name opens in a new tab (keeps the LMS session, as on the active loan page)
+  [].forEach.call(document.querySelectorAll('[data-newtab]'), function (a) { a.addEventListener('click', function (e) { e.preventDefault(); window.open(a.href, '_blank'); }); });
+  // ⓘ hover help
+  var tip = $('lv-tip');
+  function show(b) { var r = b.getBoundingClientRect(); tip.textContent = b.dataset.tip; tip.hidden = false; tip.style.left = Math.max(8, Math.min(r.left - 10, document.documentElement.clientWidth - tip.offsetWidth - 16)) + window.scrollX + 'px'; tip.style.top = (r.bottom + window.scrollY + 8) + 'px'; }
+  [].forEach.call(document.querySelectorAll('.lv-i'), function (b) { b.addEventListener('mouseenter', function () { show(b); }); b.addEventListener('mouseleave', function () { tip.hidden = true; }); });
+  showTab(tab);
+})();
+</script>
+<script src="shell.js?v=2"></script>
+</body>
+</html>

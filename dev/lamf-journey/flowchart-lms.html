@@ -40,8 +40,8 @@
     ['p4', 'oc', 3, 'Enable for SCCL LOS', 'Checker: ≡ → Update Access Policy → “SCCL LOS” on', 's', 1, '', 'LMS PRD Sl. No 7', ['p5'], H('product-view.html?code=LAMF20261102')],
     ['p5', 'sys', 4, 'Offer card in LOS 12', 'rate + tenure from the product; limit + PF from LOS', 's', 1, '', 'LMS INT-L01 / L02', []],
     // Loan application
-    ['l1', 'sys', 5, 'Client ID created', 'at LOS 12: Name, DOB, PAN only', 's', 1, '', 'LMS INT-L03 (DISC-555)', ['l2'], H('clients.html')],
-    ['l2', 'sys', 6, 'LAN created', 'customer started the application', 's', 1, 'DRAFT', 'Waiver / DRAFT LAN Rejection BRD', ['l3', 'r1']],
+    ['l1', 'sys', 5, 'Client ID created', 'LOS portfolio fetched (09): Name, DOB, PAN only', 's', 1, '', 'LMS INT-L03 (DISC-555)', ['l2'], H('clients.html')],
+    ['l2', 'sys', 6, 'LAN in Loans → Draft', 'pushed at LOS 14 Continue (created in LOS at Start Application)', 's', 1, 'DRAFT', 'LMS INT-L04; Waiver / DRAFT LAN Rejection BRD', ['l3', 'r1'], H('loans-draft.html')],
     ['l3', 'sys', 7, 'Pledged in 30 days?', 'No → INACTIVE', 'd', 1, '', 'DRAFT LAN Rejection BRD', []],
     ['r1', 'om', 7, 'Reject a pledged DRAFT', 'on the customer’s mail; note + file mandatory', 's', 1, '', 'Waiver BRD S 2 – 4', ['r2']],
     ['r2', 'oc', 8, 'Approve rejection?', 'note mandatory', 'd', 1, '', 'Waiver BRD', ['r3']],

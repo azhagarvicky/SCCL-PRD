@@ -36,6 +36,10 @@ LMS_SCREENS = [
     ("25) Reports – MIS Reports", "lms-app/reports.html?tab=0"),
     ("26) Reports – Collateral Actions", "lms-app/reports.html?tab=1"),
     ("27) Settings – User Management (Add a new user)", "lms-app/settings-users.html"),
+    ("28) Loans – Draft (LANs pushed from the LOS at Application Summary)", "lms-app/loans-draft.html"),   # DISC-574
+    ("29) Draft loan page – Overview", "lms-app/draft-view.html?lan=SCCLMF20261100045"),
+    ("30) Draft loan page – KYC (only Client Name, Client Id, PAN, DOB)", "lms-app/draft-view.html?lan=SCCLMF20261100045&tab=4"),
+    ("31) Draft loan page – Audit (17 entries, 10 rows / page)", "lms-app/draft-view.html?lan=SCCLMF20261100045&tab=6"),
 ]
 
 

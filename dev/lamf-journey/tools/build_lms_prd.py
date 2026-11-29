@@ -726,9 +726,13 @@ INTEGRATIONS = [
  ('INT-L02', 'LOS – Application summary', 'Apply the product rules to the application', 'Customer starts the application from that offer',
   'Tenure (Range / Discrete), Repayment Type, Disbursement Type', 'Tenure: one tenure (e.g. only 12) → shown as the value; several → drop-down with every month min–max (Range) or exactly the set months (Discrete, e.g. 12 / 24 / 36), while the Curated Offers card shows min – max (e.g. 12 - 36); Repayment Type drop-down when both types are allowed; Revolving shown as “Line of Credit”',
   'Customer picks tenure / repayment type', pend('LP-07')),
- ('INT-L03', 'LMS – Clients (from LOS)', 'Create the customer as an LMS client', 'LOS customer lands on the Curated Offers page (after the PAN check, MF Central and the BRE) – until then the LOS only keeps the PAN details and sends nothing to the LMS',
+ ('INT-L03', 'LMS – Clients (from LOS)', 'Create the customer as an LMS client', 'The customer’s mutual fund portfolio is fetched from MF Central (LOS 09 Fetching, LOS PRD Sl. No 13) – after PAN verification the LOS only keeps the PAN details and sends nothing to the LMS',
   'PAN page details: Name as per PAN, DOB, PAN Number', 'New client on top of Clients (Sl. No 28): Client ID = first letter of the name + 9 digits, First Name / Last Name (name split at the first space), PAN; client page (Sl. No 29) shows Client Name, Client Id, PAN, Date of Birth – Email, Contact Number, Aadhaar, Father’s / Mother’s Name, Credit Score “-”; Loans / Bank Details / KYC Documents empty',
   'Ops users see the customer in Clients', 'Other details pushed later in the journey ' + pend('LP-17')),
+ ('INT-L04', 'LMS – Loans → Draft (from LOS)', 'Create the loan application (LAN) in the LMS as a DRAFT', 'LOS customer clicks Continue on 14) Loan Application Summary (→ 16.1 KYC Verification). The LAN itself is created in the LOS when Start Application is clicked on a Curated Offers product card and kept in the LOS until then',
+  'LAN, product (code, name, rate, repayment / disbursement type, deduction date, PF collection type, charges), client (Name, Client Id, PAN, DOB), contact number, credit score',
+  'New row on top of Loans → Draft (LAN, Product Id, Client Name, Status Draft, PAN, Rate of Interest, Generated, LSP SCCL LOS). Draft loan page: Overview – LSP, Deduction Date, Repayment Type, Disbursement Type, Rate of Interest, Product Name, Application Start Date, Client Details and KFS Details (charges with GST); KYC – Client Name, Client Id, PAN, Date of Birth only; Audit – 17 entries (charges, schedule, installment type, ROI, disbursement type, PF collection type, Draft created) initiated by “SCCL LOS”; Disbursement & Repayments, Collateral, Transactions & Reports, Documents, Notes, Communication – nothing pushed; ≡ menu – “Loan is not "ACTIVE"”',
+  'Ops users see the application in Loans → Draft while the customer does KYC', 'Email Id on the Overview at this stage and the empty-state texts of the empty tabs ' + pend('LP-18')),
 ]
 
 PENDING = [
@@ -749,6 +753,7 @@ PENDING = [
  ('LP-15', 'Module 7', 'Sl. No 28 – 29 – Search for client (what it matches), Create new client screen; does “No. of active loans” really count Draft loans; which loans make up Total Sanctioned / Outstanding; the Product / Funding configuration screens.'),
  ('LP-16', 'Module 8 – 9', 'Sl. No 30 – 33 – the MIS report files and Download all; what Generate Report does and the Collateral Actions row states; User Management search, ✎ edit pop-up, LSP Management; the Create a new user messages, full role list and what happens after Submit.'),
  ('LP-17', 'LOS → LMS', 'INT-L03 – which further LOS details are pushed to the LMS client and at which step (mobile number, mail ID, Aadhaar, parents’ names, bank, KYC documents, loans).'),
+ ('LP-18', 'LOS → LMS', 'INT-L04 – the UAT draft shows an Email Id on the Overview although the customer verifies the mail on KYC (after this push): is it from an earlier application? The prototype shows “-”. Also the texts shown on the empty Draft tabs (Collateral, Transactions & Reports, Documents) – the prototype uses placeholder texts.'),
 ]
 COMPLETED = []
 TO_IMPLEMENT = []
