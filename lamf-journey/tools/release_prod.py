@@ -20,7 +20,7 @@ REMOVE = {
     "brd": ["brd.html", "brd-*.html", "assets/img/brd"],
     "calc": ["calculator.html", "assets/calc.js"],
     "flowchart": ["flowchart.html", "flowchart-*.html", "assets/flow.js", "assets/flow.css"],
-    "lms": ["lms.html", "lms-screens.html", "lms-app", "LMS_PRD.html", "prd-assets/lms", "assets/lms-lock.js"],
+    "lms": ["lms.html", "lms-screens.html", "lms-access.html", "lms-app", "LMS_PRD.html", "prd-assets/lms", "assets/lms-lock.js"],
 }
 
 
