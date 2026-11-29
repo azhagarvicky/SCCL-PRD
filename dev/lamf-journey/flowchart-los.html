@@ -6,28 +6,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LAMF – LOS flowchart</title>
 <!-- DISC-558 / 559: LOS (customer journey) flowchart, page by page – every screen box opens the prototype screen. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
-<link rel="stylesheet" href="assets/lamf.css?v=b2fed17e">
-<link rel="stylesheet" href="assets/flow.css?v=dee17a8f">
+<link rel="stylesheet" href="assets/lamf.css?v=9672742b">
+<link rel="stylesheet" href="assets/flow.css?v=f7c05c9c">
 </head>
 <body>
 <header class="fc-h"><a href="index.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a><h1>LOS flowchart</h1><span class="sp"></span><a class="bk" href="flowchart.html">‹ Flowcharts</a><a class="bk" href="index.html">Home</a></header>
 <div class="fc-in">
   <p><b>How to read this chart:</b> go from left to right. Each row (lane) is <b>who does the step</b>.
-     The <b style="background:#FFD84D;padding:0 4px">yellow</b> top three rows are the <b>SCCL LOS website</b>: the screens the customer sees, the checks the LOS makes, and the error / other screens.
+     The <b style="background:#BFE6DA;padding:0 4px">green</b> top row is the <b>SCCL LMS</b> (back office: products, clients, loans). The <b style="background:#FFD84D;padding:0 4px">yellow</b> next three rows are the <b>SCCL LOS website</b>: the screens the customer sees, the checks the LOS makes, and the error / other screens.
      The rows below are the <b>third-party providers (vendors)</b> – one row each. When the customer is sent to an outside company’s page (MF Central, Digio, NPCI), the screen is drawn in that company’s row and the arrow is <b style="color:#1F4BD8">blue</b>: “redirect” takes the customer out of SCCL LOS, “back to LOS” brings them back.
      Every diamond is a question with a <b style="color:#0a6b2e">Yes</b> and a <b style="color:#C0392B">No</b> way. Click a screen box to open that screen of the prototype.</p>
-  <div class="lg"><span><i class="ly"></i>SCCL LOS (our website)</span><span><i class="lb"></i>Third-party provider (known)</span><span><i class="lu"></i>Company not known yet (grey row)</span><span><i class="lk"></i>Opens the screen (click)</span><span><i class="b"></i>Step</span><span><i class="u"></i>Service – provider not known</span><span><i class="d"></i>To be confirmed</span><span><i class="q"></i>Question (decision)</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Next step</span><span><i class="lnr"></i>Redirect to / back from an outside company</span><span><i class="lnd"></i>To be confirmed</span><span><i class="yn" style="color:#0a6b2e">Yes</i>/<i class="yn" style="color:#C0392B">No</i> answer of a question</span></div>
+  <div class="lg"><span><i class="lg2"></i>SCCL LMS (back office)</span><span><i class="ly"></i>SCCL LOS (our website)</span><span><i class="lb"></i>Third-party provider (known)</span><span><i class="lu"></i>Company not known yet (grey row)</span><span><i class="lk"></i>Opens the screen (click)</span><span><i class="b"></i>Step</span><span><i class="u"></i>Service – provider not known</span><span><i class="d"></i>To be confirmed</span><span><i class="q"></i>Question (decision)</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Next step</span><span><i class="lnr"></i>Redirect to / back from an outside company</span><span><i class="lnd"></i>To be confirmed</span><span><i class="yn" style="color:#0a6b2e">Yes</i>/<i class="yn" style="color:#C0392B">No</i> answer of a question</span></div>
 </div>
 <div class="fc-wrap"><svg id="fc" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div class="tb-w">
   <h2>Steps</h2>
   <table class="st"><thead><tr><th>#</th><th>Lane</th><th>Step</th><th>Where it is defined</th><th>State</th></tr></thead><tbody id="st"></tbody></table>
 </div>
-<script src="assets/flow.js?v=5ff240b9"></script>
+<script src="assets/flow.js?v=72c1c43b"></script>
 <script>
 (function () {
   var S = function (n) { return encodeURI(n + '.html'); };   // link to the prototype screen
   var LANES = [   // DISC-559: SCCL LOS rows first, then one row per outside company ('u' = company not known yet, grey)
+    ['lms', 'Products, clients & loans', '#EEF8F4', 'g'],   // DISC-562: SCCL LMS (back office) row on top
     ['cust', 'Screens the customer sees', '#FFF6D1', 'y'],
     ['los', 'Checks & decisions', '#FFF9E3', 'y'],
     ['err', 'Error & other screens', '#FFF6D1', 'y'],
@@ -49,7 +50,7 @@
     ['d03', 'los', 4, 'OTP correct?', '', 'd', 1, '', 'LOS PRD Sl. No 3 (OTP_RULES)', ['e03:No', 'x1:Yes', 'c04:Yes']],
     ['x1', 'exp', 4, 'Credit report', 'pulled with the customer’s consent', 's', 1, '', 'LOS PRD INT-001', []],
     ['e03', 'err', 3, 'Wrong OTP message', 'retry · blocked after max tries', 's', 1, '', 'LOS PRD Sl. No 3 (OTP_RULES)', []],
-    ['c04', 'cust', 6, '04) PAN details', 'name as per PAN · DOB · PAN', 's', 1, '', 'LOS PRD Sl. No 4', ['p1'], S('04) Enter PAN Details')],
+    ['c04', 'cust', 6, '04) PAN details', 'Name · DOB · PAN – kept in LOS, not sent to LMS yet', 's', 1, '', 'LOS PRD Sl. No 4', ['p1'], S('04) Enter PAN Details')],
     ['p1', 'pan', 6, 'Check name, DOB, PAN', 'PAN verification', 'u', 1, '', 'LOS PRD Sl. No 4', ['d04']],
     ['d04', 'los', 7, 'PAN verified?', '', 'd', 1, '', 'LOS PRD Sl. No 4', ['e04:No', 'c05:Yes']],
     ['e04', 'err', 8, 'PAN error message', 'on the PAN page', 's', 1, '', 'LOS PRD Sl. No 4', []],
@@ -63,8 +64,10 @@
     ['m3', 'mfc', 14, '07.4) Fetching portfolio', 'AMC-wise', 's', 1, '', 'LOS PRD Sl. No 10', ['m4'], S('07.4) MF Central Portfolio Fetching Page')],
     ['m4', 'mfc', 15, '07.5) Discovery complete', 'funds found', 's', 1, '', 'LOS PRD Sl. No 11', ['>c08:back to LOS'], S('07.5) MF Central Portfolio Discovery Complete Page')],
     ['c08', 'cust', 16, '08 – 11) Back in LOS', 'fetching, analysing, generating loan', 's', 1, '', 'LOS PRD Sl. No 12 – 15', ['dB'], S('08) MF Central to LOS Redirecting Page')],
-    ['dB', 'los', 17, 'BRE works out the limit', 'credit limit & offers', 's', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01', ['c12']],
-    ['c12', 'cust', 18, '12) Curated Offers', 'offer cards; client created in LMS', 's', 1, '', 'LOS PRD Sl. No 16; LMS INT-L03', ['a12', 'd12'], S('12) Curated Offers Page')],
+    ['pr', 'lms', 17, 'Product enabled for SCCL LOS', 'Maker creates · Checker approves & enables', 's', 1, '', 'LMS PRD Sl. No 7 – 16; INT-L01', ['c12:rate + tenure'], 'lms-app/products.html'],
+    ['cl', 'lms', 19, 'Client ID created', 'Name, DOB, PAN only (rest later)', 's', 1, '', 'LMS INT-L03; LMS PRD Sl. No 28 – 29', [], 'lms-app/clients.html'],
+    ['dB', 'los', 17, 'BRE works out the limit', 'credit limit & processing fee', 's', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01', ['c12']],
+    ['c12', 'cust', 18, '12) Curated Offers', 'offer card: limit, rate, PF, tenure', 's', 1, '', 'LOS PRD Sl. No 16; LMS INT-L01, INT-L03', ['a12', 'd12', 'cl:Client pushed'], S('12) Curated Offers Page')],
     ['a12', 'err', 18, '12.1 – 12.2) Pop-ups', 'how it is calculated, refresh, return visit', 's', 1, '', 'LOS PRD Sl. No 16.1 – 16.3', [], S('12.1.1) How is it calculated_All Portfolio')],
     ['d12', 'los', 19, 'Age 18 – 70?', '', 'd', 1, '', 'LOS PRD Sl. No 16 (DISC-119)', ['e12:No', 'c13:Yes']],
     ['e12', 'err', 20, 'Cannot continue', 'age not allowed', 's', 1, '', 'LOS PRD Sl. No 16 (DISC-119)', []],
@@ -72,7 +75,7 @@
     ['d13', 'los', 21, 'Location allowed?', '', 'd', 1, '', 'LOS PRD Sl. No 17.1 – 17.2', ['e13:No', 'c14:Yes']],
     ['e13', 'err', 22, '13.3 – 13.4) Location disabled', 'proceed without location', 's', 1, '', 'LOS PRD Sl. No 17.2 – 17.3', ['c14'], S('13.3) Mutual Fund Selection page if location disabled')],
     ['c14', 'cust', 22, '14) Loan Application Summary', 'tenure, repayment type', 's', 1, '', 'LOS PRD Sl. No 18; LMS INT-L02', ['lan'], S('14) Loan Application Summary')],
-    ['lan', 'los', 23, 'LAN created', 'loan application number', 's', 1, 'DRAFT', 'Waiver / DRAFT LAN Rejection BRD', ['c16']],
+    ['lan', 'lms', 23, 'LAN created', 'loan application number', 's', 1, 'DRAFT', 'Waiver / DRAFT LAN Rejection BRD', ['c16']],
     ['c16', 'cust', 24, '16.1 – 16.4) KYC – details & email', 'email verification pop-up', 's', 1, '', 'LOS PRD Sl. No 19 – 19.3', ['c165'], S('16.1) KYC Verification Page')],
     ['c165', 'cust', 25, '16.5.1) Aadhaar verification', 'Verify with DigiLocker', 's', 1, '', 'LOS PRD Sl. No 19.4', ['>g1:redirect'], S('16.5.1) KYC Verification Page Aadhar verification')],
     ['g1', 'dig', 25, '16.5.2 – 16.5.6) DigiLocker', 'Aadhaar no., OTP, PIN, fetching', 's', 1, '', 'LOS PRD Sl. No 19.5 – 19.9', ['>c167:back to LOS'], S('16.5.2) KYC Verification Page Aadhar verification Enter aadhar')],
@@ -95,10 +98,11 @@
     ['d22', 'los', 36, 'Mandate OK?', '', 'd', 1, '', 'LOS screens 22.2 / 19.2', ['e22:No', 'c222:Yes']],
     ['e22', 'err', 36, '19.2) E-Mandate failed', 'retry the mandate', 's', 1, '', 'LOS screen 19.2', [], S('19.2) Agreement and E-Mandate Page E-Mandate failed')],
     ['c222', 'cust', 37, '22.2) Mandate authenticated', 'success', 's', 1, '', 'LOS screen 22.2', ['c23'], S('22.2) E-Mandate Authenticated Successfully')],
-    ['c23', 'cust', 38, '23) Application submitted', 'sent to the LMS for approval', 's', 1, 'SUBMITTED', 'LOS screen 23; Waiver BRD S 5', ['c24'], S('23) Loan Application Submitted Page')],
-    ['c24', 'cust', 39, '24) Your Loans', 'after Ops approval: ACTIVE', 's', 1, '', 'LOS screen 24', [], S('24) Your Loans Page')]
+    ['c23', 'cust', 38, '23) Application submitted', 'sent to the LMS for approval', 's', 1, 'SUBMITTED', 'LOS screen 23; Waiver BRD S 5', ['ap'], S('23) Loan Application Submitted Page')],
+    ['ap', 'lms', 39, 'Loan approval', 'OPS Checker (+ Treasury for a waive-off)', 's', 1, 'ACTIVE', 'Waiver BRD S 5 – 7', ['c24'], 'lms-app/approvals.html'],
+    ['c24', 'cust', 40, '24) Your Loans', 'after Ops approval: ACTIVE', 's', 1, '', 'LOS screen 24', [], S('24) Your Loans Page')]
   ];
-  LAMF_FLOW.draw({ lanes: LANES, flow: FLOW, groups: [['SCCL LOS', 'cust', 'err', '#F2B705', '#0A0A0A'], ['Third-party providers (vendors)', 'otp', 'bank', '#0A1F5C', '#fff']], cols: 40, laneH: 120, colW: 158, boxW: 140, boxH: 76 });
+  LAMF_FLOW.draw({ lanes: LANES, flow: FLOW, groups: [['SCCL LMS', 'lms', 'lms', '#0E7C66', '#fff'], ['SCCL LOS', 'cust', 'err', '#F2B705', '#0A0A0A'], ['Third-party providers (vendors)', 'otp', 'bank', '#0A1F5C', '#fff']], cols: 41, laneH: 120, colW: 158, boxW: 140, boxH: 76 });
 })();
 </script>
 </body>

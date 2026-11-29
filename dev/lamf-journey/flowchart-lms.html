@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LAMF – LMS flowchart</title>
 <!-- DISC-558: LMS swimlane flowchart by user role – system, OPS Maker, OPS Checker, Treasury, Accounts / UNO, Admin. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
-<link rel="stylesheet" href="assets/lamf.css?v=b2fed17e">
-<link rel="stylesheet" href="assets/flow.css?v=dee17a8f">
+<link rel="stylesheet" href="assets/lamf.css?v=9672742b">
+<link rel="stylesheet" href="assets/flow.css?v=f7c05c9c">
 </head>
 <body>
 <header class="fc-h"><a href="index.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a><h1>LMS flowchart</h1><span class="sp"></span><a class="bk" href="flowchart.html">‹ Flowcharts</a><a class="bk" href="index.html">Home</a></header>
@@ -20,7 +20,7 @@
   <h2>Steps</h2>
   <table class="st"><thead><tr><th>#</th><th>Lane</th><th>Step</th><th>Where it is defined</th><th>State</th></tr></thead><tbody id="st"></tbody></table>
 </div>
-<script src="assets/flow.js?v=5ff240b9"></script>
+<script src="assets/flow.js?v=72c1c43b"></script>
 <script>
 (function () {
   var H = function (p) { return 'lms-app/' + p; };   // link to the LMS prototype screen
@@ -37,10 +37,10 @@
     ['p1', 'om', 0, 'Create a product', '6 steps → Submit (In Review)', 's', 1, '', 'LMS PRD Sl. No 8 – 13', ['p2'], H('create-product.html')],
     ['p2', 'oc', 1, 'Approve product?', 'note mandatory', 'd', 1, '', 'LMS PRD Sl. No 14 – 16', ['p3'], H('approvals.html')],
     ['p3', 'sys', 2, 'Product Active', 'listed in Products', 's', 1, '', 'LMS PRD Sl. No 7', ['p4'], H('product-view.html?code=LAMF20261102')],
-    ['p4', 'om', 3, 'Update Access Policy', '≡ → switch on “SCCL LOS”', 's', 1, '', 'LMS PRD Sl. No 7', ['p5'], H('product-view.html?code=LAMF20261102')],
-    ['p5', 'sys', 4, 'Offer shown in LOS', 'Curated Offers, Application Summary', 's', 1, '', 'LMS INT-L01 / L02', []],
+    ['p4', 'oc', 3, 'Enable for SCCL LOS', 'Checker: ≡ → Update Access Policy → “SCCL LOS” on', 's', 1, '', 'LMS PRD Sl. No 7', ['p5'], H('product-view.html?code=LAMF20261102')],
+    ['p5', 'sys', 4, 'Offer card in LOS 12', 'rate + tenure from the product; limit + PF from LOS', 's', 1, '', 'LMS INT-L01 / L02', []],
     // Loan application
-    ['l1', 'sys', 5, 'Client created', 'customer reached Curated Offers', 's', 1, '', 'LMS INT-L03 (DISC-555)', ['l2'], H('clients.html')],
+    ['l1', 'sys', 5, 'Client ID created', 'at LOS 12: Name, DOB, PAN only', 's', 1, '', 'LMS INT-L03 (DISC-555)', ['l2'], H('clients.html')],
     ['l2', 'sys', 6, 'LAN created', 'customer started the application', 's', 1, 'DRAFT', 'Waiver / DRAFT LAN Rejection BRD', ['l3', 'r1']],
     ['l3', 'sys', 7, 'Pledged in 30 days?', 'No → INACTIVE', 'd', 1, '', 'DRAFT LAN Rejection BRD', []],
     ['r1', 'om', 7, 'Reject a pledged DRAFT', 'on the customer’s mail; note + file mandatory', 's', 1, '', 'Waiver BRD S 2 – 4', ['r2']],

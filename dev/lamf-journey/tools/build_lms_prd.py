@@ -202,11 +202,11 @@ MODULES = [
         (img('l07-tabs'), spec(Field_Name='Product Details / Documents', Field_Type='Tabs', Prefilled_Value='Product Details',
             Action='Switches between the product details and its documents (“No preview documents available” when there are none).'), OK),
         (img('l07-menu'), spec(Field_Name='≡ Menu', Field_Type='Icon (menu)', Action='Opens “Update Access Policy”.',
-            Condition='Clickable only for an Active product; grey and not clickable for Inactive and In Review.'), OK),
+            Condition='Clickable only for an Active product; grey and not clickable for Inactive and In Review. “Update Access Policy” is enabled for the OPS Checker (who enables the approved product for SCCL LOS); for an OPS Maker it is grey.'), OK),
         (states(('l16-policy-all', 'New product – every LSP off'), ('l16-policy-los', 'SCCL LOS switched on – listed first')),
          spec(Field_Name='Update Product Access Policy', Field_Type='Pop-up with toggles',
             Action='Lists the LSPs (Quicklend, Test, LARK, Liquify, SCCL LOS, Forward Wealth) with an access toggle each; a toggle saves at once; LSPs with access are listed first. Cancel / ⊗ closes.',
-            Condition='SCCL LOS on → the product is offered on the LOS Curated offers page (INT-L01).'), OK),
+            Condition='Switched on by the OPS Checker after approving the product. SCCL LOS on → the product is offered on the LOS Curated offers page: Interest Rate and Tenure from the product, Credit Limit and Processing Fee calculated by the LOS (INT-L01).'), OK),
       ],
     },
     {
@@ -720,13 +720,13 @@ MODULES = [
 INT_COLUMNS = [('ID', 'Reference number'), ('Integration', 'Which system is affected'), ('Purpose', 'Why'), ('Trigger', 'When it happens'),
                ('Input', 'Data used'), ('Expected Output', 'What the other system shows'), ('Success Behaviour', 'What the user sees'), ('Failure Behaviour', 'If it fails')]
 INTEGRATIONS = [
- ('INT-L01', 'LOS – Curated offers', 'Offer an LMS product to LOS customers', 'Product Active and “SCCL LOS” switched on in Update Product Access Policy (Sl. No 7)',
-  'Product terms (rate, tenure, PF)', 'An offer card for the product on the Curated offers page (Interest Rate = minimum rate, Tenure = its tenure)',
+ ('INT-L01', 'LOS – Curated offers', 'Offer an LMS product to LOS customers', 'Product created by the OPS Maker, approved by the OPS Checker, then the OPS Checker switches on “SCCL LOS” in Update Product Access Policy (Sl. No 7)',
+  'Product terms (rate, tenure, PF)', 'An offer card for the product on the Curated offers page: Interest Rate (minimum rate) and Tenure in Months (min – max) from the product; Credit Limit and Processing Fee calculated by the LOS',
   'The customer can start an application on that product', pend('LP-07')),
  ('INT-L02', 'LOS – Application summary', 'Apply the product rules to the application', 'Customer starts the application from that offer',
   'Tenure (Range / Discrete), Repayment Type, Disbursement Type', 'Tenure drop-down with every month min–max (Range) or the set months (Discrete); Repayment Type drop-down when both types are allowed; Revolving shown as “Line of Credit”',
   'Customer picks tenure / repayment type', pend('LP-07')),
- ('INT-L03', 'LMS – Clients (from LOS)', 'Create the customer as an LMS client', 'LOS customer lands on the Curated Offers page (after the PAN check, MF Central and the BRE)',
+ ('INT-L03', 'LMS – Clients (from LOS)', 'Create the customer as an LMS client', 'LOS customer lands on the Curated Offers page (after the PAN check, MF Central and the BRE) – until then the LOS only keeps the PAN details and sends nothing to the LMS',
   'PAN page details: Name as per PAN, DOB, PAN Number', 'New client on top of Clients (Sl. No 28): Client ID = first letter of the name + 9 digits, First Name / Last Name (name split at the first space), PAN; client page (Sl. No 29) shows Client Name, Client Id, PAN, Date of Birth – Email, Contact Number, Aadhaar, Father’s / Mother’s Name, Credit Score “-”; Loans / Bank Details / KYC Documents empty',
   'Ops users see the customer in Clients', 'Other details pushed later in the journey ' + pend('LP-17')),
 ]

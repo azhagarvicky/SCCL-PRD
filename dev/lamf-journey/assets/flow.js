@@ -19,9 +19,9 @@ window.LAMF_FLOW = (function () {
     LANES.forEach(function (l, i) {
       var y = TOP + i * LANE_H;
       el('rect', { x: 0, y: y, width: W, height: LANE_H, fill: l[2], stroke: '#E4E6EB' });
-      el('rect', { x: GW, y: y, width: LANE_W - GW, height: LANE_H, fill: l[3] === 'u' ? '#6B7080' : l[3] === 'y' ? '#FFD84D' : '#0A1F5C', stroke: '#fff' });
+      el('rect', { x: GW, y: y, width: LANE_W - GW, height: LANE_H, fill: l[3] === 'u' ? '#6B7080' : l[3] === 'y' ? '#FFD84D' : l[3] === 'g' ? '#BFE6DA' : '#0A1F5C', stroke: '#fff' });
       var fo = el('foreignObject', { x: GW + 8, y: y, width: LANE_W - GW - 16, height: LANE_H });
-      var d = document.createElement('div'); d.className = 'fc-box'; d.style.color = l[3] === 'y' ? '#0A0A0A' : '#fff'; d.style.fontSize = '13px'; d.style.fontWeight = '700'; d.textContent = l[1]; fo.appendChild(d);
+      var d = document.createElement('div'); d.className = 'fc-box'; d.style.color = l[3] === 'y' || l[3] === 'g' ? '#0A0A0A' : '#fff'; d.style.fontSize = '13px'; d.style.fontWeight = '700'; d.textContent = l[1]; fo.appendChild(d);
     });
     // DISC-560: merged first column grouping several lanes – groups = [[label, first lane id, last lane id, fill, text colour]]
     (o.groups || []).forEach(function (g) {

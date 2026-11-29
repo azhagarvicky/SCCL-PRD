@@ -320,7 +320,7 @@ html.modal-open, body.modal-open { overflow: hidden; height: 100%; }
 .offer-in { padding: 20px 20px 18px; }
 .offer-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px dashed #E5E5E5; }
 .offer-row .ol { font-size: 16px; font-weight: 700; }
-.offer-row .ov { font-size: 20px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+.offer-row .ov { font-size: 20px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
 .offer-grid { display: grid; grid-template-columns: repeat(3, 1fr); padding-top: 16px; font-size: 14px; }
 .offer-grid > div > span { display: block; }
 .offer-grid u { display: block; font-weight: 700; margin-top: 4px; text-underline-offset: 3px; }
@@ -1050,7 +1050,7 @@ body.page-screens { padding: 40px 76px; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 /* ---------- 12 Curated offers: hover message on Interest Rate, Processing Fee, Tenure (DISC-175) ---------- */
-.offer-grid .tip { position: relative; cursor: help; display: inline-block; outline: none; }
+.offer-grid .tip { position: relative; cursor: pointer; display: inline-block; outline: none; }
 .offer-grid .tip::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 10px); width: 260px; padding: 10px 12px; border-radius: 8px; background: #1F1F1F; color: #fff; font-size: 12.5px; font-weight: 400; line-height: 1.45; white-space: normal; text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,.18); opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 30; pointer-events: none; }
 .offer-grid .tip::before { content: ''; position: absolute; left: 14px; bottom: calc(100% + 4px); border: 6px solid transparent; border-top-color: #1F1F1F; border-bottom: 0; opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 30; }
 .offer-grid .tip.tip-c::after { left: 50%; transform: translateX(-50%); } .offer-grid .tip.tip-c::before { left: calc(50% - 6px); }
