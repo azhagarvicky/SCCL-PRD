@@ -668,7 +668,7 @@ MODULES = [
                    ('Title', '“Curated offers for you”'),
                    ('Sub text', '“Processing fee and monthly EMI shown are indicative. Final values will depend on the actual loan amount availed.”'),
                    ('Hover messages', 'Interest Rate: “The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.” · Processing Fee: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.” · Tenure in Months: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'),
-                   ('Product card', '“Credit Limit” with the amount (e.g. ₹ 6,19,13,200, underlined and clickable); “Interest Rate” (e.g. 10.50% p.a.), “Processing Fee” (e.g. ₹ 3,09,566), “Tenure in Months” (e.g. 12); “KFS document” with an arrow; CTA “Start Application”'),
+                   ('Product card', '“Credit Limit” with the amount (e.g. ₹ 6,19,13,200, underlined and clickable); “Interest Rate” (e.g. 10.50% p.a.), “Processing Fee” (e.g. ₹ 3,09,566), “Tenure in Months” (e.g. 12); CTA “Start Application”'),
                    ('Portfolio summary', '“Total Portfolio Value” (e.g. ₹ 12,04,62,749.99); “Last updated: DD-MM-YYYY HH:MM:SS” with “Refresh portfolio”'),
                    ('Mobile strip', 'Masked mobile number (e.g. +919XXXX1623), number of securities and total value (e.g. 13 Security • ₹ 12,04,62,749.99)'),
                    ('Fund cards', 'One card per mutual fund: AMC logo, fund name, “Folio No.”, “No. of Units”, “Current Value”'),
@@ -686,7 +686,6 @@ MODULES = [
                '<b>Total Portfolio Value:</b> amount<br><br>'
                '<b>Number of Securities:</b> number<br><br>'
                '<b>Age Check:</b><ul><li>Within 18 to 70</li><li>Outside 18 to 70</li></ul><br>'
-               '<b>KFS document Clicked:</b><ul><li>Yes</li><li>No</li></ul><br>'
                '<b>Curated Offers Viewed Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS<br><br>'
                '<b>Start Application Clicked Date &amp; Time:</b><br>DD-MMM-YYYY; HH:MM:SS'),
       'status': WIP,
@@ -696,7 +695,7 @@ MODULES = [
             Action='Display only. The banner holds three messages; each one scrolls up and is replaced by the next, then the ticker starts again from the first:<ol><li>“Borrow only what you need and pay interest only on the utilised amount”</li><li>“Avail a loan of up to 75% of your eligible Mutual Fund portfolio”</li><li>“Quick digital process with fast loan disbursal”</li></ol>',
             Condition='Shown on the Curated Offers page and its drop off view (Sl. No 16.3). How long each message stays on screen to be confirmed ' + pend('P-23')), OK),
         (img('f16-offer.png'), spec(Field_Name='Product card', Field_Type='Card',
-            Action='Shows the loan offer: Credit Limit (clickable), Interest Rate, Processing Fee, Tenure in Months, the KFS document link and the Start Application CTA. Each element is described below.'), OK),
+            Action='Shows the loan offer: Credit Limit (clickable), Interest Rate, Processing Fee, Tenure in Months and the Start Application CTA (there is no KFS document row on the card – UAT 29-11-2026). Each element is described below.'), OK),
         (img('f16-cl.png'), spec(Field_Name='Credit Limit', Field_Type='Amount (hyperlink) – in the product card',
             Value_Type='₹ (X) – amount in Indian format, e.g. ₹ 6,19,13,200',
             Action='Shows the maximum credit limit worked out from the eligible portfolio. The amount is clickable: on click, the customer is taken to the How is it calculated page with the All Portfolio tab selected (Sl. No 16.1).',
@@ -715,8 +714,6 @@ MODULES = [
         (img('f16-tip-tenure.png'), spec(Field_Name='Tenure in Months', Field_Type='Display value with hover message – in the product card',
             Value_Type='(X) – X is 12',
             Action='Display only. On hover (tap on mobile), the message is shown: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'), OK),
-        (img('f16-kfs.png'), spec(Field_Name='KFS document', Field_Type='Link row with arrow',
-            Action='Opens the Key Fact Statement (KFS) for the offer. What it opens (document / pop up / download) to be confirmed ' + pend('P-23')), OK),
         (states(('f16-start.png', 'Enabled – age within 18 to 70'), ('f16-offer-age.png', 'Disabled – age outside 18 to 70')),
          spec(Field_Name='Start Application', Field_Type='CTA (Button)',
             Action='On click, the customer continues to the mutual fund selection – location access (Sl. No 17.1), then the Mutual Fund Selection page (Sl. No 17).',

@@ -447,6 +447,7 @@
   // DISC-533 (prototype only): a product created and approved in the LMS prototype (lms-app) with "SCCL LOS" access switched on in its
   // Update Product Access Policy pop-up is offered here too, first, as in the UAT (rate = the product's minimum rate, tenure = its tenure).
   const lmsOffers = () => { try { return (JSON.parse(localStorage.getItem('lms-products-v4')) || []).filter((x) => x.status === 'Active' && (x.lsp || []).indexOf('SCCL LOS') >= 0 && x.terms); } catch (e) { return []; } };
+  // DISC-563: the live product card has no “KFS document” row (UAT 29-11-2026) – kept only on the drop-off view (16.3), not re-checked yet
   const lmsOffer = (x) => {
     const t = x.terms, ten = t['t-tt'] === 'Discrete' ? (t.chips || []).join(', ') : `${t['t-te1']} - ${t['t-te2']}`;
     return `<div class="offer" title="${String(x.name).replace(/"/g, '&quot;')} (${x.code})"><div class="offer-in">
@@ -456,7 +457,6 @@
             <div style="text-align:center"><span>Processing Fee</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
             <div style="text-align:right"><span>Tenure in Months</span><u class="tip tip-r" tabindex="0" data-tip="${OFFER_TIPS.tenure}">${ten}</u></div>
           </div></div>
-        <a class="kfs-row" data-cta="kfs-document"><span class="kfs-ico">${ICON.doc}</span>KFS document<span class="kfs-chev">›</span></a>
         <button class="offer-btn" data-cta="start-application" data-lms="${x.code}">Start Application</button></div>`;
   };
   T.curated = (o = {}) => `
@@ -476,7 +476,7 @@
             <div style="text-align:right"><span>Tenure in Months</span><u class="tip tip-r" tabindex="0" data-tip="${OFFER_TIPS.tenure}">${PORTFOLIO.tenure}</u></div>
           </div>
         </div>
-        <a class="kfs-row" data-cta="kfs-document"><span class="kfs-ico">${ICON.doc}</span>KFS document<span class="kfs-chev">›</span></a>
+        ${o.dropoff ? `<a class="kfs-row" data-cta="kfs-document"><span class="kfs-ico">${ICON.doc}</span>KFS document<span class="kfs-chev">›</span></a>` : ''}
         ${o.dropoff ? `<div class="offer-2btn"><button class="discard" data-cta="discard">Discard</button><button class="btn-primary" data-cta="continue">Continue</button></div>`
                     : `<button class="offer-btn" data-cta="start-application">Start Application</button>`}
       </div></div>
