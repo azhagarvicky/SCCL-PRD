@@ -17,3 +17,22 @@ This file is kept on the session branch only (pushing to `dev` would publish the
   - 04 / “PAN verified?” Yes → note “details kept in LOS – not sent to the LMS yet”.
   - At 12) Curated Offers → a step “Client ID created in the LMS (Name, DOB, PAN)”, shown clearly as a push to the LMS
     (LOS flowchart and full LAMF journey; LMS flowchart: client created from LOS → client page shows the 3 details).
+
+## N-02 · 29-11-2026 · LMS product → LOS Curated Offers card
+- LMS: OPS Maker creates the product → OPS Checker approves it.
+- After approval, the **checker** has an option to enable the product to be **linked / displayed in SCCL LOS**.
+- When enabled, the product card is shown on LOS **12) Curated Offers** (card as in the owner's UAT screenshot of 29-11-2026:
+  Credit Limit · Interest Rate · Processing Fee · Tenure in Months · Start Application).
+  - **From the LMS product** (what the user set up in the LMS): **Interest Rate** and **Tenure in Months** (min – max, e.g. 12 – 36).
+  - **Calculated** in the LOS (BRE / portfolio): **Credit Limit** and **Processing Fee**.
+- Purpose: map every LOS ↔ LMS connection – which LOS part depends on which LMS part, and what changes in the LOS when something is changed in the LMS.
+- Already in the prototype / LMS PRD: INT-L01 (product “SCCL LOS” switched on in Update Product Access Policy → offer card), INT-L02 (tenure / repayment type rules on 14) Summary).
+  Check on deploy: INT-L01 says the switch is in Update Product Access Policy – owner says the **checker** enables it after approval → confirm who does it and where, and that the card's rate / tenure come from the product.
+- Flowchart change to make on deploy: LMS flowchart (Checker approves → Checker enables “display in SCCL LOS”) and full journey
+  (arrow LMS product → LOS 12 Curated Offers: rate + tenure from the LMS; credit limit + PF calculated in LOS).
+
+## LOS ↔ LMS connections noted so far
+| # | LMS side | LOS side | What flows |
+|---|---|---|---|
+| 1 | Product created (Maker) → approved + “display in SCCL LOS” enabled (Checker) | 12) Curated Offers card | Interest rate, tenure (min – max) from the product; credit limit + PF calculated in LOS (N-02) |
+| 2 | Clients → new client (Client ID) | 04) PAN details kept → pushed when 12) Curated Offers opens | Name, DOB, PAN; Client ID = first letter + 9 digits; client page shows only these for now (N-01) |
