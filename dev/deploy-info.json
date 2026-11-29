@@ -2,6 +2,5 @@
   "environment": "development",
   "branch": "dev",
   "commit": "85a8b29e02bfebe7a7ea5c700c516c35d5070a1f",
-  "deployed_at": "2026-11-29T03:25:29Z",
-  "note": "published manually from a Claude session - GitHub Actions startup failure"
+  "deployed_at": "2026-11-29T03:35:55Z"
 }
