@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Production release by module (DISC-576). Source file.
+
+The owner decides which modules go live. Production gets the current `dev` content for the released modules only;
+the held-back modules are left out of production (their pages are removed and their home CTAs hidden).
+
+Released now  : LOS journey, PRD (LOS PRD), Communications (customer + internal)
+Held back now : BRD, Calculator, Flowchart, LMS (LMS prototype, LMS screens, LMS PRD)
+
+Usage (from the repository root, on a clean checkout of the dev commit to release):
+    python3 lamf-journey/tools/release_prod.py <dev-commit> <output-dir>
+It copies <dev-commit> into <output-dir> (a git worktree), rebuilds with LAMF_HIDE, removes the held-back files and checks
+that no released page links to a removed one. Committing the result onto `main` is done by the caller (see the log, DISC-576).
+"""
+import os, re, shutil, subprocess, sys
+
+HIDE = ["brd", "calc", "flowchart", "lms"]
+# files / folders (relative to lamf-journey/) that belong to a held-back module
+REMOVE = {
+    "brd": ["brd.html", "brd-*.html", "assets/img/brd"],
+    "calc": ["calculator.html", "assets/calc.js"],
+    "flowchart": ["flowchart.html", "flowchart-*.html", "assets/flow.js", "assets/flow.css"],
+    "lms": ["lms.html", "lms-screens.html", "lms-app", "LMS_PRD.html", "prd-assets/lms", "assets/lms-lock.js"],
+}
+
+
+def run(cmd, cwd, env=None):
+    subprocess.run(cmd, cwd=cwd, env=env, check=True, stdout=subprocess.DEVNULL)
+
+
+def main():
+    commit, out = sys.argv[1], os.path.abspath(sys.argv[2])
+    run(["git", "worktree", "add", "--detach", out, commit], cwd=".")
+    lj = os.path.join(out, "lamf-journey")
+    env = dict(os.environ, LAMF_HIDE=",".join(HIDE))
+    run([sys.executable, "tools/build_pages.py"], cwd=lj, env=env)
+    run([sys.executable, "tools/build_prd.py"], cwd=lj, env=env)
+    import glob
+    removed = []
+    for mod in HIDE:
+        for pat in REMOVE[mod]:
+            for p in glob.glob(os.path.join(lj, pat)):
+                removed.append(os.path.relpath(p, lj))
+                shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    # dangling links: any released page that still links to a removed file
+    bad = []
+    names = [r.split("/")[0] if "/" in r else r for r in removed]
+    for root, _, files in os.walk(lj):
+        for f in files:
+            if not f.endswith((".html", ".js")):
+                continue
+            t = open(os.path.join(root, f), encoding="utf-8", errors="ignore").read()
+            for r in set(names):
+                if re.search(r'(href|src)=["\'][^"\']*' + re.escape(r), t):
+                    bad.append(os.path.relpath(os.path.join(root, f), lj) + " → " + r)
+    print("removed:", len(removed), "paths")
+    print("links to removed modules:", bad or "none")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
