@@ -1179,35 +1179,38 @@
       //   Existing customer (completed the journey earlier) → Work in progress until the owner maps it
       // The choice is kept as lamf.custType (new / new-verified / existing).
       const customerMock = () => {
-        document.body.insertAdjacentHTML('beforeend', `<div class="overlay pan-mock-ov"><div class="modal pan-mock">
+        // DISC-572: redesigned as a scenario picker – three selectable cards (grouped New / Existing customer) and one Continue CTA
+        const card = (v, title, desc, tag = '') => `<label class="sc-card"><input type="radio" name="pm-sc" value="${v}"><i class="sc-dot"></i>
+            <span class="sc-txt"><b>${title}${tag ? ` <em>${tag}</em>` : ''}</b><small>${desc}</small></span></label>`;
+        document.body.insertAdjacentHTML('beforeend', `<div class="overlay pan-mock-ov"><div class="modal pan-mock sc-mock">
           <button class="close" data-x title="Close">${ICON.close}</button>
-          <span class="sim-tag">Prototype only</span>
-          <h3>Mock Customer Check</h3>
-          <p>Choose the customer type to see the matching journey.</p>
-          <div class="pan-mock-btns">
-            <button class="btn btn-primary bold" data-new disabled>New customer</button>
-            <div class="pm-rds" role="radiogroup" aria-label="New customer OTP status">
-              <label><input type="radio" name="pm-otp" value="new"><i></i>First time OTP verification</label>
-              <label><input type="radio" name="pm-otp" value="new-verified"><i></i>OTP already verified</label>
-            </div>
-            <div class="pm-or"><span>or</span></div>
-            <button class="btn btn-outline" data-existing>Existing customer</button>
-          </div></div></div>`);
+          <span class="sim-tag">Prototype only · test scenario</span>
+          <h3>Who is applying?</h3>
+          <p>Pick a scenario to see the journey that customer gets.</p>
+          <div class="sc-list" role="radiogroup" aria-label="Test scenario">
+            <div class="sc-grp">New customer</div>
+            ${card('new', 'First time OTP verification', 'Mobile number not verified before – Experian consent shown on the OTP screen')}
+            ${card('new-verified', 'OTP already verified', 'Mobile number verified earlier – no Experian consent on the OTP screen')}
+            <div class="sc-grp">Existing customer</div>
+            ${card('existing', 'Has a loan with SCCL', 'Returning borrower journey', 'Work in progress')}
+          </div>
+          <button class="btn btn-primary bold sc-go" data-go disabled>Continue</button>
+        </div></div>`);
         const ov = document.querySelector('.pan-mock-ov');
         const close = () => ov.remove();
-        const nb = ov.querySelector('[data-new]');
+        const go2 = ov.querySelector('[data-go]');
         ov.querySelector('[data-x]').onclick = close;
-        ov.querySelectorAll('input[name="pm-otp"]').forEach((r) => { r.onchange = () => { nb.disabled = false; }; });   // pick one option first
-        nb.onclick = () => {
-          const t = ov.querySelector('input[name="pm-otp"]:checked').value;
+        ov.querySelectorAll('input[name="pm-sc"]').forEach((r) => { r.onchange = () => { go2.disabled = false; }; });   // pick one scenario first
+        go2.onclick = () => {
+          const t = ov.querySelector('input[name="pm-sc"]:checked').value;
           store.set(K.custType, t);
+          if (t === 'existing') {   // not mapped yet (DISC-553) – the owner will define this journey
+            location.href = 'wip.html?p=' + encodeURIComponent('Existing customer') + '&s=' + encodeURIComponent('Mock Customer Check');
+            return;
+          }
           store.set(K.returning, t === 'new-verified');         // OTP verified before → no Experian consent on Enter OTP
           close();
           go('03) Enter OTP for MF linked Mobile Number Verification');
-        };
-        ov.querySelector('[data-existing]').onclick = () => {   // not mapped yet (DISC-553) – the owner will define this journey
-          store.set(K.custType, 'existing');
-          location.href = 'wip.html?p=' + encodeURIComponent('Existing customer') + '&s=' + encodeURIComponent('Mock Customer Check');
         };
       };
     },
