@@ -235,7 +235,7 @@
       <div class="hero-l">
         <span class="safe-pill"><span class="sh">${ICON.shield}</span>100% Safe and Compliant</span>
         <h1>Get <em>Loan Against Mutual Fund</em> for Personal Needs</h1>
-        <p class="tag">Smart investors pledge. They don’t sell.</p>
+        <p class="tag">Smart investors pledge. They don't sell.</p>
         <p class="desc">A Loan Against Mutual Fund (LAMF) is a secured loan where you pledge or lien mark your Mutual Fund units as collateral to get access to capital - without redeeming your investments.</p>
         <ul class="feat">
           <li>${ICON.tick}Interest rate starting at 10.5% p.a.*</li><li>${ICON.tick}Continue earning returns on your investments</li>

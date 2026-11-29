@@ -58,9 +58,9 @@ img { display: block; }
 .hdr-icons { display: flex; gap: 24px; align-items: center; }
 .hdr-icons svg { width: 24px; height: 24px; }
 /* public site header */
-.hdr.site { padding: 0 5.2vw; height: 75px; }
-.hdr.site .logo img { height: 45px; }
-.site-nav { display: flex; gap: 32px; margin-left: 40px; margin-right: auto; font-size: 13.5px; font-weight: 500; }
+.hdr.site { padding: 0 5.2vw 0 4.75vw; height: 75px; }
+.hdr.site .logo img { height: 56px; }   /* DISC-548: logo, nav and hero sizes matched to the owner's zoomed UAT screenshot */
+.site-nav { display: flex; gap: 32px; margin-left: 34px; margin-right: auto; font-size: 13.9px; font-weight: 500; }
 .site-right { display: flex; align-items: center; gap: 28px; font-size: 13.5px; font-weight: 500; }
 .site-right .phone { display: flex; align-items: center; gap: 8px; }
 .site-right .phones { display: flex; flex-direction: column; gap: 6px; }   /* toll-free on top, mobile below (DISC-325) */
@@ -208,22 +208,22 @@ html.modal-open, body.modal-open { overflow: hidden; height: 100%; }
 
 /* ---- 01 Landing ---- */
 .hero { background: linear-gradient(100deg, #fff 30%, var(--hero-cream) 75%); height: 594px; }   /* sized to the live page (DISC-306) */
-.hero-in { margin: 0 auto; padding: 44px 6.35vw 0; display: flex; justify-content: space-between; position: relative; height: 100%; }
+.hero-in { margin: 0 auto; padding: 44px 6.1vw 0; display: flex; justify-content: space-between; position: relative; height: 100%; }
 .hero-l { width: 760px; }
 .safe-pill { display: inline-flex; align-items: center; gap: 9px; border: 1px solid #E5E5E5; background: #fff; border-radius: 22px; padding: 8px 18px 8px 18px; font-size: 12px; font-weight: 500; }
-.safe-pill .sh { width: 12px; height: 12px; display: block; }
-.hero h1 { font-size: 56px; font-weight: 700; line-height: 1.04; margin: 26px 0 24px; letter-spacing: -.4px; }
+.safe-pill .sh { width: 14px; height: 14px; display: block; }
+.hero h1 { font-size: 53px; font-weight: 700; line-height: 1.12; margin: 26px 0 16px; letter-spacing: -.4px; }
 .hero h1 em { font-style: normal; color: var(--yellow); }
-.hero .tag { font-size: 14.5px; font-weight: 700; }
-.hero .desc { font-size: 12.7px; color: #8C8C8C; line-height: 1.6; width: 530px; margin: 14px 0 30px; }
+.hero .tag { font-size: 15px; font-weight: 700; }
+.hero .desc { font-size: 13.5px; color: #6E6E6E; line-height: 1.6; width: 585px; margin: 14px 0 30px; }
 .feat { list-style: none; display: grid; grid-template-columns: 390px 1fr; row-gap: 13px; font-size: 12.5px; font-weight: 500; }
 .feat li { display: flex; gap: 8px; align-items: center; }
 .feat svg { width: 15px; height: 15px; flex: none; }
-.hero-cta { margin-top: 32px; height: 51px; padding: 0 38px; font-size: 15.5px; border-radius: 6px; white-space: nowrap; }
-.hero-existing { margin-top: 16px; font-size: 13.5px; color: #1a1a1a; }
+.hero-cta { margin-top: 32px; height: 52px; padding: 0 38px; font-size: 16px; border-radius: 6px; white-space: nowrap; }
+.hero-existing { margin-top: 16px; font-size: 14px; color: #1a1a1a; }
 .hero-existing a { color: #1F4BD8; cursor: pointer; }   /* existing customer line (DISC-305) */
-.hero-r { position: absolute; right: 8.7vw; top: 92px; }
-.hero-img { width: 412px; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%), linear-gradient(to bottom, transparent 0, #000 10%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 14%), linear-gradient(to bottom, transparent 0, #000 10%); mask-composite: intersect; }
+.hero-r { position: absolute; right: 8.2vw; top: 80px; }
+.hero-img { width: 445px; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%), linear-gradient(to bottom, transparent 0, #000 10%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 14%), linear-gradient(to bottom, transparent 0, #000 10%); mask-composite: intersect; }
 .how { margin: 0 auto; padding: 60px 6.1vw 58px; }
 .how h2 { text-align: center; font-size: 40px; font-weight: 600; line-height: 1.3; }
 .how h2 .ul { position: relative; display: inline-block; }
