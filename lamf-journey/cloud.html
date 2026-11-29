@@ -1630,16 +1630,26 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 .sum .sum-sel select { min-width: 240px; height: 46px; border: 1px solid #e4e6eb; border-radius: 8px; padding: 0 14px; font: inherit; font-size: 17px; background: #fff; color: #111; cursor: pointer; }
 .sum .sum-sel select:focus { outline: none; border-color: #FFC20E; }
 /* DISC-553: Mock Customer Check – New customer CTA with two radio options, then Existing customer */
-.pan-mock-btns .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
-.pm-rds { display: grid; gap: 10px; text-align: left; padding: 4px 6px 2px; }
-.pm-rds label { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; position: relative; }
-.pm-rds input { position: absolute; opacity: 0; }
-.pm-rds i { width: 18px; height: 18px; border-radius: 50%; border: 1.6px solid #1a1a1a; position: relative; flex: none; }
-.pm-rds input:checked + i { border-color: #1F4BD8; }
-.pm-rds input:checked + i::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #1F4BD8; }
-.pm-rds input:focus-visible + i { box-shadow: 0 0 0 3px rgba(31, 75, 216, .25); }
-.pm-or { display: flex; align-items: center; gap: 10px; color: #8C8C8C; font-size: 12.5px; margin: 4px 0; }
-.pm-or::before, .pm-or::after { content: ""; flex: 1; height: 1px; background: #E5E5E5; }
+/* DISC-572: Mock Customer Check as a scenario picker – selectable cards, selected = yellow border + light yellow fill */
+.pan-mock.sc-mock { width: 470px; text-align: left; }
+.sc-mock .sim-tag, .sc-mock h3, .sc-mock > p { text-align: center; }
+.sc-mock > .sim-tag { display: table; margin: 0 auto; }
+.sc-list { display: grid; gap: 10px; margin: 20px 0 22px; }
+.sc-grp { font-size: 11.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #8C8C8C; margin: 6px 0 -2px; }
+.sc-card { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; border: 1.5px solid #E5E5E5; border-radius: 10px; background: #fff;
+  cursor: pointer; position: relative; transition: border-color .15s, background .15s; }
+.sc-card:hover { border-color: #C9C9C9; }
+.sc-card input { position: absolute; opacity: 0; }
+.sc-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.6px solid #9A9A9A; flex: none; margin-top: 1px; position: relative; }
+.sc-card:has(input:checked) { border-color: var(--yellow); background: #FFFBEA; }
+.sc-card input:checked + .sc-dot { border-color: #1a1a1a; }
+.sc-card input:checked + .sc-dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #1a1a1a; }
+.sc-card input:focus-visible + .sc-dot { box-shadow: 0 0 0 3px rgba(255, 199, 0, .45); }
+.sc-txt b { display: block; font-size: 14.5px; font-weight: 700; color: #0A0A0A; }
+.sc-txt em { font-style: normal; font-size: 10.5px; font-weight: 700; color: #8A5A00; background: #FFF1CC; border-radius: 8px; padding: 2px 7px; margin-left: 6px; vertical-align: 1px; }
+.sc-txt small { display: block; font-size: 12.5px; color: #6B6B6B; margin-top: 3px; line-height: 1.4; }
+.sc-mock .sc-go { width: 100%; height: 44px; font-size: 15px; }
+.sc-mock .sc-go:disabled { opacity: .45; cursor: not-allowed; }
 
 /* DISC-554: Enter OTP pop-up matched to the owner's UAT screenshot (same browser, same zoom): about 10% bigger,
    bold title, regular-weight Resend OTP */
@@ -2955,35 +2965,38 @@ body.prd { background: #F4F5F6; color: #111; }
       //   Existing customer (completed the journey earlier) → Work in progress until the owner maps it
       // The choice is kept as lamf.custType (new / new-verified / existing).
       const customerMock = () => {
-        document.body.insertAdjacentHTML('beforeend', `<div class="overlay pan-mock-ov"><div class="modal pan-mock">
+        // DISC-572: redesigned as a scenario picker – three selectable cards (grouped New / Existing customer) and one Continue CTA
+        const card = (v, title, desc, tag = '') => `<label class="sc-card"><input type="radio" name="pm-sc" value="${v}"><i class="sc-dot"></i>
+            <span class="sc-txt"><b>${title}${tag ? ` <em>${tag}</em>` : ''}</b><small>${desc}</small></span></label>`;
+        document.body.insertAdjacentHTML('beforeend', `<div class="overlay pan-mock-ov"><div class="modal pan-mock sc-mock">
           <button class="close" data-x title="Close">${ICON.close}</button>
-          <span class="sim-tag">Prototype only</span>
-          <h3>Mock Customer Check</h3>
-          <p>Choose the customer type to see the matching journey.</p>
-          <div class="pan-mock-btns">
-            <button class="btn btn-primary bold" data-new disabled>New customer</button>
-            <div class="pm-rds" role="radiogroup" aria-label="New customer OTP status">
-              <label><input type="radio" name="pm-otp" value="new"><i></i>First time OTP verification</label>
-              <label><input type="radio" name="pm-otp" value="new-verified"><i></i>OTP already verified</label>
-            </div>
-            <div class="pm-or"><span>or</span></div>
-            <button class="btn btn-outline" data-existing>Existing customer</button>
-          </div></div></div>`);
+          <span class="sim-tag">Prototype only · test scenario</span>
+          <h3>Who is applying?</h3>
+          <p>Pick a scenario to see the journey that customer gets.</p>
+          <div class="sc-list" role="radiogroup" aria-label="Test scenario">
+            <div class="sc-grp">New customer</div>
+            ${card('new', 'First time OTP verification', 'Mobile number not verified before – Experian consent shown on the OTP screen')}
+            ${card('new-verified', 'OTP already verified', 'Mobile number verified earlier – no Experian consent on the OTP screen')}
+            <div class="sc-grp">Existing customer</div>
+            ${card('existing', 'Has a loan with SCCL', 'Returning borrower journey', 'Work in progress')}
+          </div>
+          <button class="btn btn-primary bold sc-go" data-go disabled>Continue</button>
+        </div></div>`);
         const ov = document.querySelector('.pan-mock-ov');
         const close = () => ov.remove();
-        const nb = ov.querySelector('[data-new]');
+        const go2 = ov.querySelector('[data-go]');
         ov.querySelector('[data-x]').onclick = close;
-        ov.querySelectorAll('input[name="pm-otp"]').forEach((r) => { r.onchange = () => { nb.disabled = false; }; });   // pick one option first
-        nb.onclick = () => {
-          const t = ov.querySelector('input[name="pm-otp"]:checked').value;
+        ov.querySelectorAll('input[name="pm-sc"]').forEach((r) => { r.onchange = () => { go2.disabled = false; }; });   // pick one scenario first
+        go2.onclick = () => {
+          const t = ov.querySelector('input[name="pm-sc"]:checked').value;
           store.set(K.custType, t);
+          if (t === 'existing') {   // not mapped yet (DISC-553) – the owner will define this journey
+            location.href = 'wip.html?p=' + encodeURIComponent('Existing customer') + '&s=' + encodeURIComponent('Mock Customer Check');
+            return;
+          }
           store.set(K.returning, t === 'new-verified');         // OTP verified before → no Experian consent on Enter OTP
           close();
           go('03) Enter OTP for MF linked Mobile Number Verification');
-        };
-        ov.querySelector('[data-existing]').onclick = () => {   // not mapped yet (DISC-553) – the owner will define this journey
-          store.set(K.custType, 'existing');
-          location.href = 'wip.html?p=' + encodeURIComponent('Existing customer') + '&s=' + encodeURIComponent('Mock Customer Check');
         };
       };
     },
