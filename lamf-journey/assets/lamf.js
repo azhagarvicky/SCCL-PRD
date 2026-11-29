@@ -41,6 +41,8 @@
     '12.2) Curated offers page for dorpoff view',
     '12.2) Refresh portfolio',
     '12.3) Curated Offers Page Credit line',   // DISC-580: Credit line product – a copy of 12, changed page by page later
+    '12.4) Curated Offers Page Not eligible minimum credit limit',   // DISC-581
+    '12.5) Curated Offers Page Not eligible age',   // DISC-581
     '13.1) Mutual Fund Selection Location access',
     '13.2) Mutual Fund Selection Page',
     '13.3) Mutual Fund Selection page if location disabled',
@@ -467,26 +469,30 @@
           </div></div>
         <button class="offer-btn" data-cta="start-application" data-lms="${x.code}">Start Application</button></div>`;
   };
+  // DISC-581: not eligible – credit limit below the minimum (₹10,000; maximum ₹2,00,00,000): red banner on the card, no Start Application.
+  // Sample values as the owner's UAT screenshot (29-11-2026).
+  const LIMIT_MIN = 10000, LIMIT_MAX = 20000000, NE_LIMIT = { limit: '3,400', rate: '11.00% p.a.', fee: '1,499' };
   T.curated = (o = {}) => `
     ${header('app')}
     <div class="info-banner ticker"><div class="tk-win"><div class="tk-list">${[...TICKER, TICKER[0]].map((t) => `<span>${img('banner-icon.png')}${t}</span>`).join('')}</div></div></div>
     <main class="wrap-980 curated">
       <h3 class="co-t">Curated offers for you</h3>
       <p class="co-s">Processing fee and monthly EMI shown are indicative. Final values will depend on the actual loan amount availed.</p>
-      <div class="offers ${!o.dropoff && lmsOffers().length ? 'two' : ''}">${o.dropoff ? '' : lmsOffers().map(lmsOffer).join('')}
-      <div class="offer ${o.dropoff ? 'drop' : ''}">
+      <div class="offers ${!o.dropoff && !o.minLimit && lmsOffers().length ? 'two' : ''}">${o.dropoff || o.minLimit ? '' : lmsOffers().map(lmsOffer).join('')}
+      <div class="offer ${o.dropoff ? 'drop' : ''} ${o.minLimit ? 'offer-ne' : ''}">
         ${o.dropoff ? '<div class="offer-prog">1/4 Complete your application to get cash</div>' : ''}
+        ${o.minLimit ? `<div class="offer-err" role="alert">Minimum ${rs(inr(LIMIT_MIN))} credit limit required</div>` : ''}
         <div class="offer-in">
-          <div class="offer-row"><span class="ol">Credit Limit</span><a class="ov" data-cta="how-calculated">${rs(PORTFOLIO.creditLimit)}</a></div>
+          <div class="offer-row"><span class="ol">Credit Limit</span><a class="ov" data-cta="how-calculated">${rs(o.minLimit ? NE_LIMIT.limit : PORTFOLIO.creditLimit)}</a></div>
           <div class="offer-grid">
-            <div><span>Interest Rate</span><u class="tip" tabindex="0" data-tip="${OFFER_TIPS.rate}">${PORTFOLIO.interest}</u></div>
-            <div style="text-align:center"><span>Processing Fee</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
+            <div><span>Interest Rate</span><u class="tip" tabindex="0" data-tip="${OFFER_TIPS.rate}">${o.minLimit ? NE_LIMIT.rate : PORTFOLIO.interest}</u></div>
+            <div style="text-align:center"><span>Processing Fee</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(o.minLimit ? NE_LIMIT.fee : inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
             <div style="text-align:right"><span>Tenure in Months</span><u class="tip tip-r" tabindex="0" data-tip="${OFFER_TIPS.tenure}">${PORTFOLIO.tenure}</u></div>
           </div>
         </div>
         ${o.dropoff ? `<a class="kfs-row" data-cta="kfs-document"><span class="kfs-ico">${ICON.doc}</span>KFS document<span class="kfs-chev">›</span></a>` : ''}
         ${o.dropoff ? `<div class="offer-2btn"><button class="discard" data-cta="discard">Discard</button><button class="btn-primary" data-cta="continue">Continue</button></div>`
-                    : `<button class="offer-btn" data-cta="start-application">Start Application</button>`}
+                    : o.minLimit ? '' : `<button class="offer-btn" data-cta="start-application">Start Application</button>`}
       </div></div>
       <p class="tpv">Total Portfolio Value <span>${rs(PORTFOLIO.total)}</span></p>
       <p class="lu">Last updated: ${PORTFOLIO.lastUpdated} <a class="rf" data-cta="refresh-portfolio"><span>${ICON.refresh}</span>Refresh portfolio</a></p>
@@ -1458,15 +1464,19 @@
   // Outside the limit the offer cannot be started. Message confirmed (DISC-139); exact position on the page to be confirmed (P-18).
   const AGE_MIN = 18, AGE_MAX = 70;
   const curatedAgeCheck = () => {
-    const v = (store.get(K.mobile + '.pan') || {}).dob;
-    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v || ''); if (!m) return;
-    const t = new Date(), b = new Date(+m[3], +m[2] - 1, +m[1]);
-    let a = t.getFullYear() - b.getFullYear(); if (t < new Date(t.getFullYear(), b.getMonth(), b.getDate())) a -= 1;
-    if (a >= AGE_MIN && a <= AGE_MAX) return;
-    const offer = document.querySelector('.curated .offer'); if (!offer) return;
-    offer.insertAdjacentHTML('beforebegin', `<div class="age-err" role="alert">Applicant must be between ${AGE_MIN} to ${AGE_MAX} years of age.</div>`);
-    offer.querySelectorAll('[data-cta="start-application"], [data-cta="continue"]').forEach((b) => {
-      const c = b.cloneNode(true); c.classList.remove('is-live'); c.classList.add('is-off'); c.setAttribute('aria-disabled', 'true'); b.replaceWith(c);
+    if (currentScreen() !== '12.5) Curated Offers Page Not eligible age') {   // 12.5 = the age scenario (DISC-581)
+      const v = (store.get(K.mobile + '.pan') || {}).dob;
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v || ''); if (!m) return;
+      const t = new Date(), b = new Date(+m[3], +m[2] - 1, +m[1]);
+      let a = t.getFullYear() - b.getFullYear(); if (t < new Date(t.getFullYear(), b.getMonth(), b.getDate())) a -= 1;
+      if (a >= AGE_MIN && a <= AGE_MAX) return;
+    }
+    // DISC-581 (owner, 29-11-2026): the message is the red tag at the top of every product card (as the minimum credit limit message)
+    document.querySelectorAll('.curated .offer:not(.offer-ne)').forEach((offer) => {
+      offer.insertAdjacentHTML('afterbegin', `<div class="offer-err" role="alert">Applicant must be between ${AGE_MIN} to ${AGE_MAX} years of age.</div>`);
+      offer.querySelectorAll('[data-cta="start-application"], [data-cta="continue"]').forEach((b) => {
+        const c = b.cloneNode(true); c.classList.remove('is-live'); c.classList.add('is-off'); c.setAttribute('aria-disabled', 'true'); b.replaceWith(c);
+      });
     });
   };
   // Curated Offers links (DISC-167)
@@ -1516,10 +1526,10 @@
     }
     store.set('lms-los-clients', list);
   };
-  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view', '12.3) Curated Offers Page Credit line'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
+  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view', '12.3) Curated Offers Page Credit line', '12.4) Curated Offers Page Not eligible minimum credit limit', '12.5) Curated Offers Page Not eligible age'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
   // DISC-580 (prototype only, not in the PRD): after 11 Generating loan offers, a scenario pop-up stands in for the BRE result and the
   // product type – Eligible + Multiple disbursement → 12 Curated Offers (current journey); Eligible + Credit line → 12.3 (a copy of 12,
-  // to be changed page by page); Eligible + Single disbursement → Work in progress; Not eligible → Work in progress (screen to be shared).
+  // to be changed page by page); Eligible + Single disbursement → Work in progress; Not eligible → 12.4 (credit limit below ₹10,000) or 12.5 (age not 18 – 70) (DISC-581).
   const breMock = () => {
     if (document.querySelector('.bre-mock-ov')) return;
     const card = (n, v, title, desc, tag = '') => `<label class="sc-card"><input type="radio" name="${n}" value="${v}"><i class="sc-dot"></i>
@@ -1531,7 +1541,8 @@
       <div class="sc-list" role="radiogroup" aria-label="BRE result">
         <div class="sc-grp">BRE result</div>
         ${card('bre', 'yes', 'Eligible as per BRE', 'Credit limit and offers are generated – Curated Offers page')}
-        ${card('bre', 'no', 'Not eligible as per BRE', 'Screen to be shared', 'Work in progress')}
+        ${card('bre', 'nolimit', 'Not eligible – credit limit below ₹10,000', 'Curated Offers with “Minimum ₹ 10,000 credit limit required”')}
+        ${card('bre', 'noage', 'Not eligible – age not 18 to 70', 'Curated Offers with “Applicant must be between 18 to 70 years of age.”')}
       </div>
       <div class="sc-list sc-prod" role="radiogroup" aria-label="Product type">
         <div class="sc-grp">Product type</div>
@@ -1544,14 +1555,15 @@
     const ov = document.querySelector('.bre-mock-ov'), goBtn = ov.querySelector('[data-go]'), prod = ov.querySelector('.sc-prod');
     const val = (n) => (ov.querySelector(`input[name="${n}"]:checked`) || {}).value;
     const sync = () => {
-      const no = val('bre') === 'no';
+      const no = /^no/.test(val('bre') || '');
       prod.classList.toggle('sc-off', no); prod.querySelectorAll('input').forEach((i) => { i.disabled = no; });
       goBtn.disabled = !val('bre') || (!no && !val('prod'));
     };
     ov.querySelectorAll('input').forEach((r) => { r.onchange = sync; });
     goBtn.onclick = () => {
       const wip = (p) => { location.href = 'wip.html?p=' + encodeURIComponent(p) + '&s=' + encodeURIComponent('Loan offer scenario'); };
-      if (val('bre') === 'no') return wip('Not eligible as per BRE');
+      if (val('bre') === 'nolimit') { ov.remove(); return go('12.4) Curated Offers Page Not eligible minimum credit limit'); }
+      if (val('bre') === 'noage') { ov.remove(); return go('12.5) Curated Offers Page Not eligible age'); }
       store.set('lamf.product', val('prod'));
       if (val('prod') === 'single') return wip('Single disbursement');
       ov.remove(); go(val('prod') === 'cl' ? '12.3) Curated Offers Page Credit line' : '12) Curated Offers Page');

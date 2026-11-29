@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LAMF – LOS flowchart</title>
 <!-- DISC-558 / 559: LOS (customer journey) flowchart, page by page – every screen box opens the prototype screen. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
-<link rel="stylesheet" href="assets/lamf.css?v=7e8b4a76">
+<link rel="stylesheet" href="assets/lamf.css?v=7136bb19">
 <link rel="stylesheet" href="assets/flow.css?v=f7c05c9c">
 </head>
 <body>
@@ -66,13 +66,13 @@
     ['c08', 'cust', 16, '08 – 11) Back in LOS', 'fetching, analysing, generating loan', 's', 1, '', 'LOS PRD Sl. No 12 – 15', ['dB', 'cl:Client pushed'], S('08) MF Central to LOS Redirecting Page')],
     ['pr', 'lms', 17, 'Product enabled for SCCL LOS', 'Maker creates · Checker approves & enables', 's', 1, '', 'LMS PRD Sl. No 7 – 16; INT-L01', ['c12:rate + tenure'], 'lms-app/products.html'],
     ['cl', 'lms', 16, 'Client ID created', 'when the portfolio is fetched (09): Name, DOB, PAN', 's', 1, '', 'LMS INT-L03; LMS PRD Sl. No 28 – 29', [], 'lms-app/clients.html'],
-    ['dB', 'los', 17, 'Eligible as per BRE?', '', 'd', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01 (DISC-580)', ['eB:No', 'c12:Yes']],
-    ['eB', 'err', 17, 'Not eligible screen', 'to be shared by the owner', 's', 0, '', 'DISC-580 – screen to be shared', []],
+    ['dB', 'los', 17, 'Credit limit ₹10,000 or more?', '', 'd', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01 (DISC-580)', ['eB:No', 'c12:Yes']],
+    ['eB', 'err', 17, '12.4) Credit limit below ₹10,000', '“Minimum ₹ 10,000 credit limit required” – no Start Application', 's', 1, '', 'LOS PRD Sl. No 16 (DISC-581)', [], S('12.4) Curated Offers Page Not eligible minimum credit limit')],
     ['c12', 'cust', 18, '12) Curated Offers', 'offer card: limit, rate, PF, tenure', 's', 1, '', 'LOS PRD Sl. No 16; LMS INT-L01, INT-L03', ['a12', 'd12'], S('12) Curated Offers Page')],
     ['a12', 'err', 18, '12.1 – 12.2) Pop-ups', 'how it is calculated, refresh, return visit', 's', 1, '', 'LOS PRD Sl. No 16.1 – 16.3', [], S('12.1.1) How is it calculated_All Portfolio')],
     ['d12', 'los', 19, 'Age 18 – 70?', '', 'd', 1, '', 'LOS PRD Sl. No 16 (DISC-119)', ['e12:No', 'c13:Yes', 'ln0']],
     ['ln0', 'los', 20, 'Start Application → LAN created', 'kept in the LOS only – not sent to the LMS yet', 's', 1, '', 'LOS PRD Sl. No 16; LMS INT-L04', []],
-    ['e12', 'err', 20, 'Cannot continue', 'age not allowed', 's', 1, '', 'LOS PRD Sl. No 16 (DISC-119)', []],
+    ['e12', 'err', 20, '12.5) Age not 18 – 70', '“Applicant must be between 18 to 70 years of age.” – CTA disabled', 's', 1, '', 'LOS PRD Sl. No 16 (DISC-119, DISC-581)', [], S('12.5) Curated Offers Page Not eligible age')],
     ['c13', 'cust', 20, '13.1 – 13.6) Select mutual funds', 'loan amount, fund-wise edit', 's', 1, '', 'LOS PRD Sl. No 17 – 17.5', ['d13'], S('13.2) Mutual Fund Selection Page')],
     ['d13', 'los', 21, 'Location allowed?', '', 'd', 1, '', 'LOS PRD Sl. No 17.1 – 17.2', ['e13:No', 'c14:Yes']],
     ['e13', 'err', 22, '13.3 – 13.4) Location disabled', 'proceed without location', 's', 1, '', 'LOS PRD Sl. No 17.2 – 17.3', ['c14'], S('13.3) Mutual Fund Selection page if location disabled')],
