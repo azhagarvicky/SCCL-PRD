@@ -23,6 +23,7 @@
   .lg .b { width: 26px; height: 16px; border: 1.5px solid #0A0A0A; border-radius: 4px; background: #fff; }
   .lg .d { width: 26px; height: 16px; border: 1.5px dashed #8C8C8C; border-radius: 4px; background: #fff; }
   .lg .s { padding: 1px 8px; border-radius: 10px; background: #1F4BD8; color: #fff; font-style: normal; font-size: 11px; font-weight: 700; }
+  .lg .u { width: 26px; height: 16px; border: 1.5px solid #0A0A0A; border-radius: 4px; background: #E9EAEE; }
   .lg .q { width: 18px; height: 18px; transform: rotate(45deg); border: 1.5px solid #0A0A0A; background: #FFF4CC; margin-right: 10px; }
   .lg .ln { width: 30px; height: 0; border-top: 2px solid #0A0A0A; }
   .lg .lnd { width: 30px; height: 0; border-top: 2px dashed #8C8C8C; }
@@ -34,6 +35,7 @@
   table.st th, table.st td { border: 1px solid var(--c-line); padding: 7px 10px; text-align: left; vertical-align: top; }
   table.st th { background: #F6F6F7; font-weight: 700; }
   .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 9px; background: #FFF4CC; border: 1px solid #F1D56B; }
+  .tag.gr { background: #E9EAEE; border-color: #C9CCD3; color: #3a3f4b; }
   .tag.ok { background: #E8F7EE; border-color: #A7DDB9; color: #0a6b2e; }
   .fc-box { font-size: 12px; line-height: 1.3; color: #0A0A0A; display: flex; align-items: center; justify-content: center; text-align: center; height: 100%; padding: 4px 6px; box-sizing: border-box; }
   .fc-box b { font-weight: 700; }
@@ -49,7 +51,7 @@
      which <b>outside services</b> it calls, what the lender’s teams see and do in the <b>LMS</b> (Operations, Treasury, Product), and where money and
      accounting entries go (<b>Axis Bank</b> and <b>UNO</b>). Blue tags are the loan (LAN) status the LMS shows at that point.</p>
   <div class="lg"><span><i class="b"></i>Step (as in the PRD / BRD / prototype)</span><span><i class="d"></i>Step to be confirmed</span>
-    <span><i class="q"></i>Decision</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Flow</span><span><i class="lnd"></i>Flow to be confirmed</span></div>
+    <span><i class="u"></i>Service needed – provider not known (grey area)</span><span><i class="q"></i>Decision</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Flow</span><span><i class="lnd"></i>Flow to be confirmed</span></div>
 </div>
 <div class="fc-wrap"><svg id="fc" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div class="tb-w">
@@ -72,10 +74,10 @@
     ['p1', 'lms', 0, 'Product created', 'Maker → Checker approves; Active; “SCCL LOS” switched on', 's', 1, '', 'LMS PRD Sl. No 7 – 16', ['b1']],
     ['c1', 'cust', 0, 'Landing page', '“Check your eligibility in 2 minutes”', 's', 1, '', 'LOS PRD Sl. No 1', ['c2']],
     ['c2', 'cust', 1, 'Mobile number + OTP', 'Experian consent on first OTP', 's', 1, '', 'LOS PRD Sl. No 2 – 3', ['t1', 't2', 'c3']],
-    ['t1', 'tp', 1, 'OTP / SMS provider', 'send & verify the OTP', 's', 1, '', 'LOS PRD INT-002', []],
+    ['t1', 'tp', 1, 'OTP / SMS provider', 'send & verify the OTP', 'u', 1, '', 'LOS PRD INT-002 (provider pending, P-10)', []],
     ['t2', 'tp', 2, 'Experian', 'credit information (after consent)', 's', 1, '', 'LOS PRD INT-001', []],
     ['c3', 'cust', 2, 'PAN details', 'Name as per PAN · DOB · PAN', 's', 1, '', 'LOS PRD Sl. No 4', ['t3', 'c4']],
-    ['t3', 'tp', 3, 'PAN verification', 'name / DOB / PAN check', 's', 1, '', 'LOS PRD Sl. No 4 (service to be named)', []],
+    ['t3', 'tp', 3, 'PAN verification', 'name / DOB / PAN check', 'u', 1, '', 'LOS PRD Sl. No 4 (provider not named)', []],
     ['c4', 'cust', 3, 'MF Central consent, OTP, AMCs', 'redirect to MF Central', 's', 1, '', 'LOS PRD Sl. No 5 – 11', ['t4', 'b1']],
     ['t4', 'tp', 4, 'MF Central (CAMS + KFintech)', 'mutual fund portfolio fetch', 's', 1, '', 'LOS PRD Sl. No 7 – 13', []],
     ['b1', 'los', 4, 'BRE', 'eligibility, credit limit, offers from Active LMS products', 's', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01', ['c5']],
@@ -101,7 +103,8 @@
     ['c11', 'cust', 15, 'Your Loans page', 'loan active; withdraw funds', 's', 1, '', 'LOS screen 24', ['m6', 'c12']],
     ['m6', 'lms', 15, 'Disbursal', '≡ Disbursal on the loan page', 's', 0, 'ACTIVE', 'LMS loan page ≡ menu (flow not shared)', ['~a1']],
     ['a1', 'bank', 16, 'Payout to the customer’s bank', 'from the SCCL Axis Bank account', 's', 0, '', 'To be confirmed', ['~u2']],
-    ['c12', 'cust', 16, 'Repayment', 'eNACH debit / online payment', 's', 1, '', 'KFS BRD (eNACH, payment gateway)', ['a2']],
+    ['c12', 'cust', 16, 'Repayment', 'eNACH debit / online payment', 's', 1, '', 'KFS BRD (eNACH, payment gateway)', ['pg']],
+    ['pg', 'tp', 16, 'Payment gateway', 'online repayment (eNACH debits via NPCI)', 'u', 1, '', 'KFS BRD / Waiver BRD (provider not named)', ['a2']],
     ['a2', 'bank', 17, 'Money received', 'AXIS BANK – SCCL account (UNO code 165042)', 's', 1, '', 'Waiver BRD – UNO entries (SBR, BS_Asset)', ['u2']],
     ['u2', 'uno', 17, 'UNO entry against the LAN', 'Dr Axis Bank · Cr charges / IGST', 's', 1, '', 'Waiver BRD – UNO entries', []],
     ['m7', 'lms', 18, 'Treasury confirmation, foreclose, de-pledge', 'loan closed; units released', 's', 1, 'CLOSED', 'Waiver BRD; LMS ≡ menu', ['~t9']],
@@ -142,7 +145,11 @@
     if (f[5] === 'd') {
       var cx = p.x + BOX_W / 2, cy = p.y + BOX_H / 2;
       el('polygon', { points: cx + ',' + (cy - BOX_H / 2 - 8) + ' ' + (p.x + BOX_W + 6) + ',' + cy + ' ' + cx + ',' + (cy + BOX_H / 2 + 8) + ' ' + (p.x - 6) + ',' + cy, fill: '#FFF4CC', stroke: '#0A0A0A', 'stroke-width': 1.5 }, g);
-    } else el('rect', { x: p.x, y: p.y, width: BOX_W, height: BOX_H, rx: 6, fill: '#fff', stroke: ok ? '#0A0A0A' : '#8C8C8C', 'stroke-width': 1.5, 'stroke-dasharray': ok ? '' : '5 4' }, g);
+    } else el('rect', { x: p.x, y: p.y, width: BOX_W, height: BOX_H, rx: 6, fill: f[5] === 'u' ? '#E9EAEE' : '#fff', stroke: ok ? '#0A0A0A' : '#8C8C8C', 'stroke-width': 1.5, 'stroke-dasharray': ok ? '' : '5 4' }, g);
+    if (f[5] === 'u') {   // DISC-557: the service is needed but its provider is not known yet – grey box + grey tag
+      el('rect', { x: p.x + 6, y: p.y - 9, width: 112, height: 17, rx: 8.5, fill: '#6B7080' }, g);
+      var ut = el('text', { x: p.x + 62, y: p.y + 3.5, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#fff' }, g); ut.textContent = 'Provider not known';
+    }
     var fo = el('foreignObject', { x: p.x + (f[5] === 'd' ? 16 : 0), y: p.y, width: BOX_W - (f[5] === 'd' ? 32 : 0), height: BOX_H }, g);
     var d = document.createElement('div'); d.className = 'fc-box' + (f[5] === 'd' ? ' dm' : '');
     d.innerHTML = '<div><b></b><small></small></div>'; d.querySelector('b').textContent = f[3]; d.querySelector('small').textContent = f[4]; fo.appendChild(d);
@@ -159,7 +166,7 @@
     .map(function (f, i) {
       var e = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
       return '<tr><td>' + (i + 1) + '</td><td>' + e(ln[f[1]]) + '</td><td><b>' + e(f[3]) + '</b> – ' + e(f[4]) + (f[7] ? ' <span class="tag ok">' + f[7] + '</span>' : '') + '</td><td>' + e(f[8]) +
-        '</td><td>' + (f[6] ? 'Defined' : '<span class="tag">To be confirmed</span>') + '</td></tr>';
+        '</td><td>' + (f[5] === 'u' ? '<span class="tag gr">Provider not known</span>' : f[6] ? 'Defined' : '<span class="tag">To be confirmed</span>') + '</td></tr>';
     }).join('');
 })();
 </script>
