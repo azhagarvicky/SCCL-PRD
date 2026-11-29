@@ -970,13 +970,15 @@ MODULES = [
       'func': 'Customer reviewing the loan terms and charges before KYC',
       'desc': ('<p>After Continue to apply (Sl. No 17), the customer sees the summary of the application: loan amount, pledge value, tenure, disbursement and repayment type, interest rate, monthly interest, charges and repayment details. '
                'Continue opens KYC Verification (Sl. No 19); Back returns to the Mutual Fund Selection page. '
+               'The terms follow the LMS product the customer chose on the Curated Offers page (LMS PRD INT-L02): the conditions set when the product was created in the LMS apply to that product only. '
+               'Tenure – a product with one tenure (e.g. only 12 months) shows just that value (“12”); a product with several tenures (e.g. 12, 24, 36) shows a drop-down with exactly those months, while the Curated Offers card shows them as min – max (“12 - 36”). Repayment Type – a drop-down when the product allows both types, otherwise the one type. Interest Rate – the product’s rate. '
                'Written from the prototype screen – to be checked against UAT ' + pend('P-24') + '</p>'
                + screen_content([
                    ('Header', 'Top navigation – see Sl. No 6; stepper – step 1 active'),
                    ('Back link', '“Back”'),
                    ('Title', '“Application details”'),
                    ('Amount box', '“Loan amount” and “Pledge Value”'),
-                   ('Terms', '“Tenure” (e.g. 12 months), “Disbursement Type” (Multiple), “Repayment Type” (Interest Only)'),
+                   ('Terms', '“Tenure (in months)” – one value (e.g. 12) or a drop-down of the product’s tenures (e.g. 12 / 24 / 36); “Disbursement Type” (e.g. Multiple); “Repayment Type” (e.g. Interest Only)'),
                    ('Rate box', '“Interest Rate” (e.g. 10.5% p.a) and “Monthly Interest” (e.g. ₹ 1,35,940.88), each with an (i) icon'),
                    ('Charges', '“Charges (Inclusive of GST)”: “Processing fee”, “Stamp duty”, “Lien Marking Charges”, “Lien Removal Charges”, each with an (i) icon'),
                    ('Repayment details', '“Interest autopay” – “5th of every month”'),
