@@ -8,7 +8,7 @@
    Lines run straight inside a lane and through the gaps between lanes, so place boxes so that no line crosses a box. */
 window.LAMF_FLOW = (function () {
   function draw(o) {
-    var LANES = o.lanes, FLOW = o.flow, LANE_H = o.laneH || 118, LANE_W = 168, COL_W = o.colW || 176, BOX_W = o.boxW || 150, BOX_H = o.boxH || 66, TOP = 8, COLS = o.cols;
+    var LANES = o.lanes, FLOW = o.flow, LANE_H = o.laneH || 118, GW = o.groups ? 132 : 0, LANE_W = 168 + GW, COL_W = o.colW || 176, BOX_W = o.boxW || 150, BOX_H = o.boxH || 66, TOP = 8, COLS = o.cols;
     var W = LANE_W + COLS * COL_W + 20, H = TOP + LANES.length * LANE_H + 8;
     var svg = document.getElementById('fc'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var NS = 'http://www.w3.org/2000/svg', el = function (n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
@@ -19,9 +19,16 @@ window.LAMF_FLOW = (function () {
     LANES.forEach(function (l, i) {
       var y = TOP + i * LANE_H;
       el('rect', { x: 0, y: y, width: W, height: LANE_H, fill: l[2], stroke: '#E4E6EB' });
-      el('rect', { x: 0, y: y, width: LANE_W, height: LANE_H, fill: l[3] === 'u' ? '#6B7080' : '#0A1F5C' });
-      var fo = el('foreignObject', { x: 8, y: y, width: LANE_W - 16, height: LANE_H });
-      var d = document.createElement('div'); d.className = 'fc-box'; d.style.color = '#fff'; d.style.fontSize = '13px'; d.style.fontWeight = '700'; d.textContent = l[1]; fo.appendChild(d);
+      el('rect', { x: GW, y: y, width: LANE_W - GW, height: LANE_H, fill: l[3] === 'u' ? '#6B7080' : l[3] === 'y' ? '#FFD84D' : '#0A1F5C', stroke: '#fff' });
+      var fo = el('foreignObject', { x: GW + 8, y: y, width: LANE_W - GW - 16, height: LANE_H });
+      var d = document.createElement('div'); d.className = 'fc-box'; d.style.color = l[3] === 'y' ? '#0A0A0A' : '#fff'; d.style.fontSize = '13px'; d.style.fontWeight = '700'; d.textContent = l[1]; fo.appendChild(d);
+    });
+    // DISC-560: merged first column grouping several lanes – groups = [[label, first lane id, last lane id, fill, text colour]]
+    (o.groups || []).forEach(function (g) {
+      var y1 = laneY[g[1]], y2 = laneY[g[2]] + LANE_H;
+      el('rect', { x: 0, y: y1, width: GW, height: y2 - y1, fill: g[3], stroke: '#fff', 'stroke-width': 2 });
+      var fo = el('foreignObject', { x: 8, y: y1, width: GW - 16, height: y2 - y1 });
+      var d = document.createElement('div'); d.className = 'fc-box'; d.style.color = g[4]; d.style.fontSize = '15px'; d.style.fontWeight = '800'; d.textContent = g[0]; fo.appendChild(d);
     });
     var pos = {};
     FLOW.forEach(function (f) { pos[f[0]] = { x: LANE_W + f[2] * COL_W + (COL_W - BOX_W) / 2, y: laneY[f[1]] + (LANE_H - BOX_H) / 2 }; });
