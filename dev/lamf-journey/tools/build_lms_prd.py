@@ -646,6 +646,75 @@ MODULES = [
     },
   ],
  },
+ {
+  'title': 'Module 8 – Reports',
+  'screens': 'MIS Reports · Collateral Actions',
+  'rows': [
+    {
+      'sl': '30', 'shot': img('l30-mis'),
+      'func': 'Ops user downloading the daily MIS reports',
+      'desc': ('<p>Menu Reports → MIS Reports (URL ?tab=0).</p>'
+               + screen_content([('Tabs', '“MIS Reports” · “Collateral Actions”'), ('Top', '“Select a date” (date, today by default) · “Download all reports”'),
+                   ('Columns', '“Report Name” · “Generated Date and Time” · “Action” (⤓ “Download”)'),
+                   ('Reports', '“Shortfalls” · “Active clients” · “Daily security pledge & de-pledge” · “Collateral list” · “Daily loan accounts activated” · “SMA” · “Daily mandate executions” · “Active mandates” · “Daily collection” · “Daily liquidation” · “Daily disbursements” · “Daily loan closure” · “Active loans” · “Days past due(DPD)”')])),
+      'data': 'Date: DD/MM/YYYY<br>Generated Date and Time: “-” until generated<br>14 reports',
+      'status': WIP,
+      'fields': [
+        (img('l30-date'), spec(Field_Name='Select a date', Field_Type='Date picker', Prefilled_Value='Today', Action='The reports of the selected date are listed.'), OK),
+        ('', spec(Field_Name='Download / Download all reports', Field_Type='Link / CTA', Action='Downloads one report / all reports of the date ' + pend('LP-16')), OK),
+      ],
+    },
+    {
+      'sl': '31', 'shot': img('l31-coll'),
+      'func': 'Ops user generating the liquidation / release report of pledged shares',
+      'desc': ('<p>Reports → Collateral Actions (URL ?tab=1).</p>'
+               + screen_content([('Options', '“Liquidation of shares” · “Release of shares”'), ('CTA', '“Generate Report”'), ('Columns', '“Sr No.” · “Report Type” · “Date” · “Status” · “Error” · “Action”'), ('Empty', '“0”')])),
+      'data': 'Report Type: Liquidation of shares / Release of shares',
+      'status': WIP,
+      'fields': [
+        (img('l31-bar'), spec(Field_Name='Liquidation of shares / Release of shares', Field_Type='Radio buttons', Prefilled_Value='Liquidation of shares'), OK),
+        ('', spec(Field_Name='Generate Report', Field_Type='CTA (Button)', Action='Generates the report of the selected type ' + pend('LP-16'),
+            Note='With no report the table shows only “0” under the headings (as UAT).'), OK),
+      ],
+    },
+  ],
+ },
+ {
+  'title': 'Module 9 – Settings',
+  'screens': 'User Management · Create a new user · LSP Management',
+  'rows': [
+    {
+      'sl': '32', 'shot': img('l32-users'),
+      'func': 'Admin managing the LMS users',
+      'desc': ('<p>Menu Settings → User Management. A second menu on the left: “User Management” · “LSP Management”.</p>'
+               + screen_content([('Top', '“Showing 1 - 10 users” · “Search” · “+ Add a new user”'), ('Columns', '“Created At” · “Name” · “Email Id” · “Roles” · “Action” (✎)'),
+                   ('Roles', '“Ops_L1” · “Ops_L2” · “Ops_L3” · “Accounts_L1” · “Accounts_L3” · “Admin”'), ('Pager', '“10” · “rows/page” · ‹ ›')])),
+      'data': 'Created At: DD/MM/YYYY, HH:MM<br>Name<br>Email Id (@shriramcredit.in)<br>Roles (chips)',
+      'status': WIP,
+      'fields': [
+        (img('l32-top'), spec(Field_Name='Search', Field_Type='Text Field', Placeholder='Search', Action='Prototype: filters by name, mail ID or role ' + pend('LP-16')), OK),
+        ('', spec(Field_Name='✎ Edit', Field_Type='Icon', Action='Opens the user for editing ' + pend('LP-16')), OK),
+        ('', spec(Field_Name='LSP Management', Field_Type='Menu', Action='Opens LSP Management ' + pend('LP-16')), OK),
+      ],
+    },
+    {
+      'sl': '33', 'shot': img('l33-new'),
+      'func': 'Admin adding a new LMS user',
+      'desc': ('<p>“+ Add a new user” opens the pop-up.</p>'
+               + screen_content([('Title', '“Create a new user” · ⊗'), ('Fields', '“First Name*” (Ex. John) · “Last Name” (Ex. Doe) · “Mobile Number*” (XXXXXXXXXX) · “Email ID*” (abc@gmail.com) · “Role*” (Select Roles...)'),
+                   ('CTA', '“Submit”'), ('Messages (prototype)', '“First Name is required” · “Mobile Number is required” · “Enter a valid 10-digit mobile number” · “Email ID is required” · “Enter a valid email ID” · “Role is required” · “User created successfully”')])),
+      'data': 'First Name, Last Name<br>Mobile Number: 10 digits<br>Email ID<br>Role: one or more',
+      'status': WIP,
+      'fields': [
+        (img('l33-err'), spec(Field_Name='First Name / Mobile Number / Email ID', Field_Type='Text Fields', Mandatory='Yes (Last Name optional)', Maximum_Character='50 / 10 digits / 80',
+            Validation=['Empty → “… is required”', 'Mobile not 10 digits starting 6 – 9 → “Enter a valid 10-digit mobile number”', 'Wrong mail format → “Enter a valid email ID”'],
+            Note='Messages are prototype wording ' + pend('LP-16')), OK),
+        (img('l33-roles'), spec(Field_Name='Role', Field_Type='Multi-select drop-down', Placeholder='Select Roles...', Action='Tick one or more roles; the box shows them comma-separated.', Note='Role list ' + pend('LP-16')), OK),
+        ('', spec(Field_Name='Submit', Field_Type='CTA (Button)', Action='All valid → the pop-up closes, the user is added on top of the list and “User created successfully” shows (prototype).'), OK),
+      ],
+    },
+  ],
+ },
 ]
 
 INT_COLUMNS = [('ID', 'Reference number'), ('Integration', 'Which system is affected'), ('Purpose', 'Why'), ('Trigger', 'When it happens'),
@@ -675,6 +744,7 @@ PENDING = [
  ('LP-13', 'Module 6', 'Sl. No 24 – 25 – what the ⓘ next to the liveness Location shows; the video card has no preview in UAT (shows its file name) – keep or fix?'),
  ('LP-14', 'Module 6', 'Sl. No 26 – 27 – other audit event types and who shows in “Approved by”; Notes: where an added note is shown, the message for an empty note, character limit.'),
  ('LP-15', 'Module 7', 'Sl. No 28 – 29 – Search for client (what it matches), Create new client screen; does “No. of active loans” really count Draft loans; which loans make up Total Sanctioned / Outstanding; the Product / Funding configuration screens.'),
+ ('LP-16', 'Module 8 – 9', 'Sl. No 30 – 33 – the MIS report files and Download all; what Generate Report does and the Collateral Actions row states; User Management search, ✎ edit pop-up, LSP Management; the Create a new user messages, full role list and what happens after Submit.'),
 ]
 COMPLETED = []
 TO_IMPLEMENT = []
