@@ -1,0 +1,72 @@
+/* DISC-558: draws a swimlane flowchart as SVG, shared by flowchart-los / -lms / -full.html. Source file.
+   LAMF_FLOW.draw({ lanes: [[id, label, colour]], cols: N, flow: [step …] })
+   step = [id, lane, column, title, sub-text, kind, defined?, status tag, where defined, links, link to open]
+     kind: 's' step · 'd' decision · 'u' service needed, provider not known (grey)
+     links: ids of the next steps; '~id' = flow to be confirmed (dashed)
+   Lines run straight inside a lane and through the gaps between lanes, so place boxes so that no line crosses a box. */
+window.LAMF_FLOW = (function () {
+  function draw(o) {
+    var LANES = o.lanes, FLOW = o.flow, LANE_H = o.laneH || 118, LANE_W = 168, COL_W = 176, BOX_W = 150, BOX_H = 66, TOP = 8, COLS = o.cols;
+    var W = LANE_W + COLS * COL_W + 20, H = TOP + LANES.length * LANE_H + 8;
+    var svg = document.getElementById('fc'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var NS = 'http://www.w3.org/2000/svg', el = function (n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+    var laneY = {}; LANES.forEach(function (l, i) { laneY[l[0]] = TOP + i * LANE_H; });
+    var byId = {}; FLOW.forEach(function (f) { byId[f[0]] = f; });
+    var defs = el('defs', {});
+    ['#0A0A0A', '#8C8C8C'].forEach(function (c, i) { var m = el('marker', { id: 'ar' + i, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs); el('path', { d: 'M0 0L10 5L0 10z', fill: c }, m); });
+    LANES.forEach(function (l, i) {
+      var y = TOP + i * LANE_H;
+      el('rect', { x: 0, y: y, width: W, height: LANE_H, fill: l[2], stroke: '#E4E6EB' });
+      el('rect', { x: 0, y: y, width: LANE_W, height: LANE_H, fill: '#0A1F5C' });
+      var fo = el('foreignObject', { x: 8, y: y, width: LANE_W - 16, height: LANE_H });
+      var d = document.createElement('div'); d.className = 'fc-box'; d.style.color = '#fff'; d.style.fontSize = '13px'; d.style.fontWeight = '700'; d.textContent = l[1]; fo.appendChild(d);
+    });
+    var pos = {};
+    FLOW.forEach(function (f) { pos[f[0]] = { x: LANE_W + f[2] * COL_W + (COL_W - BOX_W) / 2, y: laneY[f[1]] + (LANE_H - BOX_H) / 2 }; });
+    var lines = el('g', {}), boxes = el('g', {});
+    FLOW.forEach(function (f) {
+      (f[9] || []).forEach(function (t) {
+        var tbc = t[0] === '~' || !f[6]; t = t.replace('~', ''); var a = pos[f[0]], b = pos[t], tf = byId[t]; if (!b) return; tbc = tbc || !tf[6];
+        var la = f[1], lb = tf[1], d, acx = a.x + BOX_W / 2, bcx = b.x + BOX_W / 2;
+        if (la === lb) d = b.x > a.x ? 'M' + (a.x + BOX_W) + ' ' + (a.y + BOX_H / 2) + 'H' + b.x : 'M' + a.x + ' ' + (a.y + BOX_H / 2) + 'H' + (b.x + BOX_W);
+        else if (a.x === b.x) d = b.y > a.y ? 'M' + acx + ' ' + (a.y + BOX_H) + 'V' + b.y : 'M' + acx + ' ' + a.y + 'V' + (b.y + BOX_H);
+        // an arrow coming into a box from above / below lands 28 px left of the centre, so it never shares the point where lines leave the box
+        else if (b.y > a.y) d = 'M' + acx + ' ' + (a.y + BOX_H) + 'V' + (laneY[lb] + 11) + 'H' + (bcx - 28) + 'V' + (b.y + (tf[5] === 'd' ? 14 : 0));
+        else d = 'M' + acx + ' ' + a.y + 'V' + (laneY[lb] + LANE_H - 11) + 'H' + (bcx - 28) + 'V' + (b.y + BOX_H - (tf[5] === 'd' ? 14 : 0));
+        el('path', { d: d, fill: 'none', stroke: tbc ? '#8C8C8C' : '#0A0A0A', 'stroke-width': 1.6, 'stroke-dasharray': tbc ? '5 4' : '', 'marker-end': 'url(#ar' + (tbc ? 1 : 0) + ')' }, lines);
+      });
+    });
+    FLOW.forEach(function (f) {
+      var p = pos[f[0]], ok = f[6], g = el(f[10] ? 'a' : 'g', f[10] ? { href: f[10] } : {}, boxes);
+      if (f[5] === 'd') {
+        var cx = p.x + BOX_W / 2, cy = p.y + BOX_H / 2;
+        el('polygon', { 'class': 'bx', points: cx + ',' + (cy - BOX_H / 2 - 8) + ' ' + (p.x + BOX_W + 6) + ',' + cy + ' ' + cx + ',' + (cy + BOX_H / 2 + 8) + ' ' + (p.x - 6) + ',' + cy, fill: '#FFF4CC', stroke: ok ? '#0A0A0A' : '#8C8C8C', 'stroke-width': 1.5, 'stroke-dasharray': ok ? '' : '5 4' }, g);
+      } else el('rect', { 'class': 'bx', x: p.x, y: p.y, width: BOX_W, height: BOX_H, rx: 6, fill: f[5] === 'u' ? '#E9EAEE' : '#fff', stroke: f[10] ? '#1F4BD8' : ok ? '#0A0A0A' : '#8C8C8C', 'stroke-width': 1.5, 'stroke-dasharray': ok ? '' : '5 4' }, g);
+      if (f[5] === 'u') {
+        el('rect', { x: p.x + 6, y: p.y - 9, width: 112, height: 17, rx: 8.5, fill: '#6B7080' }, g);
+        var ut = el('text', { x: p.x + 62, y: p.y + 3.5, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#fff' }, g); ut.textContent = 'Provider not known';
+      }
+      var fo = el('foreignObject', { x: p.x + (f[5] === 'd' ? 16 : 0), y: p.y, width: BOX_W - (f[5] === 'd' ? 32 : 0), height: BOX_H }, g);
+      var d = document.createElement('div'); d.className = 'fc-box' + (f[5] === 'd' ? ' dm' : '');
+      var num = /^(\d[\d.]*(?:\s*[–-]\s*\d[\d.]*)?)\)\s*/.exec(f[3]);
+      d.innerHTML = '<div>' + (num ? '<em></em><br>' : '') + '<b></b><small></small></div>';
+      if (num) d.querySelector('em').textContent = num[1];
+      d.querySelector('b').textContent = num ? f[3].slice(num[0].length) : f[3]; d.querySelector('small').textContent = f[4]; fo.appendChild(d);
+      if (f[7]) {
+        var tw = f[7].length * 6.6 + 14;
+        el('rect', { x: p.x + BOX_W - tw + 6, y: p.y - 9, width: tw, height: 17, rx: 8.5, fill: '#1F4BD8' }, g);
+        var tx = el('text', { x: p.x + BOX_W - tw / 2 + 6, y: p.y + 3.5, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#fff' }, g); tx.textContent = f[7];
+      }
+      var t = el('title', {}, g); t.textContent = f[3] + ' – ' + f[4] + ' (' + f[8] + ')' + (f[10] ? ' – click to open' : '');
+    });
+    var tb = document.getElementById('st'); if (!tb) return;
+    var ln = {}, li = {}; LANES.forEach(function (l, i) { ln[l[0]] = l[1]; li[l[0]] = i; });
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    tb.innerHTML = FLOW.slice().sort(function (a, b) { return a[2] - b[2] || li[a[1]] - li[b[1]]; }).map(function (f, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + e(ln[f[1]]) + '</td><td>' + (f[10] ? '<a href="' + e(f[10]) + '"><b>' + e(f[3]) + '</b></a>' : '<b>' + e(f[3]) + '</b>') + ' – ' + e(f[4]) +
+        (f[7] ? ' <span class="tag ok">' + e(f[7]) + '</span>' : '') + '</td><td>' + e(f[8]) + '</td><td>' +
+        (f[5] === 'u' ? '<span class="tag gr">Provider not known</span>' : f[6] ? 'Defined' : '<span class="tag">To be confirmed</span>') + '</td></tr>';
+    }).join('');
+  }
+  return { draw: draw };
+})();

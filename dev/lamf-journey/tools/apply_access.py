@@ -25,7 +25,7 @@ def module_of(rel):
         return 'lms'
     if d:
         return None
-    if name in ('SCCL_LAMF_LOS_PRD.html', 'LMS_PRD.html', 'flowchart.html'):   # DISC-556 flowchart under the PRD access
+    if name in ('SCCL_LAMF_LOS_PRD.html', 'LMS_PRD.html') or name.startswith('flowchart'):   # DISC-556 / 558 flowcharts under the PRD access
         return 'prd'
     if name == 'brd.html' or name.startswith('brd-'):
         return 'brd'
@@ -69,7 +69,7 @@ def bust():
     """DISC-551: cache-busting – links to the shared assets get ?v=<content hash>, so a browser always loads the latest
     lamf.js / lamf.css … after a push (an old cached lamf.js kept showing the old Mock Customer Check pop-up)."""
     import hashlib
-    names = ['lamf.js', 'lamf.css', 'prd.css', 'review.js', 'colresize.js', 'calc.js', 'screens.js', 'prd-body.js']
+    names = ['lamf.js', 'lamf.css', 'flow.js', 'flow.css', 'prd.css', 'review.js', 'colresize.js', 'calc.js', 'screens.js', 'prd-body.js']
     ver = {}
     for nm in names:
         p = os.path.join(ROOT, 'assets', nm)

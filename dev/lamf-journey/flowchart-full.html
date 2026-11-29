@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="assets/access.js?v=2" data-m="prd"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAMF – Full journey flowchart (LOS ↔ LMS)</title>
+<!-- DISC-556 / DISC-558: the whole LAMF journey – customer (LOS), LOS system, third-party services, LMS teams, Axis Bank and UNO. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
+<link rel="stylesheet" href="assets/lamf.css?v=b2fed17e">
+<link rel="stylesheet" href="assets/flow.css?v=4138d495">
+</head>
+<body>
+<header class="fc-h"><a href="index.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a><h1>Full journey flowchart (LOS ↔ LMS)</h1><span class="sp"></span><a class="bk" href="flowchart.html">‹ Flowcharts</a><a class="bk" href="index.html">Home</a></header>
+<div class="fc-in">
+  <p>The whole LAMF journey in one swimlane: what the <b>customer</b> does on the lender’s website (LOS), what the <b>LOS</b> does in the background, which <b>outside services</b> it calls, what the lender’s teams see and do in the <b>LMS</b>, and where money and accounting entries go (<b>Axis Bank</b> and <b>UNO</b>). Blue tags are the loan (LAN) status the LMS shows at that point.</p>
+  <div class="lg"><span><i class="b"></i>Step (as in the PRD / BRD / prototype)</span><span><i class="d"></i>To be confirmed</span><span><i class="u"></i>Service needed – provider not known</span><span><i class="q"></i>Decision</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Flow</span><span><i class="lnd"></i>Flow to be confirmed</span></div>
+</div>
+<div class="fc-wrap"><svg id="fc" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div class="tb-w">
+  <h2>Steps</h2>
+  <table class="st"><thead><tr><th>#</th><th>Lane</th><th>Step</th><th>Where it is defined</th><th>State</th></tr></thead><tbody id="st"></tbody></table>
+</div>
+<script src="assets/flow.js?v=fdaf3385"></script>
+<script>
+(function () {
+  var LANES = [
+    ['cust', 'Customer – LOS website', '#FFFBEA'],
+    ['los', 'LOS – system', '#FFFFFF'],
+    ['tp', 'Third-party services', '#F7F8FA'],
+    ['lms', 'LMS – Ops / Treasury / Product teams', '#F3F6FF'],
+    ['bank', 'Axis Bank – SCCL account', '#F2FBF5'],
+    ['uno', 'UNO – accounting', '#FBF5FF']
+  ];
+  // Steps: id, lane, column, text, sub-text, kind (s = step, d = decision), confirmed?, status tag, where defined, links (to ids; '~' prefix = to be confirmed)
+  var FLOW = [
+    ['p1', 'lms', 0, 'Product created', 'Maker → Checker approves; Active; “SCCL LOS” switched on', 's', 1, '', 'LMS PRD Sl. No 7 – 16', ['b1']],
+    ['c1', 'cust', 0, 'Landing page', '“Check your eligibility in 2 minutes”', 's', 1, '', 'LOS PRD Sl. No 1', ['c2']],
+    ['c2', 'cust', 1, 'Mobile number + OTP', 'Experian consent on first OTP', 's', 1, '', 'LOS PRD Sl. No 2 – 3', ['t1', 't2', 'c3']],
+    ['t1', 'tp', 1, 'OTP / SMS provider', 'send & verify the OTP', 'u', 1, '', 'LOS PRD INT-002 (provider pending, P-10)', []],
+    ['t2', 'tp', 2, 'Experian', 'credit information (after consent)', 's', 1, '', 'LOS PRD INT-001', []],
+    ['c3', 'cust', 2, 'PAN details', 'Name as per PAN · DOB · PAN', 's', 1, '', 'LOS PRD Sl. No 4', ['t3', 'c4']],
+    ['t3', 'tp', 3, 'PAN verification', 'name / DOB / PAN check', 'u', 1, '', 'LOS PRD Sl. No 4 (provider not named)', []],
+    ['c4', 'cust', 3, 'MF Central consent, OTP, AMCs', 'redirect to MF Central', 's', 1, '', 'LOS PRD Sl. No 5 – 11', ['t4', 'b1']],
+    ['t4', 'tp', 4, 'MF Central (CAMS + KFintech)', 'mutual fund portfolio fetch', 's', 1, '', 'LOS PRD Sl. No 7 – 13', []],
+    ['b1', 'los', 4, 'BRE', 'eligibility, credit limit, offers from Active LMS products', 's', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01', ['c5']],
+    ['c5', 'cust', 5, 'Curated Offers page', 'offer cards; age 18 – 70 check', 's', 1, '', 'LOS PRD Sl. No 16', ['m1', 'c6']],
+    ['m1', 'lms', 5, 'Client created', 'Clients: Name, PAN, DOB', 's', 1, '', 'LMS INT-L03 (DISC-555)', []],
+    ['c6', 'cust', 6, 'Start application', 'select mutual fund units', 's', 1, '', 'LOS PRD Sl. No 17 – 18; LMS INT-L02', ['l1', 'c7']],
+    ['l1', 'los', 6, 'LAN created', 'loan application number', 's', 1, 'DRAFT', 'Waiver / DRAFT LAN Rejection BRD', ['m2']],
+    ['m2', 'lms', 7, 'Loans → Draft', 'Ops can see the stage reached', 's', 0, 'DRAFT', 'BRD; LMS list to be built', ['d0']],
+    ['d0', 'lms', 8, 'Pledged in 30 days?', 'No → INACTIVE', 'd', 1, '', 'DRAFT LAN Rejection BRD', []],
+    ['c7', 'cust', 7, 'KYC & bank details', 'Aadhaar (DigiLocker), liveness photo, email, bank account', 's', 1, '', 'LOS PRD Sl. No 19 – 19.12', ['t5', 'c8']],
+    ['t5', 'tp', 7, 'DigiLocker / Digio', 'Aadhaar, liveness, face match', 's', 1, '', 'LOS PRD Sl. No 19.4 – 19.12', []],
+    ['c8', 'cust', 8, 'Pledge MF units', 'pledge OTP', 's', 1, '', 'LOS PRD (Pledging screens 18 – 18.2)', ['t6', 'c9']],
+    ['t6', 'tp', 8, 'MF Central / RTA', 'lien marked on the units', 's', 1, '', 'LMS Collateral → History (Pledge)', ['m3']],
+    ['m3', 'lms', 9, 'Collateral pledged', 'Collateral tab; lien marking charge', 's', 1, '', 'LMS PRD Sl. No 21 – 22', []],
+    ['c9', 'cust', 9, 'Sanction Letter + KFS, e-Sign agreement', 'e-Sign OTP', 's', 1, '', 'LOS PRD (19 – 21.1); KFS BRD', ['t7', 'c10']],
+    ['t7', 'tp', 10, 'Digio e-Sign', 'signed loan agreement', 's', 1, '', 'LOS screens 21 – 21.1', []],
+    ['c10', 'cust', 11, 'E-Mandate', 'eNACH up to 2 × sanction / ₹1 crore', 's', 1, '', 'LOS screens 22 – 22.2; KFS BRD', ['t8', 'l2']],
+    ['t8', 'tp', 12, 'NPCI e-Mandate', 'mandate authenticated', 's', 1, '', 'LOS screen 22.1', []],
+    ['l2', 'los', 13, 'Application submitted', 'all steps complete', 's', 1, 'SUBMITTED', 'Waiver BRD S 5', ['m4']],
+    ['m4', 'lms', 13, 'Ops Checker approves?', 'Reject → REJECTED', 'd', 1, 'SUBMITTED', 'Waiver BRD S 5; LMS Approvals', ['m5', 'u1']],
+    ['m5', 'lms', 14, 'Loan account opened → Loan lodgement', 'customer gets the lodgement SMS / mail', 's', 1, 'ACTIVE', 'Waiver BRD S 6 – 7', ['c11']],
+    ['u1', 'uno', 14, 'Charges posted', 'PF, lien marking / removal, stamp duty, IGST', 's', 1, '', 'Waiver BRD – UNO entries', []],
+    ['c11', 'cust', 15, 'Your Loans page', 'loan active; withdraw funds', 's', 1, '', 'LOS screen 24', ['m6', 'c12']],
+    ['m6', 'lms', 15, 'Disbursal', '≡ Disbursal on the loan page', 's', 0, 'ACTIVE', 'LMS loan page ≡ menu (flow not shared)', ['~a1']],
+    ['a1', 'bank', 16, 'Payout to the customer’s bank', 'from the SCCL Axis Bank account', 's', 0, '', 'To be confirmed', ['~u2']],
+    ['c12', 'cust', 16, 'Repayment', 'eNACH debit / online payment', 's', 1, '', 'KFS BRD (eNACH, payment gateway)', ['pg']],
+    ['pg', 'tp', 16, 'Payment gateway', 'online repayment (eNACH debits via NPCI)', 'u', 1, '', 'KFS BRD / Waiver BRD (provider not named)', ['a2']],
+    ['a2', 'bank', 17, 'Money received', 'AXIS BANK – SCCL account (UNO code 165042)', 's', 1, '', 'Waiver BRD – UNO entries (SBR, BS_Asset)', ['u2']],
+    ['u2', 'uno', 17, 'UNO entry against the LAN', 'Dr Axis Bank · Cr charges / IGST', 's', 1, '', 'Waiver BRD – UNO entries', []],
+    ['m7', 'lms', 18, 'Treasury confirmation, foreclose, de-pledge', 'loan closed; units released', 's', 1, 'CLOSED', 'Waiver BRD; LMS ≡ menu', ['~t9']],
+    ['t9', 'tp', 19, 'MF Central / RTA', 'lien removed', 's', 0, '', 'To be confirmed', []]
+  ];
+
+  LAMF_FLOW.draw({ lanes: LANES, flow: FLOW, cols: 20, laneH: 118 });
+})();
+</script>
+</body>
+</html>
