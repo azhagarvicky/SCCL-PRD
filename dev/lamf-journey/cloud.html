@@ -49,6 +49,10 @@
 html, body { background: #fff; color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4; }   /* DISC-554: no -webkit-font-smoothing: antialiased – it drew every letter thinner on Mac than UAT */
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+/* DISC-569: every clickable item shows the hand (pointer) cursor on hover – links (also those without an href), CTAs, menu items,
+   checkboxes / radios and their labels, drop-downs. Disabled CTAs keep their own not-allowed cursor (more specific rules below). */
+a, [data-cta], [role="button"], summary, select, label[for], label:has(> input[type="checkbox"]), label:has(> input[type="radio"]),
+input[type="checkbox"], input[type="radio"] { cursor: pointer; }
 input { font-family: inherit; font-size: inherit; color: inherit; }
 img { display: block; }
 .rs { font-family: 'Segoe UI', system-ui, sans-serif; font-weight: inherit; } /* ₹ glyph */

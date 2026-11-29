@@ -1,4 +1,8 @@
 /* LMS prototype – app screens after login (DISC-497): left menu, top bar, dashboard cards and charts. Source file. */
+/* DISC-569: every clickable item shows the hand (pointer) cursor on hover – links (also those without an href), CTAs, menu items,
+   checkboxes / radios and their labels, drop-downs. Disabled CTAs keep their own not-allowed cursor (more specific rules below). */
+a, [data-cta], [role="button"], summary, select, label[for], label:has(> input[type="checkbox"]), label:has(> input[type="radio"]),
+input[type="checkbox"], input[type="radio"] { cursor: pointer; }
 .app { --g: #08994f; --y: #fdc34a; --o: #f58e0b; --r: #d7291f; --navy: #0b2470; --bd: #ececef; --sub: #5b6170;
   display: flex; min-height: 100vh; background: #fff; }
 
