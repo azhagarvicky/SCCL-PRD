@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="../assets/access.js?v=2" data-m="lms"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMS – Reports</title>
+<!-- DISC-547: LMS prototype – Reports: MIS Reports (date, 14 reports, Download) and Collateral Actions (Liquidation / Release of shares, Generate Report), from the owner's UAT screenshots. Source file. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css?v=9">
+<link rel="stylesheet" href="app.css?v=47">
+</head>
+<body class="app">
+<aside class="sb" id="sb">
+  <div class="sb-top"><img class="sb-logo" src="../assets/img/shriram-logo.png" alt="Shriram Credit">
+    <button type="button" class="sb-av" id="sb-av" title="Profile" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+    <button type="button" class="sb-x" id="sb-x" aria-label="Expand menu"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="pf" id="pf" hidden>
+    <div class="pf-n" id="pf-n">Azhagarsamy S</div><div class="pf-m" id="pf-m">azhagarsamy.s@shriramcredit.in</div>
+    <button type="button" class="pf-out" id="pf-out">Logout <svg viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M10 12h10M16 8l4 4-4 4"/></svg></button>
+  </div>
+  <nav class="sb-nav">
+    <a class="sb-i" href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M6 15l4-5 4 3 6-7"/></svg><span>Dashboard</span></a>
+    <a class="sb-i" href="products.html"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg><span>Products</span></a>
+    <div class="sb-grp">
+      <span class="sb-i sb-p"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="3.2" height="6" rx="1"/><path d="M5.2 14.2h3.3c1.3 0 2.2-1.4 3.8-1.4h2.4a1.2 1.2 0 0 1 0 2.4h-3.2"/><path d="M5.2 18.6h8.6c.9 0 1.6-.3 2.3-.8l3.6-3a1.2 1.2 0 0 0-1.5-1.8l-3 2.1"/><circle cx="15.2" cy="5.6" r="2.3"/><circle cx="18.6" cy="7.9" r="2.3"/></svg><span>Loans</span></span>
+      <a class="sb-s" href="loans-active.html">Active</a><a class="sb-s" href="#" data-todo="Loans – Inactive">Inactive</a>
+      <a class="sb-s" href="#" data-todo="Loans – Draft">Draft</a><a class="sb-s" href="#" data-todo="Loans – Submitted">Submitted</a>
+      <a class="sb-s" href="#" data-todo="Loans – Closed">Closed</a><a class="sb-s" href="#" data-todo="Loans – Rejected">Rejected</a>
+    </div>
+    <a class="sb-i" href="#" data-todo="Collaterals"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5z" fill="currentColor"/><path d="M9 12.5h6M9 15.5h6"/></svg><span>Collaterals</span></a>
+    <a class="sb-i" href="clients.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="4"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="M15.2 4.6a4 4 0 0 1 0 7.8"/><path d="M18 14.8a6.5 6.5 0 0 1 3.5 5.7"/></svg><span>Clients</span></a>
+    <a class="sb-i" href="approvals.html"><svg viewBox="0 0 24 24"><path d="M2 13l4 4 8-9M11 16l1 1 9-10"/></svg><span>Approvals</span></a>
+    <a class="sb-i" href="#" data-todo="Disbursement Management"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.3 1.7 2.8-.2.9 2.7 2.4 1.5-.9 2.7.9 2.7-2.4 1.5-.9 2.7-2.8-.2L12 21.5l-2.3-1.7-2.8.2-.9-2.7-2.4-1.5.9-2.7-.9-2.7 2.4-1.5.9-2.7 2.8.2z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span data-long="Disbursement Management">Disbursem...</span></a>
+    <a class="sb-i on" href="reports.html" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5.5 11V3.5h8l4 4V11"/><path d="M13.5 3.5v4h4z" fill="currentColor"/><text x="11.5" y="21" text-anchor="middle" font-size="7.6" font-weight="700" stroke="none" fill="currentColor" font-family="Arial">DOC</text></svg><span>Reports</span></a>
+    <a class="sb-i" href="settings-users.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
+  </nav>
+</aside>
+
+<div class="mn">
+  <main class="pg">
+    <div class="pv-tabs cv-tabs rp-tabs" role="tablist" id="rp-tabs"><button type="button" role="tab" data-t="0">MIS Reports</button><button type="button" role="tab" data-t="1">Collateral Actions</button></div>
+    <div class="rp-p" data-p="0">
+      <div class="rp-bar"><label for="rp-d">Select a date</label><input type="date" id="rp-d" class="rp-date"><span class="lv-sp"></span>
+        <a class="cl-new" href="wip.html?p=Reports%20%E2%80%93%20Download%20all%20reports">Download all reports</a></div>
+      <div class="tb-wrap"><table class="tb rp-tb"><thead><tr><th>Report Name</th><th>Generated Date and Time</th><th>Action</th></tr></thead><tbody><tr><td>Shortfalls</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Shortfalls"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Active clients</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Active%20clients"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Daily security pledge &amp; de-pledge</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Daily%20security%20pledge%20%26%20de-pledge"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Collateral list</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Collateral%20list"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Daily loan accounts activated</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Daily%20loan%20accounts%20activated"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>SMA</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20SMA"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Daily mandate executions</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Daily%20mandate%20executions"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Active mandates</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Active%20mandates"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Daily collection</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Daily%20collection"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Daily liquidation</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Daily%20liquidation"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Daily disbursements</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Daily%20disbursements"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Daily loan closure</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Daily%20loan%20closure"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Active loans</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Active%20loans"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr><tr><td>Days past due(DPD)</td><td>-</td><td><a class="rp-dl" href="wip.html?p=Reports%20–%20Days%20past%20due(DPD)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download</a></td></tr></tbody></table></div></div>
+    <div class="rp-p" data-p="1" hidden>
+      <div class="rp-bar"><div class="cp-rds rp-rds"><label class="cp-rd"><input type="radio" name="rpa" value="Liquidation of shares" checked><i></i>Liquidation of shares</label>
+        <label class="cp-rd"><input type="radio" name="rpa" value="Release of shares"><i></i>Release of shares</label></div>
+        <a class="cl-new" id="rp-gen" href="#">Generate Report</a></div>
+      <div class="tb-wrap"><table class="tb rp-tb"><thead><tr><th>Sr No.</th><th>Report Type</th><th>Date</th><th>Status</th><th>Error</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+      <p class="rp-zero">0</p></div>
+  </main>
+</div>
+<script>
+(function () {   // DISC-547: tabs ?tab=0 / 1 as UAT; date defaults to today; report downloads and Generate Report open Work in progress (files not shared yet – LP-16)
+  var $ = function (id) { return document.getElementById(id); }, q = new URLSearchParams(location.search), tab = q.get('tab') === '1' ? 1 : 0;
+  var n = new Date(), z = function (v) { return (v < 10 ? '0' : '') + v; }; $('rp-d').value = n.getFullYear() + '-' + z(n.getMonth() + 1) + '-' + z(n.getDate());
+  function show(i) {
+    [].forEach.call($('rp-tabs').children, function (b) { b.classList.toggle('on', +b.dataset.t === i); b.setAttribute('aria-selected', +b.dataset.t === i); });
+    [].forEach.call(document.querySelectorAll('.rp-p'), function (p) { p.hidden = +p.dataset.p !== i; });
+    history.replaceState(null, '', '?tab=' + i);
+  }
+  [].forEach.call($('rp-tabs').children, function (b) { b.addEventListener('click', function () { show(+b.dataset.t); }); });
+  $('rp-gen').addEventListener('click', function (e) { e.preventDefault(); location.href = 'wip.html?p=' + encodeURIComponent('Reports – Generate Report – ' + document.querySelector('input[name="rpa"]:checked').value); });
+  show(tab);
+})();
+</script>
+<script src="shell.js?v=2"></script>
+</body>
+</html>

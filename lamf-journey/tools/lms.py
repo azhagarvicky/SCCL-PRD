@@ -33,6 +33,9 @@ LMS_SCREENS = [
     ("22) Clients – list", "lms-app/clients.html"),
     ("23) Client page – no loan", "lms-app/client-view.html?id=S000000061"),
     ("24) Client page – with loans (Loans, Bank Details, KYC Documents)", "lms-app/client-view.html?id=R000000043"),
+    ("25) Reports – MIS Reports", "lms-app/reports.html?tab=0"),
+    ("26) Reports – Collateral Actions", "lms-app/reports.html?tab=1"),
+    ("27) Settings – User Management (Add a new user)", "lms-app/settings-users.html"),
 ]
 
 

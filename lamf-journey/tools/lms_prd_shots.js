@@ -142,6 +142,11 @@ const PROD = { code: 'LAMF20261103', name: 'TEST Product SCCL', desc: 'This is T
   await go('client-view.html?id=R000000043'); await shot('l29-client'); await el('.cv-p[data-p="0"]', 'l29-loans');
   await p.click('#cv-tabs [data-t="1"]'); await el('.cv-p[data-p="1"]', 'l29-bank'); await p.click('#cv-tabs [data-t="2"]'); await el('.cv-kg', 'l29-kyc');
   await p.click('#cv-menu'); await area('#cv-menu', 'l29-menu', -240, -10, 280, 130);
+  await go('reports.html?tab=0'); await shot('l30-mis'); await el('.rp-p[data-p="0"] .rp-bar', 'l30-date');
+  await go('reports.html?tab=1'); await shot('l31-coll'); await el('.rp-p[data-p="1"] .rp-bar', 'l31-bar');
+  await p.evaluate(() => localStorage.removeItem('lms-users-v1')); await go('settings-users.html'); await shot('l32-users'); await el('.st-pg .cl-h', 'l32-top');
+  await p.click('#us-add'); await p.waitForTimeout(150); await shot('l33-new'); await p.click('#nu-sub'); await el('#nu .md', 'l33-err');
+  await p.click('#nu-rb'); await p.click('#nu-rl li >> nth=1'); await el('#nu .md', 'l33-roles');
   await b.close();
   console.log('LMS PRD shots:', fs.readdirSync(OUT).length);
 })();
