@@ -62,6 +62,32 @@ def apply():
                 open(p, 'w', encoding='utf-8').write(t)
                 n += 1
     print('access check: %d page(s) updated' % n)
+    bust()
+
+
+def bust():
+    """DISC-551: cache-busting – links to the shared assets get ?v=<content hash>, so a browser always loads the latest
+    lamf.js / lamf.css … after a push (an old cached lamf.js kept showing the old Mock Customer Check pop-up)."""
+    import hashlib
+    names = ['lamf.js', 'lamf.css', 'prd.css', 'review.js', 'colresize.js', 'calc.js', 'screens.js', 'prd-body.js']
+    ver = {}
+    for nm in names:
+        p = os.path.join(ROOT, 'assets', nm)
+        if os.path.exists(p):
+            ver[nm] = hashlib.md5(open(p, 'rb').read()).hexdigest()[:8]
+    pat = re.compile(r'(assets/(' + '|'.join(re.escape(x) for x in ver) + r'))(\?v=[0-9a-zA-Z]+)?(?=["\'])')
+    k = 0
+    for dp, dn, fn in os.walk(ROOT):
+        rel = os.path.relpath(dp, ROOT)
+        if rel.startswith(('tools', 'assets', 'exports', 'lms-app', '.')) and rel != '.':
+            continue
+        for f in fn:
+            if f.endswith('.html'):
+                p = os.path.join(dp, f); s = open(p, encoding='utf-8').read()
+                t = pat.sub(lambda m: m.group(1) + '?v=' + ver[m.group(2)], s)
+                if t != s:
+                    open(p, 'w', encoding='utf-8').write(t); k += 1
+    print('cache-busting: %d page(s) updated' % k)
 
 
 if __name__ == '__main__':
