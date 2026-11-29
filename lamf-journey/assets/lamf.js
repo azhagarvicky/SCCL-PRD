@@ -6,6 +6,16 @@
 (function () {
   const IMG = 'assets/img/';
 
+  /* DISC-552: note every element that gets a click action, so a click on a CTA / link with NO defined action
+     can open the Work in progress page (wip.html) instead of doing nothing. Must run before any listener is added. */
+  (function () {
+    const add = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, fn, opt) {
+      if (type === 'click' && this instanceof Element) this.__lamfClick = 1;
+      return add.call(this, type, fn, opt);
+    };
+  })();
+
   /* ---------------- Screen register (sort order) ---------------- */
   const SCREENS = [
     '01) LAMF Landing Page',
@@ -1163,41 +1173,42 @@
         customerMock();
       });
 
-      // Prototype only (DISC-129, DISC-550): stands in for the LOS check of who this mobile number is, so every variant can be tried.
-      //   New customer → Already OTP verified?  No  = first visit (Experian consent shown on Enter OTP)
-      //                                          Yes = dropped off after verifying the OTP and came back (no consent)
-      //   Existing customer = completed the journey earlier and logs in again (no consent)
-      // The choice is kept as lamf.custType (new / new-verified / existing) for the screens that will differ. Not part of the PRD.
+      // Prototype only (DISC-129, DISC-550, DISC-553): stands in for the LOS check of who this mobile number is. Not part of the PRD.
+      //   New customer (one CTA) + radio: First time OTP verification (Experian consent shown on Enter OTP)
+      //                                    / OTP already verified (dropped off and came back – no consent)
+      //   Existing customer (completed the journey earlier) → Work in progress until the owner maps it
+      // The choice is kept as lamf.custType (new / new-verified / existing).
       const customerMock = () => {
         document.body.insertAdjacentHTML('beforeend', `<div class="overlay pan-mock-ov"><div class="modal pan-mock">
           <button class="close" data-x title="Close">${ICON.close}</button>
           <span class="sim-tag">Prototype only</span>
           <h3>Mock Customer Check</h3>
-          <div data-step="1"><p>Choose the customer type to see the matching journey.</p>
-            <div class="pan-mock-btns">
-              <button class="btn btn-primary bold" data-t="new">New customer</button>
-              <button class="btn btn-outline" data-t="existing">Existing customer – journey completed earlier</button>
-            </div></div>
-          <div data-step="2" hidden><p><b>New customer</b> – already OTP verified?<br>(Yes = verified the OTP earlier, dropped off and came back)</p>
-            <div class="pan-mock-btns">
-              <button class="btn btn-primary bold" data-t="new">No – first OTP verification</button>
-              <button class="btn btn-outline" data-t="new-verified">Yes – OTP verified earlier</button>
-              <button class="btn btn-link" data-back>‹ Back</button>
-            </div></div></div></div>`);
+          <p>Choose the customer type to see the matching journey.</p>
+          <div class="pan-mock-btns">
+            <button class="btn btn-primary bold" data-new disabled>New customer</button>
+            <div class="pm-rds" role="radiogroup" aria-label="New customer OTP status">
+              <label><input type="radio" name="pm-otp" value="new"><i></i>First time OTP verification</label>
+              <label><input type="radio" name="pm-otp" value="new-verified"><i></i>OTP already verified</label>
+            </div>
+            <div class="pm-or"><span>or</span></div>
+            <button class="btn btn-outline" data-existing>Existing customer</button>
+          </div></div></div>`);
         const ov = document.querySelector('.pan-mock-ov');
         const close = () => ov.remove();
-        const step = (n) => ov.querySelectorAll('[data-step]').forEach((d) => { d.hidden = d.dataset.step !== String(n); });
+        const nb = ov.querySelector('[data-new]');
         ov.querySelector('[data-x]').onclick = close;
-        ov.querySelector('[data-back]').onclick = () => step(1);
-        const pick = (t) => {
+        ov.querySelectorAll('input[name="pm-otp"]').forEach((r) => { r.onchange = () => { nb.disabled = false; }; });   // pick one option first
+        nb.onclick = () => {
+          const t = ov.querySelector('input[name="pm-otp"]:checked').value;
           store.set(K.custType, t);
-          store.set(K.returning, t !== 'new');                    // OTP verified before → no Experian consent on Enter OTP
+          store.set(K.returning, t === 'new-verified');         // OTP verified before → no Experian consent on Enter OTP
           close();
           go('03) Enter OTP for MF linked Mobile Number Verification');
         };
-        ov.querySelector('[data-step="1"] [data-t="new"]').onclick = () => step(2);
-        ov.querySelector('[data-step="1"] [data-t="existing"]').onclick = () => pick('existing');
-        ov.querySelectorAll('[data-step="2"] [data-t]').forEach((bt) => { bt.onclick = () => pick(bt.dataset.t); });
+        ov.querySelector('[data-existing]').onclick = () => {   // not mapped yet (DISC-553) – the owner will define this journey
+          store.set(K.custType, 'existing');
+          location.href = 'wip.html?p=' + encodeURIComponent('Existing customer') + '&s=' + encodeURIComponent('Mock Customer Check');
+        };
       };
     },
 
@@ -1930,6 +1941,24 @@
       if (e.key === 'ArrowLeft' && k > 0) location.href = href(SCREENS[k - 1]);
     });
   }
+
+  /* DISC-552: Work in progress – a click on a link / button / CTA that has no action of its own (no listener, no onclick,
+     no real href, not a form control) opens wip.html with the CTA name and the screen. Prototype tools are excluded. */
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button) return;
+    const t = e.target;
+    if (!(t instanceof Element) || t.closest('#devnav, #rv-root, .rv-mark, .sim-notice, .pan-mock-ov')) return;
+    const el = t.closest('a, button, [data-cta], [role="button"], .btn');
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    for (let n = t; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      if (n.__lamfClick || n.onclick) return;
+      if (n.matches('input, select, textarea, label, summary, details, option')) return;
+      if (n.tagName === 'A') { const h = n.getAttribute('href'); if (h && h !== '#' && !/^javascript:/i.test(h)) return; }
+    }
+    e.preventDefault();
+    const name = (el.textContent || el.getAttribute('aria-label') || el.title || '').trim().replace(/\s+/g, ' ').slice(0, 80) || 'This button';
+    location.href = 'wip.html?p=' + encodeURIComponent(name) + '&s=' + encodeURIComponent(currentScreen());
+  });
 
   /* ---------------- Render ---------------- */
   const TIMERS = [];
