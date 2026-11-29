@@ -36,7 +36,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #fff; color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+html, body { background: #fff; color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4; }   /* DISC-554: no -webkit-font-smoothing: antialiased – it drew every letter thinner on Mac than UAT */
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 input { font-family: inherit; font-size: inherit; color: inherit; }
@@ -1618,3 +1618,16 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 .pm-rds input:focus-visible + i { box-shadow: 0 0 0 3px rgba(31, 75, 216, .25); }
 .pm-or { display: flex; align-items: center; gap: 10px; color: #8C8C8C; font-size: 12.5px; margin: 4px 0; }
 .pm-or::before, .pm-or::after { content: ""; flex: 1; height: 1px; background: #E5E5E5; }
+
+/* DISC-554: Enter OTP pop-up matched to the owner's UAT screenshot (same browser, same zoom): about 10% bigger,
+   bold title, regular-weight Resend OTP */
+.m-otp { width: 600px; height: 600px; padding: 48px; }
+.m-otp .close { top: 48px; right: 48px; }
+.m-otp h3 { font-size: 17px; font-weight: 700; }
+.m-otp .sent { font-size: 16px; }
+.m-otp .edit { font-size: 12px; }
+.m-otp .otp input { width: 48px; height: 48px; font-size: 20px; }
+.m-otp .resend { font-size: 14px; }
+.m-otp .resend .link-yellow { font-weight: 400; }
+.m-otp .chk { font-size: 14px; }
+.m-otp .m-foot .btn { height: 46px; }

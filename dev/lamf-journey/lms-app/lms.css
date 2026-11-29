@@ -6,7 +6,7 @@
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; font-family: var(--font); color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: #fff; }   /* DISC-554: no antialiased smoothing – letters as thick as UAT */
 
 /* ---- Login page ---- */
 .lg { display: flex; min-height: 100vh; }
