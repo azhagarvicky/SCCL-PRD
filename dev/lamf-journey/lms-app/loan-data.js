@@ -43,7 +43,7 @@ window.LMS_LOAN = (function () {
       pledged: mv, dp: mv * 0.75, hold: hold, disb: disb, navAsOf: '28-11-2026 08:01',
       // DISC-542: collateral history – one Pledge transaction on the application start date (sample time); id used in the details link
       // DISC-543: KYC (sample) and the charge postings of Part-A (they add up to the Processing Fee shown on the Overview)
-      kyc: { id: 'A0000000' + r[0].slice(-2), dob: ['10/07/1990', '22/03/1987', '05/12/1994', '18/09/1982'][n % 4], gender: /Priya|Meena|Divya|Lakshmi/.test(r[2]) ? 'Female' : 'Male',
+      kyc: { id: r[2][0].toUpperCase() + '0000000' + r[0].slice(-2), dob: ['10/07/1990', '22/03/1987', '05/12/1994', '18/09/1982'][n % 4], gender: /Priya|Meena|Divya|Lakshmi/.test(r[2]) ? 'Female' : 'Male',
         aadhaar: 'xxxxxxxx' + (1000 + n * 37 % 9000), purpose: ['Home Renovation', 'Education', 'Business Expansion', 'Medical'][n % 4],
         cur: n + '/12, Sample Street, Sample Nagar, Chennai, Tamil Nadu - 600001', perm: n + '/12, Sample Street, Sample Nagar, Chennai, Tamil Nadu - 600001',
         father: 'Sample Father', mother: 'Sample Mother', qual: ['High School', 'Graduate', 'Post Graduate'][n % 3], occ: ['Salaried', 'Self Employed', 'Business'][n % 3],
@@ -59,5 +59,19 @@ window.LMS_LOAN = (function () {
              ['Loan Charges against STAMP DUTY', 236], ['Loan Charges against COLLATERAL RELEASE', 118]],
       txns: [{ id: utr(R).slice(8) + utr(R).slice(8, 10), type: 'Pledge', date: r[5], time: (1 + n % 11) + ':' + (10 + n) + ':00', ampm: 'PM', status: 'Success' }] };
   }
-  return { inr: inr, all: function () { return L.map(get); }, find: function (lan) { for (var i = 0; i < L.length; i++) if (L[i][0] === lan) return get(L[i]); return null; } };
+  // DISC-546: clients – everyone with a loan above, plus sample clients without a loan (only name, PAN, date of birth – as UAT)
+  var NOLOAN = [['S000000061', 'SAMPLE', 'CLIENT ONE', 'KLMPS1111K', '04/09/1999'], ['M000000005', 'MOCK', 'TEST FULL NAME', 'LMNPM2222L', '12/01/1992'],
+    ['T000000058', 'Test', 'Client Two', 'MNOPT3333M', '23/06/1988'], ['M000000004', 'MOCK', 'TEST FULL NAME', 'NOPQM4444N', '30/10/1995']];
+  function clients() {
+    var out = NOLOAN.map(function (c) { return { id: c[0], first: c[1], last: c[2], pan: c[3], dob: c[4], loans: [] }; });
+    L.map(get).forEach(function (d) {
+      var p = d.client.split(' ');
+      out.push({ id: d.kyc.id, first: p[0], last: p.slice(1).join(' '), pan: d.pan, dob: d.kyc.dob, mail: d.mail, phone: d.phone, aadhaar: d.kyc.aadhaar,
+        father: d.kyc.father, mother: d.kyc.mother, score: d.score, loans: [d], bank: d.bank,
+        // sample draft applications of the same client (UAT lists Draft and Active loans together); every 4th client has two
+        drafts: +d.lan.slice(-2) % 4 === 3 ? [{ lan: 'SCCLMF2026110' + ('000' + (60 + +d.lan.slice(-2))).slice(-4), product: d.product, sanction: 0 }, { lan: 'SCCLMF2026110' + ('000' + (70 + +d.lan.slice(-2))).slice(-4), product: d.product, sanction: 2000000 }] : [] });
+    });
+    return out;
+  }
+  return { inr: inr, clients: clients, client: function (id) { return clients().filter(function (c) { return c.id === id; })[0] || null; }, all: function () { return L.map(get); }, find: function (lan) { for (var i = 0; i < L.length; i++) if (L[i][0] === lan) return get(L[i]); return null; } };
 })();
