@@ -97,7 +97,7 @@
   };
   const PORTFOLIO = {
     total: '12,04,62,749.99', nonEligible: '3,13,02,090.97', eligible: '8,91,60,659.02',
-    creditLimit: '6,19,13,200', interest: '10.50% p.a.', fee: '3,09,566', tenure: '12',
+    creditLimit: '6,19,13,200', interest: '10.50% p.a.', fee: '3,09,566', tenure: '12 - 72',   // DISC-565: tenure = min – max of the LMS product, as the UAT card
     lastUpdated: '21-09-2026 16:11:46', count: 13, eligibleCount: 9, neCount: 4,
   };
   /* Order = MF Central response order (Curated offers / All tab) */

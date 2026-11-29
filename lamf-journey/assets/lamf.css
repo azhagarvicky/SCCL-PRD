@@ -557,12 +557,13 @@ html.modal-open, body.modal-open { overflow: hidden; height: 100%; }
 .kyc-redir h4 { font-size: 12.5px; font-weight: 700; margin: 10px 0 6px; }
 .kyc-redir p { font-size: 10.5px; }
 
-/* ---- tuning after screenshot comparison ---- */
+/* ---- tuning after screenshot comparison (DISC-565: product card re-measured against the UAT card of 29-11-2026) ---- */
 .offer-grid u, .offer-row .ov { white-space: nowrap; }
-.offer-in { padding: 18px 18px 14px; }
-.offer-row { padding-bottom: 14px; }
-.offer-grid { padding-top: 12px; font-size: 13.5px; }
-.offer-btn, .offer-2btn button { height: 42px; }
+.offer-in { padding: 16px 20px 18px; }
+.offer-row { padding-bottom: 15px; }
+.offer-grid { padding-top: 17px; font-size: 14px; }
+.offer-grid u { margin-top: 5px; }
+.offer-btn, .offer-2btn button { height: 46px; }
 .curated .fund-card .body { padding: 14px 18px 16px; }
 .curated .fund-name { font-size: 15.5px; }
 .curated .folio { font-size: 13.5px; }
