@@ -1067,7 +1067,7 @@
      ========================================================== */
   /* Small storage helper – keeps the entered mobile number and the OTP
      attempt/block state so they survive navigation and page refresh. */
-  const K = { mobile: 'lamf.mobile', otp: 'lamf.otp', returning: 'lamf.returning' };
+  const K = { mobile: 'lamf.mobile', otp: 'lamf.otp', returning: 'lamf.returning', custType: 'lamf.custType' };   // custType: new / new-verified / existing (DISC-550)
   const store = {
     get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
@@ -1163,26 +1163,41 @@
         customerMock();
       });
 
-      // Prototype only (DISC-129): stands in for the LOS check of whether this mobile number has already
-      // verified an OTP before, so both Enter OTP variants can be tried. Not part of the PRD.
+      // Prototype only (DISC-129, DISC-550): stands in for the LOS check of who this mobile number is, so every variant can be tried.
+      //   New customer → Already OTP verified?  No  = first visit (Experian consent shown on Enter OTP)
+      //                                          Yes = dropped off after verifying the OTP and came back (no consent)
+      //   Existing customer = completed the journey earlier and logs in again (no consent)
+      // The choice is kept as lamf.custType (new / new-verified / existing) for the screens that will differ. Not part of the PRD.
       const customerMock = () => {
         document.body.insertAdjacentHTML('beforeend', `<div class="overlay pan-mock-ov"><div class="modal pan-mock">
           <button class="close" data-x title="Close">${ICON.close}</button>
           <span class="sim-tag">Prototype only</span>
           <h3>Mock Customer Check</h3>
-          <p>Choose the customer type to see the matching Enter OTP pop up.</p>
-          <div class="pan-mock-btns">
-            <button class="btn btn-primary bold" data-r="new">New customer – first OTP verification</button>
-            <button class="btn btn-outline" data-r="returning">Existing customer – OTP already verified</button>
-          </div></div></div>`);
+          <div data-step="1"><p>Choose the customer type to see the matching journey.</p>
+            <div class="pan-mock-btns">
+              <button class="btn btn-primary bold" data-t="new">New customer</button>
+              <button class="btn btn-outline" data-t="existing">Existing customer – journey completed earlier</button>
+            </div></div>
+          <div data-step="2" hidden><p><b>New customer</b> – already OTP verified?<br>(Yes = verified the OTP earlier, dropped off and came back)</p>
+            <div class="pan-mock-btns">
+              <button class="btn btn-primary bold" data-t="new">No – first OTP verification</button>
+              <button class="btn btn-outline" data-t="new-verified">Yes – OTP verified earlier</button>
+              <button class="btn btn-link" data-back>‹ Back</button>
+            </div></div></div></div>`);
         const ov = document.querySelector('.pan-mock-ov');
         const close = () => ov.remove();
+        const step = (n) => ov.querySelectorAll('[data-step]').forEach((d) => { d.hidden = d.dataset.step !== String(n); });
         ov.querySelector('[data-x]').onclick = close;
-        ov.querySelectorAll('[data-r]').forEach((bt) => { bt.onclick = () => {
-          store.set(K.returning, bt.dataset.r === 'returning');
+        ov.querySelector('[data-back]').onclick = () => step(1);
+        const pick = (t) => {
+          store.set(K.custType, t);
+          store.set(K.returning, t !== 'new');                    // OTP verified before → no Experian consent on Enter OTP
           close();
           go('03) Enter OTP for MF linked Mobile Number Verification');
-        }; });
+        };
+        ov.querySelector('[data-step="1"] [data-t="new"]').onclick = () => step(2);
+        ov.querySelector('[data-step="1"] [data-t="existing"]').onclick = () => pick('existing');
+        ov.querySelectorAll('[data-step="2"] [data-t]').forEach((bt) => { bt.onclick = () => pick(bt.dataset.t); });
       };
     },
 

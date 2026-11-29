@@ -1607,3 +1607,7 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 /* DISC-534: Application summary drop-downs for an LMS product (Tenure / Repayment Type, UAT) */
 .sum .sum-sel select { min-width: 240px; height: 46px; border: 1px solid #e4e6eb; border-radius: 8px; padding: 0 14px; font: inherit; font-size: 17px; background: #fff; color: #111; cursor: pointer; }
 .sum .sum-sel select:focus { outline: none; border-color: #FFC20E; }
+/* DISC-550: Mock Customer Check – New customer → Already OTP verified? Yes / No; Existing customer */
+.pan-mock [data-step][hidden] { display: none; }
+.pan-mock-btns .btn-link { height: 30px; color: #1F4BD8; font-size: 13.5px; }
+.pan-mock-btns .btn-outline { white-space: normal; height: auto; min-height: 41px; padding: 6px 12px; }
