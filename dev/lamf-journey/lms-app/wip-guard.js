@@ -5,7 +5,7 @@
 (function () {
   var add = EventTarget.prototype.addEventListener;
   EventTarget.prototype.addEventListener = function (type, fn, opt) {
-    if (type === 'click' && this instanceof Element) this.__lmsClick = 1;
+    if (/^(click|mousedown|mouseup|pointerdown|pointerup|touchstart|touchend)$/.test(type) && this instanceof Element) this.__lmsClick = 1;   // DISC-579: any press listener counts as an action
     return add.call(this, type, fn, opt);
   };
   function pointer(n) { try { return getComputedStyle(n).cursor === 'pointer'; } catch (e) { return false; } }
@@ -19,6 +19,7 @@
     for (var n = t; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
       if (n.__lmsClick || n.onclick) return;
       if (n.matches('input, select, textarea, label, summary, details, option')) return;
+      if (n.matches('button[type="submit"], button:not([type]), input[type="submit"]') && n.form) return;   // DISC-579: a submit button inside a form submits it (e.g. LMS Login – Send OTP)
       if (n.tagName === 'A') { var h = n.getAttribute('href'); if (h && h !== '#' && !/^javascript:/i.test(h)) return; }
     }
     e.preventDefault();
