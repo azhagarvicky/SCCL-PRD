@@ -6,6 +6,16 @@
 (function () {
   const IMG = 'assets/img/';
 
+  /* DISC-552: note every element that gets a click action, so a click on a CTA / link with NO defined action
+     can open the Work in progress page (wip.html) instead of doing nothing. Must run before any listener is added. */
+  (function () {
+    const add = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, fn, opt) {
+      if (type === 'click' && this instanceof Element) this.__lamfClick = 1;
+      return add.call(this, type, fn, opt);
+    };
+  })();
+
   /* ---------------- Screen register (sort order) ---------------- */
   const SCREENS = [
     '01) LAMF Landing Page',
@@ -1067,7 +1077,7 @@
      ========================================================== */
   /* Small storage helper – keeps the entered mobile number and the OTP
      attempt/block state so they survive navigation and page refresh. */
-  const K = { mobile: 'lamf.mobile', otp: 'lamf.otp', returning: 'lamf.returning' };
+  const K = { mobile: 'lamf.mobile', otp: 'lamf.otp', returning: 'lamf.returning', custType: 'lamf.custType' };   // custType: new / new-verified / existing (DISC-550)
   const store = {
     get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
@@ -1163,26 +1173,42 @@
         customerMock();
       });
 
-      // Prototype only (DISC-129): stands in for the LOS check of whether this mobile number has already
-      // verified an OTP before, so both Enter OTP variants can be tried. Not part of the PRD.
+      // Prototype only (DISC-129, DISC-550, DISC-553): stands in for the LOS check of who this mobile number is. Not part of the PRD.
+      //   New customer (one CTA) + radio: First time OTP verification (Experian consent shown on Enter OTP)
+      //                                    / OTP already verified (dropped off and came back – no consent)
+      //   Existing customer (completed the journey earlier) → Work in progress until the owner maps it
+      // The choice is kept as lamf.custType (new / new-verified / existing).
       const customerMock = () => {
         document.body.insertAdjacentHTML('beforeend', `<div class="overlay pan-mock-ov"><div class="modal pan-mock">
           <button class="close" data-x title="Close">${ICON.close}</button>
           <span class="sim-tag">Prototype only</span>
           <h3>Mock Customer Check</h3>
-          <p>Choose the customer type to see the matching Enter OTP pop up.</p>
+          <p>Choose the customer type to see the matching journey.</p>
           <div class="pan-mock-btns">
-            <button class="btn btn-primary bold" data-r="new">New customer – first OTP verification</button>
-            <button class="btn btn-outline" data-r="returning">Existing customer – OTP already verified</button>
+            <button class="btn btn-primary bold" data-new disabled>New customer</button>
+            <div class="pm-rds" role="radiogroup" aria-label="New customer OTP status">
+              <label><input type="radio" name="pm-otp" value="new"><i></i>First time OTP verification</label>
+              <label><input type="radio" name="pm-otp" value="new-verified"><i></i>OTP already verified</label>
+            </div>
+            <div class="pm-or"><span>or</span></div>
+            <button class="btn btn-outline" data-existing>Existing customer</button>
           </div></div></div>`);
         const ov = document.querySelector('.pan-mock-ov');
         const close = () => ov.remove();
+        const nb = ov.querySelector('[data-new]');
         ov.querySelector('[data-x]').onclick = close;
-        ov.querySelectorAll('[data-r]').forEach((bt) => { bt.onclick = () => {
-          store.set(K.returning, bt.dataset.r === 'returning');
+        ov.querySelectorAll('input[name="pm-otp"]').forEach((r) => { r.onchange = () => { nb.disabled = false; }; });   // pick one option first
+        nb.onclick = () => {
+          const t = ov.querySelector('input[name="pm-otp"]:checked').value;
+          store.set(K.custType, t);
+          store.set(K.returning, t === 'new-verified');         // OTP verified before → no Experian consent on Enter OTP
           close();
           go('03) Enter OTP for MF linked Mobile Number Verification');
-        }; });
+        };
+        ov.querySelector('[data-existing]').onclick = () => {   // not mapped yet (DISC-553) – the owner will define this journey
+          store.set(K.custType, 'existing');
+          location.href = 'wip.html?p=' + encodeURIComponent('Existing customer') + '&s=' + encodeURIComponent('Mock Customer Check');
+        };
       };
     },
 
@@ -1915,6 +1941,24 @@
       if (e.key === 'ArrowLeft' && k > 0) location.href = href(SCREENS[k - 1]);
     });
   }
+
+  /* DISC-552: Work in progress – a click on a link / button / CTA that has no action of its own (no listener, no onclick,
+     no real href, not a form control) opens wip.html with the CTA name and the screen. Prototype tools are excluded. */
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button) return;
+    const t = e.target;
+    if (!(t instanceof Element) || t.closest('#devnav, #rv-root, .rv-mark, .sim-notice, .pan-mock-ov')) return;
+    const el = t.closest('a, button, [data-cta], [role="button"], .btn');
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    for (let n = t; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      if (n.__lamfClick || n.onclick) return;
+      if (n.matches('input, select, textarea, label, summary, details, option')) return;
+      if (n.tagName === 'A') { const h = n.getAttribute('href'); if (h && h !== '#' && !/^javascript:/i.test(h)) return; }
+    }
+    e.preventDefault();
+    const name = (el.textContent || el.getAttribute('aria-label') || el.title || '').trim().replace(/\s+/g, ' ').slice(0, 80) || 'This button';
+    location.href = 'wip.html?p=' + encodeURIComponent(name) + '&s=' + encodeURIComponent(currentScreen());
+  });
 
   /* ---------------- Render ---------------- */
   const TIMERS = [];

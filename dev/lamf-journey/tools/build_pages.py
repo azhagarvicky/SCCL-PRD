@@ -1346,3 +1346,4 @@ with open(os.path.join(ROOT, "cloud.html"), "w") as f:
     f.write(CLOUD)
 print("cloud.html + assets/screens.js written")
 import apply_access; apply_access.apply()   # DISC-528 module-wise access check on every module page
+
