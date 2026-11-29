@@ -1130,11 +1130,12 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             '<a class="home-cta" href="wip.html?p=Credit%20line&amp;s=LOS%20%E2%80%93%20product%20type">Credit line →</a>'
             '<a class="home-cta" href="wip.html?p=Single%20disbursement&amp;s=LOS%20%E2%80%93%20product%20type">Single disbursement →</a>'
             f'<a class="home-cta" href="{journey}">Multiple disbursement →</a></div></div></div>'
+            + ('' if "lms" in HIDE else   # DISC-576: no PRD pop-up when the LMS (and its PRD) is held back
             '<div class="home-pop" id="prd-pop" role="dialog" aria-label="PRD documents"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
             '<div class="home-pop-box"><a class="home-pop-x" href="#" aria-label="Close">×</a><h2>PRD documents</h2>'
             '<p>Choose the PRD to open.</p><div class="home-pop-ctas">'
             f'<a class="home-cta" href="{prd}">LOS PRD →</a>'
-            '<a class="home-cta" href="LMS_PRD.html">LMS PRD →</a></div></div></div>')
+            '<a class="home-cta" href="LMS_PRD.html">LMS PRD →</a></div></div></div>'))
 
 def screens_body(home, link):
     items = "\n".join(f'<li><a href="{link(n)}">{html.escape(n)}</a></li>' for n in PAGES)
@@ -1347,7 +1348,7 @@ CLOUD = """<!doctype html>
     if (name === 'COMMS') { LAMF.render(window.COMMS_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-comms'); return; }
     LAMF.render(window.HOME_HTML, { bodyClass: 'page-home' });
     if (name === 'comms-pop') document.getElementById('comms-pop').classList.add('open');
-    if (name === 'prd-pop') document.getElementById('prd-pop').classList.add('open');
+    if (name === 'prd-pop' && document.getElementById('prd-pop')) document.getElementById('prd-pop').classList.add('open');
     if (name === 'los-pop') document.getElementById('los-pop').classList.add('open');   // DISC-571   // DISC-535   // Communications pop-up (DISC-269)
   }
   window.addEventListener('hashchange', route);

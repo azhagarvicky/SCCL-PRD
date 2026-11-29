@@ -44,14 +44,14 @@ def main():
                 shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
     # dangling links: any released page that still links to a removed file
     bad = []
-    names = [r.split("/")[0] if "/" in r else r for r in removed]
+    names = [r + "/" if os.path.isdir(os.path.join(lj, r)) or "." not in os.path.basename(r) else r for r in removed]
     for root, _, files in os.walk(lj):
         for f in files:
             if not f.endswith((".html", ".js")):
                 continue
             t = open(os.path.join(root, f), encoding="utf-8", errors="ignore").read()
             for r in set(names):
-                if re.search(r'(href|src)=["\'][^"\']*' + re.escape(r), t):
+                if re.search(r'(href|src)=["\'](\.\./|\./)?' + re.escape(r), t):
                     bad.append(os.path.relpath(os.path.join(root, f), lj) + " → " + r)
     print("removed:", len(removed), "paths")
     print("links to removed modules:", bad or "none")

@@ -4342,7 +4342,7 @@ window.SCREENS_HTML = "<a class=\"logo\" href=\"#\" title=\"Home\"><img src=\"as
     if (name === 'COMMS') { LAMF.render(window.COMMS_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-comms'); return; }
     LAMF.render(window.HOME_HTML, { bodyClass: 'page-home' });
     if (name === 'comms-pop') document.getElementById('comms-pop').classList.add('open');
-    if (name === 'prd-pop') document.getElementById('prd-pop').classList.add('open');
+    if (name === 'prd-pop' && document.getElementById('prd-pop')) document.getElementById('prd-pop').classList.add('open');
     if (name === 'los-pop') document.getElementById('los-pop').classList.add('open');   // DISC-571   // DISC-535   // Communications pop-up (DISC-269)
   }
   window.addEventListener('hashchange', route);
