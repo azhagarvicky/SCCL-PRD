@@ -1110,7 +1110,8 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             f'<a class="home-cta" href="{journey}">LOS →</a>'   # DISC-531 renamed from "Start the LAMF journey"
             '<a class="home-cta" href="#comms-pop">Communications →</a>'
             f'<a class="home-cta" href="{calc}">Calculator →</a>'
-            '<a class="home-cta" href="lms-screens.html">LMS →</a>'   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
+            '<a class="home-cta" href="lms-screens.html">LMS →</a>'
+            '<a class="home-cta" href="flowchart.html">Flowchart →</a>'   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
             '</div>' + CONTACT + '</main>'
             '<div class="home-pop" id="comms-pop" role="dialog" aria-label="Communications"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
             '<div class="home-pop-box"><a class="home-pop-x" href="#" aria-label="Close">×</a><h2>Communications</h2>'

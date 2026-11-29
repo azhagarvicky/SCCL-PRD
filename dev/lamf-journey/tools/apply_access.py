@@ -25,7 +25,7 @@ def module_of(rel):
         return 'lms'
     if d:
         return None
-    if name in ('SCCL_LAMF_LOS_PRD.html', 'LMS_PRD.html'):
+    if name in ('SCCL_LAMF_LOS_PRD.html', 'LMS_PRD.html', 'flowchart.html'):   # DISC-556 flowchart under the PRD access
         return 'prd'
     if name == 'brd.html' or name.startswith('brd-'):
         return 'brd'
