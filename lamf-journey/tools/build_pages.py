@@ -1107,7 +1107,7 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             '<div class="home-ctas">'
             '<a class="home-cta" href="#prd-pop">Open the PRD document →</a>'   # DISC-535: pop-up with LOS PRD / LMS PRD
             f'<a class="home-cta" href="{brd}">Open BRD document →</a>'
-            f'<a class="home-cta" href="{journey}">LOS →</a>'   # DISC-531 renamed from "Start the LAMF journey"
+            '<a class="home-cta" href="#los-pop">LOS →</a>'   # DISC-531 renamed from "Start the LAMF journey"; DISC-571: opens the product type pop-up
             '<a class="home-cta" href="#comms-pop">Communications →</a>'
             f'<a class="home-cta" href="{calc}">Calculator →</a>'
             '<a class="home-cta" href="lms-screens.html">LMS →</a>'
@@ -1118,6 +1118,14 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             '<p>Choose the communications to open.</p><div class="home-pop-ctas">'
             f'<a class="home-cta" href="{comms}">Customer communications →</a>'
             f'<a class="home-cta" href="{internal}">Internal communications →</a></div></div></div>'
+            # DISC-571: LOS → product type pop-up. The current journey is the Multiple disbursement journey; Credit line and
+            # Single disbursement have no journey defined yet → LOS Work in progress page
+            '<div class="home-pop" id="los-pop" role="dialog" aria-label="LOS product type"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
+            '<div class="home-pop-box"><a class="home-pop-x" href="#" aria-label="Close">×</a><h2>LOS – product type</h2>'
+            '<p>Choose the product type to open its journey.</p><div class="home-pop-ctas">'
+            '<a class="home-cta" href="wip.html?p=Credit%20line&amp;s=LOS%20%E2%80%93%20product%20type">Credit line →</a>'
+            '<a class="home-cta" href="wip.html?p=Single%20disbursement&amp;s=LOS%20%E2%80%93%20product%20type">Single disbursement →</a>'
+            f'<a class="home-cta" href="{journey}">Multiple disbursement →</a></div></div></div>'
             '<div class="home-pop" id="prd-pop" role="dialog" aria-label="PRD documents"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
             '<div class="home-pop-box"><a class="home-pop-x" href="#" aria-label="Close">×</a><h2>PRD documents</h2>'
             '<p>Choose the PRD to open.</p><div class="home-pop-ctas">'
@@ -1335,7 +1343,8 @@ CLOUD = """<!doctype html>
     if (name === 'COMMS') { LAMF.render(window.COMMS_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-comms'); return; }
     LAMF.render(window.HOME_HTML, { bodyClass: 'page-home' });
     if (name === 'comms-pop') document.getElementById('comms-pop').classList.add('open');
-    if (name === 'prd-pop') document.getElementById('prd-pop').classList.add('open');   // DISC-535   // Communications pop-up (DISC-269)
+    if (name === 'prd-pop') document.getElementById('prd-pop').classList.add('open');
+    if (name === 'los-pop') document.getElementById('los-pop').classList.add('open');   // DISC-571   // DISC-535   // Communications pop-up (DISC-269)
   }
   window.addEventListener('hashchange', route);
   route();
