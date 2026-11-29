@@ -726,6 +726,9 @@ INTEGRATIONS = [
  ('INT-L02', 'LOS – Application summary', 'Apply the product rules to the application', 'Customer starts the application from that offer',
   'Tenure (Range / Discrete), Repayment Type, Disbursement Type', 'Tenure drop-down with every month min–max (Range) or the set months (Discrete); Repayment Type drop-down when both types are allowed; Revolving shown as “Line of Credit”',
   'Customer picks tenure / repayment type', pend('LP-07')),
+ ('INT-L03', 'LMS – Clients (from LOS)', 'Create the customer as an LMS client', 'LOS customer lands on the Curated Offers page (after the PAN check, MF Central and the BRE)',
+  'PAN page details: Name as per PAN, DOB, PAN Number', 'New client on top of Clients (Sl. No 28): Client ID = first letter of the name + 9 digits, First Name / Last Name (name split at the first space), PAN; client page (Sl. No 29) shows Client Name, Client Id, PAN, Date of Birth – Email, Contact Number, Aadhaar, Father’s / Mother’s Name, Credit Score “-”; Loans / Bank Details / KYC Documents empty',
+  'Ops users see the customer in Clients', 'Other details pushed later in the journey ' + pend('LP-17')),
 ]
 
 PENDING = [
@@ -745,6 +748,7 @@ PENDING = [
  ('LP-14', 'Module 6', 'Sl. No 26 – 27 – other audit event types and who shows in “Approved by”; Notes: where an added note is shown, the message for an empty note, character limit.'),
  ('LP-15', 'Module 7', 'Sl. No 28 – 29 – Search for client (what it matches), Create new client screen; does “No. of active loans” really count Draft loans; which loans make up Total Sanctioned / Outstanding; the Product / Funding configuration screens.'),
  ('LP-16', 'Module 8 – 9', 'Sl. No 30 – 33 – the MIS report files and Download all; what Generate Report does and the Collateral Actions row states; User Management search, ✎ edit pop-up, LSP Management; the Create a new user messages, full role list and what happens after Submit.'),
+ ('LP-17', 'LOS → LMS', 'INT-L03 – which further LOS details are pushed to the LMS client and at which step (mobile number, mail ID, Aadhaar, parents’ names, bank, KYC documents, loans).'),
 ]
 COMPLETED = []
 TO_IMPLEMENT = []

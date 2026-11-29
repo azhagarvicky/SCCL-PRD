@@ -63,7 +63,10 @@ window.LMS_LOAN = (function () {
   var NOLOAN = [['S000000061', 'SAMPLE', 'CLIENT ONE', 'KLMPS1111K', '04/09/1999'], ['M000000005', 'MOCK', 'TEST FULL NAME', 'LMNPM2222L', '12/01/1992'],
     ['T000000058', 'Test', 'Client Two', 'MNOPT3333M', '23/06/1988'], ['M000000004', 'MOCK', 'TEST FULL NAME', 'NOPQM4444N', '30/10/1995']];
   function clients() {
-    var out = NOLOAN.map(function (c) { return { id: c[0], first: c[1], last: c[2], pan: c[3], dob: c[4], loans: [] }; });
+    // DISC-555: clients created by the LOS journey (Curated Offers page reached) come first, newest on top – Name, PAN, DOB only
+    var los = []; try { los = JSON.parse(localStorage.getItem('lms-los-clients')) || []; } catch (e) {}
+    var out = los.map(function (c) { return { id: c.id, first: c.first, last: c.last, pan: c.pan, dob: c.dob, loans: [], fromLos: true }; })
+      .concat(NOLOAN.map(function (c) { return { id: c[0], first: c[1], last: c[2], pan: c[3], dob: c[4], loans: [] }; }));
     L.map(get).forEach(function (d) {
       var p = d.client.split(' ');
       out.push({ id: d.kyc.id, first: p[0], last: p.slice(1).join(' '), pan: d.pan, dob: d.kyc.dob, mail: d.mail, phone: d.phone, aadhaar: d.kyc.aadhaar,
