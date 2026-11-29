@@ -45,3 +45,7 @@ table.st a { color: #1F4BD8; }
 .fc-card ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: #333; line-height: 1.6; }
 .fc-card .btn { align-self: flex-start; height: 42px; padding: 0 22px; font-size: 15px; border-radius: 6px; margin-top: 6px; }
 @media (max-width: 900px) { .fc-cards { grid-template-columns: 1fr; } }
+.lg .lnr { width: 30px; height: 0; border-top: 2.5px solid #1F4BD8; }
+.lg .lu { width: 26px; height: 16px; border-radius: 3px; background: #6B7080; }
+.lg .lb { width: 26px; height: 16px; border-radius: 3px; background: #0A1F5C; }
+.lg .yn { font-style: normal; font-weight: 700; font-size: 12px; }
