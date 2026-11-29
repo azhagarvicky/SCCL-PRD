@@ -30,7 +30,7 @@ const PROD = { code: 'LAMF20261103', name: 'TEST Product SCCL', desc: 'This is T
     const r = await p.locator(sel).first().boundingBox(); if (!r) return console.log('miss', n);
     await p.screenshot({ path: path.join(OUT, n + '.png'), clip: { x: Math.max(0, r.x + dx), y: Math.max(0, r.y + dy), width: w, height: h } });
   };
-  const go = async (u) => { await p.goto(U + u); await p.waitForTimeout(500); };
+  const go = async (u) => { await p.goto(U + u); await p.addStyleTag({ content: '.proto-only{display:none!important}' }); await p.waitForTimeout(500); };   // DISC-570: prototype-only items stay out of the PRD
   const setUser = async (m) => { await p.evaluate((x) => sessionStorage.setItem('lms-user', x), m); };
   const setProds = async (l) => { await p.evaluate((x) => localStorage.setItem('lms-products-v4', JSON.stringify(x)), l); };
 
