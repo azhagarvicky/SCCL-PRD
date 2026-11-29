@@ -564,13 +564,17 @@ html.modal-open, body.modal-open { overflow: hidden; height: 100%; }
 .offer-grid { padding-top: 17px; font-size: 14px; }
 .offer-grid u { margin-top: 5px; }
 .offer-btn, .offer-2btn button { height: 46px; }
-.curated .fund-card .body { padding: 14px 18px 16px; }
-.curated .fund-name { font-size: 15.5px; }
-.curated .folio { font-size: 13.5px; }
-.curated .fund-cols { margin-top: 14px; }
-.curated .fund-cols .lbl { font-size: 13.5px; }
-.curated .fund-cols .val { font-size: 16px; margin-top: 4px; }
-.curated .fund-card { margin-bottom: 12px; }
+/* DISC-567: mutual fund cards re-measured against the UAT Curated Offers page (29-11-2026) – fund name semi-bold, more space,
+   Current Value centred in the middle of the card (UAT puts it on the card's centre line) */
+.curated .fund-card .body { padding: 21px 20px 17px; }
+.curated .fund-name { font-size: 16.5px; font-weight: 600; }
+.curated .folio { font-size: 14.5px; margin-top: 4px; }
+.curated .fund-cols { margin-top: 16px; grid-template-columns: 1fr 1fr 1fr; }
+.curated .fund-cols > div:nth-child(2) { text-align: center; }
+.curated .fund-cols .lbl { font-size: 14.5px; }
+.curated .fund-cols .val { font-size: 16px; margin-top: 5px; }
+.curated .fund-card { margin-bottom: 17px; }
+.lu .rf { cursor: pointer; }   /* DISC-567: Refresh portfolio shows the hand (pointer) cursor on hover */
 .cl-hero .coins { -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 70%, transparent 100%); mix-blend-mode: normal; }
 
 /* static 'scrolled' states: hide content above the fold instead of scrolling */

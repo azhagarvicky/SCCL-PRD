@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SCCL LAMF – LOS Product Requirements Document</title>
-<link rel="stylesheet" href="assets/lamf.css?v=5e3e4134">
+<link rel="stylesheet" href="assets/lamf.css?v=5c014624">
 <link rel="stylesheet" href="assets/prd.css?v=b0b6c34a">
 </head>
 <body class="prd">
@@ -13,7 +13,7 @@
   <a href="index.html" title="Home"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a>
   <div>
     <h1>SCCL LAMF – LOS Product Requirements Document (PRD)</h1>
-    <p>Customer Online Journey &nbsp;·&nbsp; Last updated: 29-11-2026 06:59</p>
+    <p>Customer Online Journey &nbsp;·&nbsp; Last updated: 29-11-2026 07:02</p>
   </div>
   <a class="prd-link" href="screens.html">All screens →</a>
 </header>
@@ -114,7 +114,7 @@
 <tr><td class="shot"><figure class="state"><img src="prd-assets/f16-start.png" alt=""><figcaption>Enabled – age within 18 to 70</figcaption></figure><figure class="state"><img src="prd-assets/f16-offer-age.png" alt=""><figcaption>Disabled – age outside 18 to 70</figcaption></figure></td><td><div class="spec"><p><b>Field Name:</b> Start Application</p><p><b>Field Type:</b> CTA (Button)</p><p><b>Action:</b> On click, the customer continues to the mutual fund selection – location access (Sl. No 17.1), then the Mutual Fund Selection page (Sl. No 17).</p><p><b>Condition:</b> When the customer’s age (from the DOB entered in Sl. No 4) is outside 18 to 70, the CTA is disabled and the age message is shown.</p></div></td></tr>
 <tr><td class="shot"><img src="prd-assets/f16-age.png" alt=""></td><td><div class="spec"><p><b>Field Name:</b> Age validation</p><p><b>Field Type:</b> Validation message</p><p><b>Validation:</b> “Applicant must be between 18 to 70 years of age.” – shown on this page only, when the age is outside 18 to 70 (customers are not blocked at PAN verification, so they can be tracked). Exact position on the page to be confirmed <a class="pend-ref" href="#P-18" onclick="var t=document.getElementById('P-18');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return false" title="Open pending clarification P-18">Pending · P-18</a></p></div></td></tr>
 <tr><td class="shot"><img src="prd-assets/f16-tpv.png" alt=""></td><td><div class="spec"><p><b>Field Name:</b> Total Portfolio Value</p><p><b>Field Type:</b> Display value</p><p><b>Action:</b> Total current value of all the mutual funds fetched – display only.</p></div></td></tr>
-<tr><td class="shot"><img src="prd-assets/f16-lu.png" alt=""></td><td><div class="spec"><p><b>Field Name:</b> Last updated / Refresh portfolio</p><p><b>Field Type:</b> Display date and time + hyperlink</p><p><b>Action:</b> Shows when the portfolio was last fetched. On clicking Refresh portfolio, the Refresh portfolio pop up opens (Sl. No 16.2).</p></div></td></tr>
+<tr><td class="shot"><img src="prd-assets/f16-lu.png" alt=""></td><td><div class="spec"><p><b>Field Name:</b> Last updated / Refresh portfolio</p><p><b>Field Type:</b> Display date and time + hyperlink</p><p><b>Action:</b> Shows when the portfolio was last fetched. Refresh portfolio is a link: on hover the cursor turns into a hand; on click, the Refresh portfolio pop up opens (Sl. No 16.2).</p></div></td></tr>
 <tr><td class="shot"><img src="prd-assets/f16-strip.png" alt=""></td><td><div class="spec"><p><b>Field Name:</b> Mobile strip</p><p><b>Field Type:</b> Display</p><p><b>Action:</b> Masked mobile number, number of securities and total value – display only.</p></div></td></tr>
 <tr><td class="shot"><figure class="state"><img src="prd-assets/f16-toast.png" alt=""><figcaption>After the portfolio is fetched</figcaption></figure><figure class="state"><img src="prd-assets/f16-toast-refresh.png" alt=""><figcaption>After Refresh Portfolio</figcaption></figure></td><td><div class="spec"><p><b>Field Name:</b> Portfolio success toast</p><p><b>Field Type:</b> Toast message (green, bottom of the page)</p><p><b>Action:</b> “Portfolio fetched successfully” is shown every time the customer lands on this page – after the portfolio is fetched (Sl. No 12 – 15), on coming back from How is it calculated (Sl. No 16.1), on logging in again, or on reloading the page. Right after Refresh Portfolio (Sl. No 16.2) the toast reads “Portfolio refreshed successfully”.</p><p><b>Condition:</b> Disappears automatically after 3 seconds.</p></div></td></tr>
 <tr><td class="shot"><img src="prd-assets/f16-fund.png" alt=""></td><td><div class="spec"><p><b>Field Name:</b> Fund card</p><p><b>Field Type:</b> Display card (one per fund)</p><p><b>Action:</b> AMC logo, fund name, Folio No., No. of Units and Current Value of each fund – display only.</p></div></td></tr>

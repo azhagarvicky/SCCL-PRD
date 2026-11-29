@@ -723,7 +723,7 @@ MODULES = [
         (img('f16-tpv.png'), spec(Field_Name='Total Portfolio Value', Field_Type='Display value',
             Action='Total current value of all the mutual funds fetched – display only.'), OK),
         (img('f16-lu.png'), spec(Field_Name='Last updated / Refresh portfolio', Field_Type='Display date and time + hyperlink',
-            Action='Shows when the portfolio was last fetched. On clicking Refresh portfolio, the Refresh portfolio pop up opens (Sl. No 16.2).'), OK),
+            Action='Shows when the portfolio was last fetched. Refresh portfolio is a link: on hover the cursor turns into a hand; on click, the Refresh portfolio pop up opens (Sl. No 16.2).'), OK),
         (img('f16-strip.png'), spec(Field_Name='Mobile strip', Field_Type='Display',
             Action='Masked mobile number, number of securities and total value – display only.'), OK),
         (states(('f16-toast.png', 'After the portfolio is fetched'), ('f16-toast-refresh.png', 'After Refresh Portfolio')),
