@@ -4338,11 +4338,11 @@ window.SCREENS_HTML = "<a class=\"logo\" href=\"#\" title=\"Home\"><img src=\"as
     if (name.split('/')[0] === 'BRD' && window.BRD_HTML[name.split('/')[1] || ''] !== undefined) {
       LAMF.render(window.BRD_HTML[name.split('/')[1] || ''], { bodyClass: 'page-screens' }); document.body.classList.add('page-brd'); return; }
     if (name === 'INTERNAL') { LAMF.render(window.INTERNAL_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-comms', 'page-ic'); return; }
-    if (name === 'CALC') { LAMF.render(window.CALC_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-calc'); window.LAMFCalc.init(); return; }
+    if (name === 'CALC' && window.CALC_HTML) { LAMF.render(window.CALC_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-calc'); window.LAMFCalc.init(); return; }
     if (name === 'COMMS') { LAMF.render(window.COMMS_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-comms'); return; }
     LAMF.render(window.HOME_HTML, { bodyClass: 'page-home' });
     if (name === 'comms-pop') document.getElementById('comms-pop').classList.add('open');
-    if (name === 'prd-pop') document.getElementById('prd-pop').classList.add('open');
+    if (name === 'prd-pop' && document.getElementById('prd-pop')) document.getElementById('prd-pop').classList.add('open');
     if (name === 'los-pop') document.getElementById('los-pop').classList.add('open');   // DISC-571   // DISC-535   // Communications pop-up (DISC-269)
   }
   window.addEventListener('hashchange', route);

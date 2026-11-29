@@ -53,8 +53,10 @@ GitHub is the only shared memory, so these rules apply to every session, local o
    shows the hand (pointer) cursor (disabled CTAs: not-allowed); a hover message shows only while hovered; any clickable
    item with no defined action opens the Work in progress page (LOS `wip.html`, LMS `lms-app/wip.html`).
 6. Promote `dev` → `main` (production, https://azhagarvicky.github.io/SCCL-PRD/) **only when the
-   user explicitly says so** ("push to production"). Then production gets everything that is on
-   `dev`, unchanged, so both sites are identical (DISC-027).
+   user explicitly says so** ("push to production"). Production is released **by module** (DISC-576, replaces DISC-027):
+   it gets the current `dev` content of the released modules only – now **LOS journey, PRD (LOS PRD), Communications**;
+   **BRD, Calculator, Flowchart, LMS** are held back. Build it with `lamf-journey/tools/release_prod.py` (edit its HIDE /
+   REMOVE lists when the owner releases another module) and commit the result onto `main`.
 
 ## 3. Project links
 
