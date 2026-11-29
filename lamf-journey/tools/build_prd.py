@@ -659,6 +659,8 @@ MODULES = [
                'It shows the credit limit worked out from the eligible mutual fund portfolio, the interest rate, processing fee and tenure, '
                'the total portfolio value and every mutual fund fetched from MF Central. Every time the customer lands on this page a green toast “Portfolio fetched successfully” is shown and disappears after 3 seconds. The customer clicks Start Application to continue to the mutual fund selection (location access Sl. No 17.1, then Sl. No 17). '
                'The 18 to 70 years age limit (from the DOB entered in Sl. No 4) is checked on this page. '
+               'The offer card comes from the LMS: a product created by the OPS Maker, approved by the OPS Checker and then enabled for SCCL LOS by the OPS Checker is shown as a card – Interest Rate and Tenure in Months (min – max) are taken from the LMS product; Credit Limit and Processing Fee are calculated by the LOS (LMS PRD INT-L01). '
+               'When this page opens, the customer is created as a client in the LMS from the PAN details of Sl. No 4 (Name as per PAN, DOB, PAN) with a Client ID (first letter of the first name + 9 digits); until then the LOS only keeps these details and sends nothing to the LMS (LMS PRD INT-L03). '
                'Written from the prototype screen – to be checked against UAT ' + pend('P-23') + '</p>'
                + screen_content([
                    ('Header', 'Top navigation – see Sl. No 6'),

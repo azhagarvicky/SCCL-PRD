@@ -1,8 +1,13 @@
 # Flowchart notes – waiting for the owner's "deploy"
 
-The owner gives flowchart information in small parts. Each part is noted here and **not** built or pushed to `dev`
-until the owner says to deploy; then all notes are applied together in one dev push (and logged as DISC rows).
-This file is kept on the session branch only (pushing to `dev` would publish the site).
+The owner gives flowchart / LOS ↔ LMS information in small parts. Each part is noted here **and applied at once** to the
+flowcharts, the journey (prototype) and the PRDs wherever it reflects (owner, 29-11-2026) – but **pushed to `dev` only when the
+owner says “deploy”** (every dev push publishes the site). Until then the work is committed on the session branch.
+
+| Note | Applied in source | Deployed to dev |
+|---|---|---|
+| N-01 | Yes (DISC-562) | No – waiting for “deploy” |
+| N-02 | Yes (DISC-562) | No – waiting for “deploy” |
 
 ## N-01 · 29-11-2026 · LOS → LMS client creation (PAN details)
 - 04) PAN details: the customer enters Name as per PAN, DOB and PAN. If PAN is verified → 05) MF Central consent page.

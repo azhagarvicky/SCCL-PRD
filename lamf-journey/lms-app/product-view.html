@@ -167,6 +167,8 @@
   $('pv-menu').addEventListener('click', function (e) { e.stopPropagation(); dd($('pv-dd').hidden); });
   document.addEventListener('click', function () { dd(false); });
   var ap = function (on) { $('ap').hidden = !on; };
+  // DISC-562 (owner): after approval the OPS Checker enables the product for SCCL LOS – a Maker sees the option greyed out
+  if (LMS_PROD.role() === 'Maker') { $('pv-upd').disabled = true; $('pv-upd').title = 'Only the OPS Checker can enable this product for SCCL LOS'; }
   $('pv-upd').addEventListener('click', function () { dd(false); if (d.mine) drawLsp(); ap(true); });
   // DISC-533 (UAT): for a product created in the LMS the pop-up lists every LSP; a toggle saves at once, LSPs with access are listed first.
   // SCCL LOS on → the product is offered on the LOS Curated offers page (the prototype journey reads the same browser storage).

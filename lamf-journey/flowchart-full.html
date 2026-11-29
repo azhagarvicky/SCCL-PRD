@@ -7,7 +7,7 @@
 <title>LAMF – Full journey flowchart (LOS ↔ LMS)</title>
 <!-- DISC-556 / DISC-558: the whole LAMF journey – customer (LOS), LOS system, third-party services, LMS teams, Axis Bank and UNO. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
 <link rel="stylesheet" href="assets/lamf.css?v=b2fed17e">
-<link rel="stylesheet" href="assets/flow.css?v=dee17a8f">
+<link rel="stylesheet" href="assets/flow.css?v=f7c05c9c">
 </head>
 <body>
 <header class="fc-h"><a href="index.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a><h1>Full journey flowchart (LOS ↔ LMS)</h1><span class="sp"></span><a class="bk" href="flowchart.html">‹ Flowcharts</a><a class="bk" href="index.html">Home</a></header>
@@ -20,7 +20,7 @@
   <h2>Steps</h2>
   <table class="st"><thead><tr><th>#</th><th>Lane</th><th>Step</th><th>Where it is defined</th><th>State</th></tr></thead><tbody id="st"></tbody></table>
 </div>
-<script src="assets/flow.js?v=5ff240b9"></script>
+<script src="assets/flow.js?v=72c1c43b"></script>
 <script>
 (function () {
   var LANES = [
@@ -33,18 +33,18 @@
   ];
   // Steps: id, lane, column, text, sub-text, kind (s = step, d = decision), confirmed?, status tag, where defined, links (to ids; '~' prefix = to be confirmed)
   var FLOW = [
-    ['p1', 'lms', 0, 'Product created', 'Maker → Checker approves; Active; “SCCL LOS” switched on', 's', 1, '', 'LMS PRD Sl. No 7 – 16', ['b1']],
+    ['p1', 'lms', 0, 'Product created', 'Maker creates → Checker approves → Checker enables “SCCL LOS”', 's', 1, '', 'LMS PRD Sl. No 7 – 16', ['b1']],
     ['c1', 'cust', 0, 'Landing page', '“Check your eligibility in 2 minutes”', 's', 1, '', 'LOS PRD Sl. No 1', ['c2']],
     ['c2', 'cust', 1, 'Mobile number + OTP', 'Experian consent on first OTP', 's', 1, '', 'LOS PRD Sl. No 2 – 3', ['t1', 't2', 'c3']],
     ['t1', 'tp', 1, 'OTP / SMS provider', 'send & verify the OTP', 'u', 1, '', 'LOS PRD INT-002 (provider pending, P-10)', []],
     ['t2', 'tp', 2, 'Experian', 'credit information (after consent)', 's', 1, '', 'LOS PRD INT-001', []],
-    ['c3', 'cust', 2, 'PAN details', 'Name as per PAN · DOB · PAN', 's', 1, '', 'LOS PRD Sl. No 4', ['t3', 'c4']],
+    ['c3', 'cust', 2, 'PAN details', 'Name · DOB · PAN – kept in LOS, not sent to LMS yet', 's', 1, '', 'LOS PRD Sl. No 4', ['t3', 'c4']],
     ['t3', 'tp', 3, 'PAN verification', 'name / DOB / PAN check', 'u', 1, '', 'LOS PRD Sl. No 4 (provider not named)', []],
     ['c4', 'cust', 3, 'MF Central consent, OTP, AMCs', 'redirect to MF Central', 's', 1, '', 'LOS PRD Sl. No 5 – 11', ['t4', 'b1']],
     ['t4', 'tp', 4, 'MF Central (CAMS + KFintech)', 'mutual fund portfolio fetch', 's', 1, '', 'LOS PRD Sl. No 7 – 13', []],
-    ['b1', 'los', 4, 'BRE', 'eligibility, credit limit, offers from Active LMS products', 's', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01', ['c5']],
+    ['b1', 'los', 4, 'BRE', 'credit limit + processing fee; rate + tenure from the LMS product', 's', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01', ['c5']],
     ['c5', 'cust', 5, 'Curated Offers page', 'offer cards; age 18 – 70 check', 's', 1, '', 'LOS PRD Sl. No 16', ['m1', 'c6']],
-    ['m1', 'lms', 5, 'Client created', 'Clients: Name, PAN, DOB', 's', 1, '', 'LMS INT-L03 (DISC-555)', []],
+    ['m1', 'lms', 5, 'Client ID created', 'Name, DOB, PAN only (rest later)', 's', 1, '', 'LMS INT-L03 (DISC-555)', []],
     ['c6', 'cust', 6, 'Start application', 'select mutual fund units', 's', 1, '', 'LOS PRD Sl. No 17 – 18; LMS INT-L02', ['l1', 'c7']],
     ['l1', 'los', 6, 'LAN created', 'loan application number', 's', 1, 'DRAFT', 'Waiver / DRAFT LAN Rejection BRD', ['m2']],
     ['m2', 'lms', 7, 'Loans → Draft', 'Ops can see the stage reached', 's', 0, 'DRAFT', 'BRD; LMS list to be built', ['d0']],
