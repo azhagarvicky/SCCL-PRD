@@ -404,7 +404,7 @@ MODULES = [
  },
  {
   'title': 'Module 6 – Loans',
-  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page: Overview (≡ actions) · Approvals · Disbursement & Repayments · Collateral (Overview / History / Download) · Collateral transaction · Transactions & Reports · KYC · Documents',
+  'screens': 'Loans menu · Active loans (LSP filter, All / Shortfall / In Default) · Loan page: Overview (≡ actions) · Approvals · Disbursement & Repayments · Collateral (Overview / History / Download) · Collateral transaction · Transactions & Reports · KYC · Documents · Audit · Notes',
   'rows': [
     {
       'sl': '17', 'shot': img('l17-active'),
@@ -429,7 +429,7 @@ MODULES = [
     {
       'sl': '18', 'shot': img('l18-loan'),
       'func': 'Ops user viewing one loan',
-      'desc': ('<p>Opened by clicking a loan in the list. The title row and the tabs stay at the top while the page scrolls. Tabs open in the same page (URL ?tab=0 Overview, 1 Approvals, 2 Disbursement & Repayments, 3 Collateral, 4 Transactions & Reports, 5 KYC, 6 Documents – Sl. No 19 – 25); the other tabs and the ≡ actions are separate screens.</p>'
+      'desc': ('<p>Opened by clicking a loan in the list. The title row and the tabs stay at the top while the page scrolls. Tabs open in the same page (URL ?tab=0 Overview, 1 Approvals, 2 Disbursement & Repayments, 3 Collateral, 4 Transactions & Reports, 5 KYC, 6 Documents, 7 Audit, 8 Notes – Sl. No 19 – 27); the other tabs and the ≡ actions are separate screens.</p>'
                + screen_content([('Title', '“LAN Number: {LAN}” · “Active” pill · “No Risk” · “View status” · “Go to Simulator”'),
                    ('Tabs', '“Overview” · “Approvals” · “Disbursement & Repayments” · “Collateral” · “Transactions & Reports” · “KYC” · “Documents” · “Audit” · “Notes” · “Communication”'),
                    ('Loan Details', '“LSP” · “Sanctioned Amount” · “Drawing Power” · “Disbursed Amount” · “Repaid Amount” · “Principal Outstanding” · “Available for Disbursement” · “Utilized Drawing Power” · “Repayments” · “Deduction Date” · “Repayment Type” · “Disbursement Type” · “Rate of Interest” · “Processing Fee” · “Tenure” · “Product Name” · “Application Start Date” · “Application Submitted Date” · “Loan Start Date” · “Loan End Date”'),
@@ -572,6 +572,34 @@ MODULES = [
         ('', spec(Field_Name='↓ Download', Field_Type='Icon (link)', Action='Downloads the file with its name.'), OK),
       ],
     },
+    {
+      'sl': '26', 'shot': img('l26-audit'),
+      'func': 'Ops user checking the audit trail of the loan',
+      'desc': ('<p>Loan page → Audit tab (URL ?tab=7). One line per event, newest first; ▶ opens the event details.</p>'
+               + screen_content([('Events', '“Bounce charge is set to ₹100.00” · “Stamp duty charge is set to ₹200.00” · “Foreclosure charge is set to 0%” · “Lien removal charge charge is set to ₹100.00” · “Liquidation charge is set to 0%” · “Schedule is set to Every Month on the 5th” · “Installment type is set to INTEREST ONLY” · “Roi is set to 10.5%” · “Disbursement type is set to REVOLVING” · “PF collection type is set to FIRST DISBURSEMENT” · “Draft created”'),
+                   ('Details', '“Approved by -” · “Initiated by "{LSP}" at "{DDth Month YYYY, HH:MM:SS}" - "-"”'), ('Pager', '“40” · “rows/page”')])),
+      'data': 'Date: DD/MM/YYYY, HH:MM:SS<br>Initiated by: SCCL LOS (the LSP)<br>Initiated at: 26th November 2026, 21:30:42<br>Approved by: -',
+      'status': WIP,
+      'fields': [
+        (states(('l26-closed', 'Closed'), ('l26-open', 'Opened (▼)')), spec(Field_Name='Audit event', Field_Type='Expandable row',
+            Action='▶ / the text opens the details (▼, the line gets a border): “Approved by …” and “Initiated by "{LSP}" at "{date}" - "-"”; click again to close.',
+            Note='“Lien removal charge charge” – the word is repeated in UAT; other event types (disbursal, freeze …) ' + pend('LP-14')), OK),
+        ('', spec(Field_Name='Pager', Field_Type='Drop-down + arrows', Prefilled_Value='40 rows/page', Condition='Arrows grey when everything fits on one page.'), OK),
+      ],
+    },
+    {
+      'sl': '27', 'shot': img('l27-notes'),
+      'func': 'Ops user adding a note to the loan',
+      'desc': ('<p>Loan page → Notes tab (URL ?tab=8).</p>' + screen_content([('Note box', '“Type here”'), ('CTA', '“Add note”')])),
+      'data': 'Note: free text',
+      'status': WIP,
+      'fields': [
+        (img('l27-box'), spec(Field_Name='Note', Field_Type='Text area', Placeholder='Type here', Value_Type='User inputs', Maximum_Character=pend('LP-14')), OK),
+        (states(('l27-box', 'Before'), ('l27-added', 'After Add note (prototype)')), spec(Field_Name='Add note', Field_Type='CTA (Button)',
+            Action='Saves the note. Prototype: the note is listed below with the user and time, and the box is cleared; an empty note does nothing.',
+            Note='Where saved notes are shown, the empty-note message and the character limit ' + pend('LP-14')), OK),
+      ],
+    },
   ],
  },
 ]
@@ -601,6 +629,7 @@ PENDING = [
  ('LP-11', 'Module 6', 'Sl. No 19 – 21 – Approvals list with requests; Disbursement status values and Date; Repayment Schedule layout; Collateral transaction types other than Pledge (release, liquidation …) and their statuses; why the download shows Funding Percentage 0.75 while the screen shows “-”.'),
  ('LP-12', 'Module 6', 'Sl. No 23 – what Part-A and Part-B each hold; why COLLATERAL RELEASE is charged at sanction; the Statement of Accounts / Holding Statements file format; when Foreclosure Statements is enabled.'),
  ('LP-13', 'Module 6', 'Sl. No 24 – 25 – what the ⓘ next to the liveness Location shows; the video card has no preview in UAT (shows its file name) – keep or fix?'),
+ ('LP-14', 'Module 6', 'Sl. No 26 – 27 – other audit event types and who shows in “Approved by”; Notes: where an added note is shown, the message for an empty note, character limit.'),
 ]
 COMPLETED = []
 TO_IMPLEMENT = []

@@ -28,6 +28,8 @@ LMS_SCREENS = [
     ("17) Loan page – Transactions & Reports (Transaction, Reports, MTD Interest)", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=4"),
     ("18) Loan page – KYC (Personal, Declarations, Liveness, Bank)", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=5"),
     ("19) Loan page – Documents", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=6"),
+    ("20) Loan page – Audit", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=7"),
+    ("21) Loan page – Notes", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=8"),
 ]
 
 

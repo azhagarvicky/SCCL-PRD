@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lms.css?v=9">
-<link rel="stylesheet" href="app.css?v=44">
+<link rel="stylesheet" href="app.css?v=45">
 </head>
 <body class="app">
 <aside class="sb" id="sb">
@@ -93,6 +93,11 @@
     </div>
     <div class="lv-p" data-p="6" hidden><div class="lv-docs" id="lv-docs"></div>
     </div>
+    <div class="lv-p" data-p="7" hidden><ul class="lv-au" id="lv-au"></ul>
+      <div class="pager lv-aupg"><span></span><span class="pager-r"><a class="pp-sel" href="wip.html?p=Loan%20%E2%80%93%20Audit%20%E2%80%93%20rows%20per%20page">40 <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a> rows/page
+        <a class="pp-b dis" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a><a class="pp-b dis" aria-disabled="true" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></span></div></div>
+    <div class="lv-p" data-p="8" hidden><textarea class="lv-nt" id="lv-nt" placeholder="Type here" maxlength="1000"></textarea>
+      <button type="button" class="lv-nb" id="lv-nb">Add note</button><ul class="lv-nl" id="lv-nl"></ul></div>
     <div class="lv-tip" id="lv-tip" role="tooltip" hidden></div>
   </main>
 </div>
@@ -110,14 +115,14 @@
   var cell = function (l, v, cls) { return '<div><span>' + l + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>'; };
   var TABS = ['Overview', 'Approvals', 'Disbursement & Repayments', 'Collateral', 'Transactions & Reports', 'KYC', 'Documents', 'Audit', 'Notes', 'Communication'];
   // DISC-541 / 543: Overview, Approvals, Disbursement & Repayments, Collateral, Transactions & Reports, KYC are built (URL ?tab=0…5 as in UAT); the other tabs open Work in progress
-  var q = new URLSearchParams(location.search), tab = /^[0-6]$/.test(q.get('tab')) ? +q.get('tab') : 0;
+  var q = new URLSearchParams(location.search), tab = /^[0-8]$/.test(q.get('tab')) ? +q.get('tab') : 0;
   $('lv-tabs').innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-i="' + i + '" data-t="' + t + '">' + esc(t) + '</button>'; }).join('');
   function showTab(i) {
     tab = i; [].forEach.call($('lv-tabs').children, function (b) { var on = +b.dataset.i === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     [].forEach.call(document.querySelectorAll('.lv-p'), function (p) { p.hidden = +p.dataset.p !== i; });
     history.replaceState(null, '', '?lan=' + encodeURIComponent(d.lan) + (i ? '&tab=' + i : ''));
   }
-  [].forEach.call($('lv-tabs').children, function (b) { b.addEventListener('click', function () { var i = +b.dataset.i; if (i > 6) location.href = wip('Loan – ' + b.dataset.t); else showTab(i); }); });
+  [].forEach.call($('lv-tabs').children, function (b) { b.addEventListener('click', function () { var i = +b.dataset.i; if (i > 8) location.href = wip('Loan – ' + b.dataset.t); else showTab(i); }); });
   [].forEach.call(document.querySelectorAll('.lv-ch'), function (g) { [].forEach.call(g.children, function (b) { b.addEventListener('click', function () {
     [].forEach.call(g.children, function (x) { x.classList.toggle('on', x === b); });
     [].forEach.call(document.querySelectorAll('.lv-s[data-g="' + g.dataset.g + '"]'), function (p) { p.hidden = p.dataset.s !== b.dataset.s; });
@@ -174,6 +179,29 @@
     return '<div class="lv-doc"><div class="lv-pv">' + prev + '</div><div class="lv-df">' + ic + '<div class="lv-dn"><b title="' + x[0] + '">' + x[0] + '</b><span>' + x[3] + ' ' + t0 + '</span></div>' +
       '<a class="lv-ic" href="' + src + '" target="_blank" rel="noopener" aria-label="View ' + x[0] + '">' + EYE + '</a><a class="lv-ic" href="' + src + '" download="' + x[0] + '" aria-label="Download ' + x[0] + '">' + DL + '</a></div></div>';
   }).join('');
+  // DISC-545: Audit – loan set-up events (newest first, all at the application time); ▶ opens “Approved by” / “Initiated by {LSP} at {date}”
+  var MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var ds = d.start.split('/'), dd2 = +ds[0], ord = dd2 + ([, 'st', 'nd', 'rd'][dd2 % 100 > 10 && dd2 % 100 < 14 ? 0 : dd2 % 10] || 'th'), at = '21:30:42';
+  var AU = ['Bounce charge is set to ₹100.00', 'Stamp duty charge is set to ₹200.00', 'Foreclosure charge is set to 0%', 'Lien removal charge charge is set to ₹100.00', 'Liquidation charge is set to 0%',
+    'Schedule is set to Every Month on the 5th', 'Installment type is set to INTEREST ONLY', 'Roi is set to ' + d.roi, 'Disbursement type is set to REVOLVING', 'PF collection type is set to FIRST DISBURSEMENT', 'Draft created'];
+  $('lv-au').innerHTML = AU.map(function (m) {
+    return '<li><span class="lv-at">' + d.start + ', ' + at + '</span><div class="lv-ab"><button type="button" class="lv-ah" aria-expanded="false"><i aria-hidden="true"></i>' + esc(m) + '</button>' +
+      '<div class="lv-ad" hidden><p>Approved by -</p><p>Initiated by "' + esc(d.lsp) + '" at "' + ord + ' ' + MONL[+ds[1] - 1] + ' ' + ds[2] + ', ' + at + '" - "-"</p></div></div></li>';
+  }).join('');
+  [].forEach.call(document.querySelectorAll('.lv-ah'), function (b) { b.addEventListener('click', function () {
+    var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on;
+  }); });
+  // DISC-545: Notes – “Type here” + Add note. What happens after Add note is not shared yet (LP-14): the prototype lists the note below (this browser only)
+  var NK = 'lms-notes-' + d.lan, notes = []; try { notes = JSON.parse(localStorage.getItem(NK)) || []; } catch (e) {}
+  function drawNotes() { $('lv-nl').innerHTML = notes.map(function (x) { return '<li><p>' + esc(x.t) + '</p><span>' + esc(x.by) + ' · ' + x.on + '</span></li>'; }).join(''); }
+  $('lv-nb').addEventListener('click', function () {
+    var t = $('lv-nt').value.trim(); if (!t) { $('lv-nt').focus(); return; }
+    var n = new Date(), z = function (v) { return (v < 10 ? '0' : '') + v; }, who = ''; try { who = sessionStorage.getItem('lms-user') || ''; } catch (e) {}
+    notes.unshift({ t: t, by: who || 'LMS user', on: z(n.getDate()) + '/' + z(n.getMonth() + 1) + '/' + n.getFullYear() + ', ' + z(n.getHours()) + ':' + z(n.getMinutes()) });
+    try { localStorage.setItem(NK, JSON.stringify(notes)); } catch (e) {}
+    $('lv-nt').value = ''; drawNotes();
+  });
+  drawNotes();
   showTab(tab);
   var ACTS = ['Disbursal', 'Repayment', 'Soft Freeze', 'Hard Freeze', 'Unfreeze', 'De-Pledge Assets', 'Liquidate Assets', 'Change ROI', 'Foreclose', 'Waive-off', 'Add Credit Note'];
   $('lv-dd').innerHTML = ACTS.map(function (a) { return '<button type="button"' + (a === 'Unfreeze' ? ' disabled' : '') + ' data-a="' + a + '">' + a + '</button>'; }).join('');

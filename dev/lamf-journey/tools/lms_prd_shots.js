@@ -132,6 +132,10 @@ const PROD = { code: 'LAMF20261103', name: 'TEST Product SCCL', desc: 'This is T
   await el('.lv-p[data-p="5"] .pv-c >> nth=2', 'l24-liv'); await el('.lv-p[data-p="5"] .pv-c >> nth=3', 'l24-bank');
   await p.hover('#lv-liv .lv-i'); await area('#lv-liv .lv-i', 'l24-loc', -260, -40, 420, 110); await p.mouse.move(5, 5);
   await go('loan-view.html?lan=SCCLMF20261100043&tab=6'); await p.waitForTimeout(300); await shot('l25-docs'); await el('.lv-doc >> nth=1', 'l25-card');
+  await go('loan-view.html?lan=SCCLMF20261100043&tab=7'); await shot('l26-audit'); await el('#lv-au li >> nth=10', 'l26-closed');
+  await p.click('.lv-ah >> nth=10'); await el('#lv-au li >> nth=10', 'l26-open');
+  await p.evaluate(() => localStorage.removeItem('lms-notes-SCCLMF20261100043')); await go('loan-view.html?lan=SCCLMF20261100043&tab=8'); await shot('l27-notes');
+  await area('#lv-nt', 'l27-box', -10, -10, 420, 190); await p.fill('#lv-nt', 'Customer asked for the statement of accounts'); await p.click('#lv-nb'); await area('#lv-nt', 'l27-added', -10, -10, 700, 290);
   await b.close();
   console.log('LMS PRD shots:', fs.readdirSync(OUT).length);
 })();
