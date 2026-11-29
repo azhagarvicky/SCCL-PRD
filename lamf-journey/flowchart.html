@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="assets/access.js?v=2" data-m="prd"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAMF – LOS ↔ LMS flowchart</title>
+<!-- DISC-556: swimlane flowchart of the LAMF journey – customer (LOS), LOS system, third-party services, LMS teams, Axis Bank and
+     UNO – opened from the home page “Flowchart →”. Hand-written source file; the steps are the FLOW list in the script below. -->
+<link rel="stylesheet" href="assets/lamf.css?v=b2fed17e">
+<style>
+  :root { --c-ink: #0A0A0A; --c-mut: #5b6170; --c-line: #E4E6EB; }
+  body { background: #fff; }
+  .fc-h { display: flex; align-items: center; gap: 16px; padding: 18px 4.75vw; box-shadow: 0 2px 6px rgba(0,0,0,.04); position: sticky; left: 0; }
+  .fc-h img { height: 44px; }
+  .fc-h h1 { font-size: 20px; font-weight: 700; margin: 0; }
+  .fc-h .sp { flex: 1; }
+  .fc-h a.bk { font-size: 14px; color: #1F4BD8; }
+  .fc-in { padding: 20px 4.75vw 10px; max-width: 1180px; }
+  .fc-in p { font-size: 14.5px; color: #333; line-height: 1.6; margin: 0 0 8px; }
+  .lg { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #333; margin: 12px 0 4px; align-items: center; }
+  .lg i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .lg .b { width: 26px; height: 16px; border: 1.5px solid #0A0A0A; border-radius: 4px; background: #fff; }
+  .lg .d { width: 26px; height: 16px; border: 1.5px dashed #8C8C8C; border-radius: 4px; background: #fff; }
+  .lg .s { padding: 1px 8px; border-radius: 10px; background: #1F4BD8; color: #fff; font-style: normal; font-size: 11px; font-weight: 700; }
+  .lg .q { width: 18px; height: 18px; transform: rotate(45deg); border: 1.5px solid #0A0A0A; background: #FFF4CC; margin-right: 10px; }
+  .lg .ln { width: 30px; height: 0; border-top: 2px solid #0A0A0A; }
+  .lg .lnd { width: 30px; height: 0; border-top: 2px dashed #8C8C8C; }
+  .fc-wrap { overflow: auto; border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); margin-top: 10px; }
+  svg text { font-family: var(--font); }
+  .tb-w { padding: 10px 4.75vw 40px; max-width: 1280px; }
+  .tb-w h2 { font-size: 17px; margin: 20px 0 10px; }
+  table.st { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  table.st th, table.st td { border: 1px solid var(--c-line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  table.st th { background: #F6F6F7; font-weight: 700; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 9px; background: #FFF4CC; border: 1px solid #F1D56B; }
+  .tag.ok { background: #E8F7EE; border-color: #A7DDB9; color: #0a6b2e; }
+  .fc-box { font-size: 12px; line-height: 1.3; color: #0A0A0A; display: flex; align-items: center; justify-content: center; text-align: center; height: 100%; padding: 4px 6px; box-sizing: border-box; }
+  .fc-box b { font-weight: 700; }
+  .fc-box.dm { font-size: 10.5px; padding: 0 4px; }
+  .fc-box.dm small { font-size: 9.5px; }
+  .fc-box small { display: block; color: #5b6170; font-size: 10.5px; margin-top: 2px; }
+</style>
+</head>
+<body>
+<header class="fc-h"><a href="index.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a><h1>LAMF – LOS ↔ LMS swimlane flowchart</h1><span class="sp"></span><a class="bk" href="index.html">‹ Home</a></header>
+<div class="fc-in">
+  <p>One lane per party. Read left to right: what the <b>customer</b> does on the lender’s website (LOS), what the <b>LOS</b> does in the background,
+     which <b>outside services</b> it calls, what the lender’s teams see and do in the <b>LMS</b> (Operations, Treasury, Product), and where money and
+     accounting entries go (<b>Axis Bank</b> and <b>UNO</b>). Blue tags are the loan (LAN) status the LMS shows at that point.</p>
+  <div class="lg"><span><i class="b"></i>Step (as in the PRD / BRD / prototype)</span><span><i class="d"></i>Step to be confirmed</span>
+    <span><i class="q"></i>Decision</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Flow</span><span><i class="lnd"></i>Flow to be confirmed</span></div>
+</div>
+<div class="fc-wrap"><svg id="fc" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div class="tb-w">
+  <h2>Steps</h2>
+  <table class="st"><thead><tr><th>#</th><th>Lane</th><th>Step</th><th>Where it is defined</th><th>State</th></tr></thead><tbody id="st"></tbody></table>
+</div>
+<script>
+(function () {
+  // Lanes, top to bottom
+  var LANES = [
+    ['cust', 'Customer – LOS website', '#FFFBEA'],
+    ['los', 'LOS – system', '#FFFFFF'],
+    ['tp', 'Third-party services', '#F7F8FA'],
+    ['lms', 'LMS – Ops / Treasury / Product teams', '#F3F6FF'],
+    ['bank', 'Axis Bank – SCCL account', '#F2FBF5'],
+    ['uno', 'UNO – accounting', '#FBF5FF']
+  ];
+  // Steps: id, lane, column, text, sub-text, kind (s = step, d = decision), confirmed?, status tag, where defined, links (to ids; '~' prefix = to be confirmed)
+  var FLOW = [
+    ['p1', 'lms', 0, 'Product created', 'Maker → Checker approves; Active; “SCCL LOS” switched on', 's', 1, '', 'LMS PRD Sl. No 7 – 16', ['b1']],
+    ['c1', 'cust', 0, 'Landing page', '“Check your eligibility in 2 minutes”', 's', 1, '', 'LOS PRD Sl. No 1', ['c2']],
+    ['c2', 'cust', 1, 'Mobile number + OTP', 'Experian consent on first OTP', 's', 1, '', 'LOS PRD Sl. No 2 – 3', ['t1', 't2', 'c3']],
+    ['t1', 'tp', 1, 'OTP / SMS provider', 'send & verify the OTP', 's', 1, '', 'LOS PRD INT-002', []],
+    ['t2', 'tp', 2, 'Experian', 'credit information (after consent)', 's', 1, '', 'LOS PRD INT-001', []],
+    ['c3', 'cust', 2, 'PAN details', 'Name as per PAN · DOB · PAN', 's', 1, '', 'LOS PRD Sl. No 4', ['t3', 'c4']],
+    ['t3', 'tp', 3, 'PAN verification', 'name / DOB / PAN check', 's', 1, '', 'LOS PRD Sl. No 4 (service to be named)', []],
+    ['c4', 'cust', 3, 'MF Central consent, OTP, AMCs', 'redirect to MF Central', 's', 1, '', 'LOS PRD Sl. No 5 – 11', ['t4', 'b1']],
+    ['t4', 'tp', 4, 'MF Central (CAMS + KFintech)', 'mutual fund portfolio fetch', 's', 1, '', 'LOS PRD Sl. No 7 – 13', []],
+    ['b1', 'los', 4, 'BRE', 'eligibility, credit limit, offers from Active LMS products', 's', 1, '', 'LOS PRD Sl. No 14 – 15; LMS INT-L01', ['c5']],
+    ['c5', 'cust', 5, 'Curated Offers page', 'offer cards; age 18 – 70 check', 's', 1, '', 'LOS PRD Sl. No 16', ['m1', 'c6']],
+    ['m1', 'lms', 5, 'Client created', 'Clients: Name, PAN, DOB', 's', 1, '', 'LMS INT-L03 (DISC-555)', []],
+    ['c6', 'cust', 6, 'Start application', 'select mutual fund units', 's', 1, '', 'LOS PRD Sl. No 17 – 18; LMS INT-L02', ['l1', 'c7']],
+    ['l1', 'los', 6, 'LAN created', 'loan application number', 's', 1, 'DRAFT', 'Waiver / DRAFT LAN Rejection BRD', ['m2']],
+    ['m2', 'lms', 7, 'Loans → Draft', 'Ops can see the stage reached', 's', 0, 'DRAFT', 'BRD; LMS list to be built', ['d0']],
+    ['d0', 'lms', 8, 'Pledged in 30 days?', 'No → INACTIVE', 'd', 1, '', 'DRAFT LAN Rejection BRD', []],
+    ['c7', 'cust', 7, 'KYC & bank details', 'Aadhaar (DigiLocker), liveness photo, email, bank account', 's', 1, '', 'LOS PRD Sl. No 19 – 19.12', ['t5', 'c8']],
+    ['t5', 'tp', 7, 'DigiLocker / Digio', 'Aadhaar, liveness, face match', 's', 1, '', 'LOS PRD Sl. No 19.4 – 19.12', []],
+    ['c8', 'cust', 8, 'Pledge MF units', 'pledge OTP', 's', 1, '', 'LOS PRD (Pledging screens 18 – 18.2)', ['t6', 'c9']],
+    ['t6', 'tp', 8, 'MF Central / RTA', 'lien marked on the units', 's', 1, '', 'LMS Collateral → History (Pledge)', ['m3']],
+    ['m3', 'lms', 9, 'Collateral pledged', 'Collateral tab; lien marking charge', 's', 1, '', 'LMS PRD Sl. No 21 – 22', []],
+    ['c9', 'cust', 9, 'Sanction Letter + KFS, e-Sign agreement', 'e-Sign OTP', 's', 1, '', 'LOS PRD (19 – 21.1); KFS BRD', ['t7', 'c10']],
+    ['t7', 'tp', 10, 'Digio e-Sign', 'signed loan agreement', 's', 1, '', 'LOS screens 21 – 21.1', []],
+    ['c10', 'cust', 11, 'E-Mandate', 'eNACH up to 2 × sanction / ₹1 crore', 's', 1, '', 'LOS screens 22 – 22.2; KFS BRD', ['t8', 'l2']],
+    ['t8', 'tp', 12, 'NPCI e-Mandate', 'mandate authenticated', 's', 1, '', 'LOS screen 22.1', []],
+    ['l2', 'los', 13, 'Application submitted', 'all steps complete', 's', 1, 'SUBMITTED', 'Waiver BRD S 5', ['m4']],
+    ['m4', 'lms', 13, 'Ops Checker approves?', 'Reject → REJECTED', 'd', 1, 'SUBMITTED', 'Waiver BRD S 5; LMS Approvals', ['m5', 'u1']],
+    ['m5', 'lms', 14, 'Loan account opened → Loan lodgement', 'customer gets the lodgement SMS / mail', 's', 1, 'ACTIVE', 'Waiver BRD S 6 – 7', ['c11']],
+    ['u1', 'uno', 14, 'Charges posted', 'PF, lien marking / removal, stamp duty, IGST', 's', 1, '', 'Waiver BRD – UNO entries', []],
+    ['c11', 'cust', 15, 'Your Loans page', 'loan active; withdraw funds', 's', 1, '', 'LOS screen 24', ['m6', 'c12']],
+    ['m6', 'lms', 15, 'Disbursal', '≡ Disbursal on the loan page', 's', 0, 'ACTIVE', 'LMS loan page ≡ menu (flow not shared)', ['~a1']],
+    ['a1', 'bank', 16, 'Payout to the customer’s bank', 'from the SCCL Axis Bank account', 's', 0, '', 'To be confirmed', ['~u2']],
+    ['c12', 'cust', 16, 'Repayment', 'eNACH debit / online payment', 's', 1, '', 'KFS BRD (eNACH, payment gateway)', ['a2']],
+    ['a2', 'bank', 17, 'Money received', 'AXIS BANK – SCCL account (UNO code 165042)', 's', 1, '', 'Waiver BRD – UNO entries (SBR, BS_Asset)', ['u2']],
+    ['u2', 'uno', 17, 'UNO entry against the LAN', 'Dr Axis Bank · Cr charges / IGST', 's', 1, '', 'Waiver BRD – UNO entries', []],
+    ['m7', 'lms', 18, 'Treasury confirmation, foreclose, de-pledge', 'loan closed; units released', 's', 1, 'CLOSED', 'Waiver BRD; LMS ≡ menu', ['~t9']],
+    ['t9', 'tp', 19, 'MF Central / RTA', 'lien removed', 's', 0, '', 'To be confirmed', []]
+  ];
+  var LANE_H = 118, LANE_W = 168, COL_W = 176, BOX_W = 150, BOX_H = 66, TOP = 8, COLS = 20;
+  var W = LANE_W + COLS * COL_W + 20, H = TOP + LANES.length * LANE_H + 8;
+  var svg = document.getElementById('fc'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  var NS = 'http://www.w3.org/2000/svg', el = function (n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+  var laneY = {}; LANES.forEach(function (l, i) { laneY[l[0]] = TOP + i * LANE_H; });
+  var defs = el('defs', {});
+  ['#0A0A0A', '#8C8C8C'].forEach(function (c, i) { var m = el('marker', { id: 'ar' + i, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs); el('path', { d: 'M0 0L10 5L0 10z', fill: c }, m); });
+  LANES.forEach(function (l, i) {
+    var y = TOP + i * LANE_H;
+    el('rect', { x: 0, y: y, width: W, height: LANE_H, fill: l[2], stroke: '#E4E6EB' });
+    el('rect', { x: 0, y: y, width: LANE_W, height: LANE_H, fill: '#0A1F5C' });
+    var fo = el('foreignObject', { x: 8, y: y, width: LANE_W - 16, height: LANE_H });
+    var d = document.createElement('div'); d.className = 'fc-box'; d.style.color = '#fff'; d.style.fontSize = '13px'; d.style.fontWeight = '700'; d.textContent = l[1]; fo.appendChild(d);
+  });
+  var pos = {};
+  FLOW.forEach(function (f) { pos[f[0]] = { x: LANE_W + f[2] * COL_W + (COL_W - BOX_W) / 2, y: laneY[f[1]] + (LANE_H - BOX_H) / 2 }; });
+  var lines = el('g', {}), boxes = el('g', {});
+  FLOW.forEach(function (f) {   // arrows
+    f[9].forEach(function (t) {
+      var tbc = t[0] === '~' || !f[6]; t = t.replace('~', ''); var a = pos[f[0]], b = pos[t]; if (!b) return;
+      var tf = FLOW.filter(function (x) { return x[0] === t; })[0]; tbc = tbc || !tf[6];
+      var la = FLOW.filter(function (x) { return x[0] === f[0]; })[0][1], lb = tf[1], d;
+      var acx = a.x + BOX_W / 2, bcx = b.x + BOX_W / 2;
+      if (la === lb) d = b.x > a.x ? 'M' + (a.x + BOX_W) + ' ' + (a.y + BOX_H / 2) + 'H' + b.x : 'M' + a.x + ' ' + (a.y + BOX_H / 2) + 'H' + (b.x + BOX_W);
+      else if (a.x === b.x) d = b.y > a.y ? 'M' + acx + ' ' + (a.y + BOX_H) + 'V' + b.y : 'M' + acx + ' ' + a.y + 'V' + (b.y + BOX_H);
+      else if (b.y > a.y) d = 'M' + acx + ' ' + (a.y + BOX_H) + 'V' + (laneY[lb] + 11) + 'H' + bcx + 'V' + b.y;          // down: along the top gap of the target lane
+      else d = 'M' + acx + ' ' + a.y + 'V' + (laneY[lb] + LANE_H - 11) + 'H' + bcx + 'V' + (b.y + BOX_H);                  // up: along the bottom gap of the target lane
+      el('path', { d: d, fill: 'none', stroke: tbc ? '#8C8C8C' : '#0A0A0A', 'stroke-width': 1.6, 'stroke-dasharray': tbc ? '5 4' : '', 'marker-end': 'url(#ar' + (tbc ? 1 : 0) + ')' }, lines);
+    });
+  });
+  FLOW.forEach(function (f) {   // boxes
+    var p = pos[f[0]], ok = f[6], g = el('g', {}, boxes);
+    if (f[5] === 'd') {
+      var cx = p.x + BOX_W / 2, cy = p.y + BOX_H / 2;
+      el('polygon', { points: cx + ',' + (cy - BOX_H / 2 - 8) + ' ' + (p.x + BOX_W + 6) + ',' + cy + ' ' + cx + ',' + (cy + BOX_H / 2 + 8) + ' ' + (p.x - 6) + ',' + cy, fill: '#FFF4CC', stroke: '#0A0A0A', 'stroke-width': 1.5 }, g);
+    } else el('rect', { x: p.x, y: p.y, width: BOX_W, height: BOX_H, rx: 6, fill: '#fff', stroke: ok ? '#0A0A0A' : '#8C8C8C', 'stroke-width': 1.5, 'stroke-dasharray': ok ? '' : '5 4' }, g);
+    var fo = el('foreignObject', { x: p.x + (f[5] === 'd' ? 16 : 0), y: p.y, width: BOX_W - (f[5] === 'd' ? 32 : 0), height: BOX_H }, g);
+    var d = document.createElement('div'); d.className = 'fc-box' + (f[5] === 'd' ? ' dm' : '');
+    d.innerHTML = '<div><b></b><small></small></div>'; d.querySelector('b').textContent = f[3]; d.querySelector('small').textContent = f[4]; fo.appendChild(d);
+    if (f[7]) {
+      var tw = f[7].length * 6.6 + 14;
+      el('rect', { x: p.x + BOX_W - tw + 6, y: p.y - 9, width: tw, height: 17, rx: 8.5, fill: '#1F4BD8' }, g);
+      var tx = el('text', { x: p.x + BOX_W - tw / 2 + 6, y: p.y + 3.5, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#fff' }, g); tx.textContent = f[7];
+    }
+    var t = el('title', {}, g); t.textContent = f[3] + ' – ' + f[4] + ' (' + f[8] + ')';
+  });
+  // steps table, in column order
+  var ln = {}; LANES.forEach(function (l) { ln[l[0]] = l[1]; });
+  document.getElementById('st').innerHTML = FLOW.slice().sort(function (a, b) { return a[2] - b[2] || LANES.findIndex(function (l) { return l[0] === a[1]; }) - LANES.findIndex(function (l) { return l[0] === b[1]; }); })
+    .map(function (f, i) {
+      var e = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+      return '<tr><td>' + (i + 1) + '</td><td>' + e(ln[f[1]]) + '</td><td><b>' + e(f[3]) + '</b> – ' + e(f[4]) + (f[7] ? ' <span class="tag ok">' + f[7] + '</span>' : '') + '</td><td>' + e(f[8]) +
+        '</td><td>' + (f[6] ? 'Defined' : '<span class="tag">To be confirmed</span>') + '</td></tr>';
+    }).join('');
+})();
+</script>
+</body>
+</html>
