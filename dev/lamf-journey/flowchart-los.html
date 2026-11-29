@@ -7,30 +7,30 @@
 <title>LAMF – LOS flowchart</title>
 <!-- DISC-558 / 559: LOS (customer journey) flowchart, page by page – every screen box opens the prototype screen. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
 <link rel="stylesheet" href="assets/lamf.css?v=b2fed17e">
-<link rel="stylesheet" href="assets/flow.css?v=e4f580a1">
+<link rel="stylesheet" href="assets/flow.css?v=dee17a8f">
 </head>
 <body>
 <header class="fc-h"><a href="index.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a><h1>LOS flowchart</h1><span class="sp"></span><a class="bk" href="flowchart.html">‹ Flowcharts</a><a class="bk" href="index.html">Home</a></header>
 <div class="fc-in">
   <p><b>How to read this chart:</b> go from left to right. Each row (lane) is <b>who does the step</b>.
-     The top three rows are the <b>SCCL LOS website</b>: the screens the customer sees, the checks the LOS makes, and the error / other screens.
-     The rows below are the <b>outside companies</b> – one row each. When the customer is sent to an outside company’s page (MF Central, Digio, NPCI), the screen is drawn in that company’s row and the arrow is <b style="color:#1F4BD8">blue</b>: “redirect” takes the customer out of SCCL LOS, “back to LOS” brings them back.
+     The <b style="background:#FFD84D;padding:0 4px">yellow</b> top three rows are the <b>SCCL LOS website</b>: the screens the customer sees, the checks the LOS makes, and the error / other screens.
+     The rows below are the <b>third-party providers (vendors)</b> – one row each. When the customer is sent to an outside company’s page (MF Central, Digio, NPCI), the screen is drawn in that company’s row and the arrow is <b style="color:#1F4BD8">blue</b>: “redirect” takes the customer out of SCCL LOS, “back to LOS” brings them back.
      Every diamond is a question with a <b style="color:#0a6b2e">Yes</b> and a <b style="color:#C0392B">No</b> way. Click a screen box to open that screen of the prototype.</p>
-  <div class="lg"><span><i class="lb"></i>SCCL LOS / known company row</span><span><i class="lu"></i>Company not known yet (grey row)</span><span><i class="lk"></i>Opens the screen (click)</span><span><i class="b"></i>Step</span><span><i class="u"></i>Service – provider not known</span><span><i class="d"></i>To be confirmed</span><span><i class="q"></i>Question (decision)</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Next step</span><span><i class="lnr"></i>Redirect to / back from an outside company</span><span><i class="lnd"></i>To be confirmed</span><span><i class="yn" style="color:#0a6b2e">Yes</i>/<i class="yn" style="color:#C0392B">No</i> answer of a question</span></div>
+  <div class="lg"><span><i class="ly"></i>SCCL LOS (our website)</span><span><i class="lb"></i>Third-party provider (known)</span><span><i class="lu"></i>Company not known yet (grey row)</span><span><i class="lk"></i>Opens the screen (click)</span><span><i class="b"></i>Step</span><span><i class="u"></i>Service – provider not known</span><span><i class="d"></i>To be confirmed</span><span><i class="q"></i>Question (decision)</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Next step</span><span><i class="lnr"></i>Redirect to / back from an outside company</span><span><i class="lnd"></i>To be confirmed</span><span><i class="yn" style="color:#0a6b2e">Yes</i>/<i class="yn" style="color:#C0392B">No</i> answer of a question</span></div>
 </div>
 <div class="fc-wrap"><svg id="fc" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div class="tb-w">
   <h2>Steps</h2>
   <table class="st"><thead><tr><th>#</th><th>Lane</th><th>Step</th><th>Where it is defined</th><th>State</th></tr></thead><tbody id="st"></tbody></table>
 </div>
-<script src="assets/flow.js?v=fc595e50"></script>
+<script src="assets/flow.js?v=5ff240b9"></script>
 <script>
 (function () {
   var S = function (n) { return encodeURI(n + '.html'); };   // link to the prototype screen
   var LANES = [   // DISC-559: SCCL LOS rows first, then one row per outside company ('u' = company not known yet, grey)
-    ['cust', 'SCCL LOS – screens the customer sees', '#FFFBEA'],
-    ['los', 'SCCL LOS – checks & decisions', '#FFFFFF'],
-    ['err', 'SCCL LOS – error & other screens', '#F3F6FF'],
+    ['cust', 'Screens the customer sees', '#FFF6D1', 'y'],
+    ['los', 'Checks & decisions', '#FFF9E3', 'y'],
+    ['err', 'Error & other screens', '#FFF6D1', 'y'],
     ['otp', 'OTP / SMS provider', '#F4F4F6', 'u'],
     ['exp', 'Experian (credit bureau)', '#F7F8FA'],
     ['pan', 'PAN verification provider', '#F4F4F6', 'u'],
@@ -42,9 +42,10 @@
   var FLOW = [
     ['c01', 'cust', 0, '01) Landing page', 'Check your eligibility / Login', 's', 1, '', 'LOS PRD Sl. No 1', ['c02'], S('01) LAMF Landing Page')],
     ['c02', 'cust', 1, '02) MF linked mobile no.', 'mobile number + T&C tick', 's', 1, '', 'LOS PRD Sl. No 2', ['d02'], S('02) Enter MF linked Mobile Number')],
-    ['d02', 'los', 2, 'Mobile valid & T&C ticked?', '', 'd', 1, '', 'LOS PRD Sl. No 2', ['c03:Yes']],
-    ['c03', 'cust', 3, '03) Enter OTP', 'Experian consent – first OTP only', 's', 1, '', 'LOS PRD Sl. No 3', ['o1'], S('03) Enter OTP for MF linked Mobile Number Verification')],
-    ['o1', 'otp', 3, 'Send & check the OTP', 'SMS to the mobile', 'u', 1, '', 'LOS PRD INT-002 (P-10)', ['d03']],
+    ['d02', 'los', 2, 'Mobile valid & T&C ticked?', '', 'd', 1, '', 'LOS PRD Sl. No 2', ['e02:No', 'c03:Yes', 'o1:Yes – send OTP']],   // DISC-560: Yes → the OTP screen opens and the OTP SMS is sent at the same time
+    ['e02', 'err', 3, 'No OTP sent', 'stays on 02 with the field message', 's', 1, '', 'LOS PRD Sl. No 2', []],
+    ['c03', 'cust', 3, '03) Enter OTP', 'Experian consent – first OTP only', 's', 1, '', 'LOS PRD Sl. No 3', ['d03'], S('03) Enter OTP for MF linked Mobile Number Verification')],
+    ['o1', 'otp', 3, 'OTP SMS sent', 'to the customer’s mobile (same time as screen 03)', 'u', 1, '', 'LOS PRD INT-002 (P-10)', []],
     ['d03', 'los', 4, 'OTP correct?', '', 'd', 1, '', 'LOS PRD Sl. No 3 (OTP_RULES)', ['e03:No', 'x1:Yes', 'c04:Yes']],
     ['x1', 'exp', 4, 'Credit report', 'pulled with the customer’s consent', 's', 1, '', 'LOS PRD INT-001', []],
     ['e03', 'err', 5, 'Wrong OTP message', 'retry · blocked after max tries', 's', 1, '', 'LOS PRD Sl. No 3 (OTP_RULES)', []],
@@ -97,7 +98,7 @@
     ['c23', 'cust', 38, '23) Application submitted', 'sent to the LMS for approval', 's', 1, 'SUBMITTED', 'LOS screen 23; Waiver BRD S 5', ['c24'], S('23) Loan Application Submitted Page')],
     ['c24', 'cust', 39, '24) Your Loans', 'after Ops approval: ACTIVE', 's', 1, '', 'LOS screen 24', [], S('24) Your Loans Page')]
   ];
-  LAMF_FLOW.draw({ lanes: LANES, flow: FLOW, cols: 40, laneH: 120, colW: 158, boxW: 140, boxH: 76 });
+  LAMF_FLOW.draw({ lanes: LANES, flow: FLOW, groups: [['SCCL LOS', 'cust', 'err', '#F2B705', '#0A0A0A'], ['Third-party providers (vendors)', 'otp', 'bank', '#0A1F5C', '#fff']], cols: 40, laneH: 120, colW: 158, boxW: 140, boxH: 76 });
 })();
 </script>
 </body>
