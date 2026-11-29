@@ -377,7 +377,7 @@ MODULES = [
             Condition='Lists the requests the logged-in Checker / Admin can approve – never their own; a Maker sees “No actions pending for your approval”.'), OK),
         (img('l15-filter'), spec(Field_Name='Change Type filter', Field_Type='Filter list (check boxes)', Prefilled_Value='All ticked',
             Action='All, Product creation, Loan account opening, Loan lodgement, Disbursement, Foreclosure, Physical loan agreement, Physical mandate, Upsert asset ltv bulk, Upsert asset ltv, Pledging, Pledge release, Liquidation, Loan roi change, Loan email change, Loan mobile change, Update correspondence address, Loan transaction review, Collateral sale price confirmation. Unticking hides that type; All ticks / clears every type.',
-            Note='Permitted Roles filter ' + pend('LP-05')), OK),
+            Note='Permitted Roles filter icon: clickable, opens the Work in progress page until its list is shared ' + pend('LP-05')), OK),
         ('', spec(Field_Name='Product creation', Field_Type='Link', Action='Opens the request – the product page with the change block (Sl. No 16).'), OK),
       ],
     },

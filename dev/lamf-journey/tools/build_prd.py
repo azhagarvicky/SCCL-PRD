@@ -668,7 +668,7 @@ MODULES = [
                    ('Title', '“Curated offers for you”'),
                    ('Sub text', '“Processing fee and monthly EMI shown are indicative. Final values will depend on the actual loan amount availed.”'),
                    ('Hover messages', 'Interest Rate: “The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.” · Processing Fee: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.” · Tenure in Months: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'),
-                   ('Product card', '“Credit Limit” with the amount (e.g. ₹ 6,19,13,200, underlined and clickable); “Interest Rate” (e.g. 10.50% p.a.), “Processing Fee” (e.g. ₹ 3,09,566), “Tenure in Months” (e.g. 12); CTA “Start Application”'),
+                   ('Product card', '“Credit Limit” with the amount (e.g. ₹ 6,19,13,200, underlined and clickable); “Interest Rate” (e.g. 10.50% p.a.), “Processing Fee” (e.g. ₹ 3,09,566), “Tenure in Months” (e.g. 12 - 72); CTA “Start Application”'),
                    ('Portfolio summary', '“Total Portfolio Value” (e.g. ₹ 12,04,62,749.99); “Last updated: DD-MM-YYYY HH:MM:SS” with “Refresh portfolio”'),
                    ('Mobile strip', 'Masked mobile number (e.g. +919XXXX1623), number of securities and total value (e.g. 13 Security • ₹ 12,04,62,749.99)'),
                    ('Fund cards', 'One card per mutual fund: AMC logo, fund name, “Folio No.”, “No. of Units”, “Current Value”'),
@@ -682,7 +682,7 @@ MODULES = [
       'data': ('<b>Credit Limit:</b> amount<br><br>'
                '<b>Interest Rate:</b> 10.5% p.a.<br><br>'
                '<b>Processing Fee:</b> amount (slab on the sanctioned limit, without GST)<br><br>'
-               '<b>Tenure in Months:</b> 12<br><br>'
+               '<b>Tenure in Months:</b> 12 - 72<br><br>'
                '<b>Total Portfolio Value:</b> amount<br><br>'
                '<b>Number of Securities:</b> number<br><br>'
                '<b>Age Check:</b><ul><li>Within 18 to 70</li><li>Outside 18 to 70</li></ul><br>'
@@ -712,7 +712,7 @@ MODULES = [
               'e.g. credit limit ₹ 6,19,13,200 (more than ₹ 50 lakh) → 0.5% = ₹ 3,09,566. Exactly ₹ 10 lakh is taken in the first slab and exactly ₹ 50 lakh in the second ' + pend('P-25'),
             Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.”'), OK),
         (img('f16-tip-tenure.png'), spec(Field_Name='Tenure in Months', Field_Type='Display value with hover message – in the product card',
-            Value_Type='(X) – X is 12',
+            Value_Type='(X) – (Y): minimum – maximum tenure of the LMS product (e.g. 12 - 72); one value when the product has one tenure',
             Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'), OK),
         (states(('f16-start.png', 'Enabled – age within 18 to 70'), ('f16-offer-age.png', 'Disabled – age outside 18 to 70')),
          spec(Field_Name='Start Application', Field_Type='CTA (Button)',
