@@ -446,10 +446,17 @@
   const TICKER = ['Borrow only what you need and pay interest only on the utilised amount', 'Avail a loan of up to 75% of your eligible Mutual Fund portfolio', 'Quick digital process with fast loan disbursal'];
   // DISC-533 (prototype only): a product created and approved in the LMS prototype (lms-app) with "SCCL LOS" access switched on in its
   // Update Product Access Policy pop-up is offered here too, first, as in the UAT (rate = the product's minimum rate, tenure = its tenure).
+  // DISC-573: the tenure months an LMS product allows – Discrete: the chosen months (e.g. 12, 24, 36); Range: every month min – max
+  const lmsMonths = (t) => {
+    if (t['t-tt'] === 'Discrete') return (t.chips || []).map(Number).filter(Boolean).sort((a, b) => a - b);
+    const m = []; for (let v = +t['t-te1']; v <= +t['t-te2']; v += 1) m.push(v); return m;
+  };
+  // Curated Offers card: one month → “12”; several → “min - max” (e.g. 12 - 36), as the UAT card
+  const lmsTenureText = (t) => { const m = lmsMonths(t); return !m.length ? '' : m.length === 1 ? String(m[0]) : `${m[0]} - ${m[m.length - 1]}`; };
   const lmsOffers = () => { try { return (JSON.parse(localStorage.getItem('lms-products-v4')) || []).filter((x) => x.status === 'Active' && (x.lsp || []).indexOf('SCCL LOS') >= 0 && x.terms); } catch (e) { return []; } };
   // DISC-563: the live product card has no “KFS document” row (UAT 29-11-2026) – kept only on the drop-off view (16.3), not re-checked yet
   const lmsOffer = (x) => {
-    const t = x.terms, ten = t['t-tt'] === 'Discrete' ? (t.chips || []).join(', ') : `${t['t-te1']} - ${t['t-te2']}`;
+    const t = x.terms, ten = lmsTenureText(t);
     return `<div class="offer" title="${String(x.name).replace(/"/g, '&quot;')} (${x.code})"><div class="offer-in">
           <div class="offer-row"><span class="ol">Credit Limit</span><a class="ov" data-cta="how-calculated">${rs(PORTFOLIO.creditLimit)}</a></div>
           <div class="offer-grid">
@@ -568,12 +575,12 @@
         <div class="kv big"><b>Repayment Type</b><span>Interest Only</span></div>
         <div class="sum-2"><div><span>Interest Rate ${i()}</span><em>10.5% p.a</em></div>`;
     const t = x.terms, k = x.coll || {};
-    let months = t['t-tt'] === 'Discrete' ? (t.chips || []).map(Number).sort((a, b) => a - b) : [];
-    if (t['t-tt'] !== 'Discrete') for (let m = +t['t-te1']; m <= +t['t-te2']; m += 1) months.push(m);
+    const months = lmsMonths(t);
     const opt = (v, sel) => `<option${sel ? ' selected' : ''}>${v}</option>`;
     const rep = [k.bt && 'Interest Only', k.fa && 'Fully Amortized'].filter(Boolean);
     const disb = ({ 'Revolving Overdraft': 'Line of Credit', 'Single Disbursement': 'Single', 'Multiple Disbursement': 'Multiple' })[x.disb] || 'Multiple';
-    return `<div class="kv big"><b>Tenure (in months)</b><span class="sum-sel"><select aria-label="Tenure in months">${months.map((m, j) => opt(m, j === months.length - 1)).join('')}</select></span></div>
+    // DISC-573: one tenure (e.g. only 12) → shown as text; several (e.g. 12, 24, 36) → drop-down with exactly those months
+    return `<div class="kv big"><b>Tenure (in months)</b>${months.length > 1 ? `<span class="sum-sel"><select aria-label="Tenure in months">${months.map((m, j) => opt(m, j === months.length - 1)).join('')}</select></span>` : `<span>${months[0] || 12}</span>`}</div>
         <div class="kv big"><b>Disbursement Type</b><span>${disb}</span></div>
         <div class="kv big"><b>Repayment Type</b>${rep.length > 1 ? `<span class="sum-sel"><select aria-label="Repayment Type">${rep.map((r, j) => opt(r, !j)).join('')}</select></span>` : `<span>${rep[0] || 'Interest Only'}</span>`}</div>
         <div class="sum-2"><div><span>Interest Rate ${i()}</span><em>${+t['t-ri1']}% p.a</em></div>`;
