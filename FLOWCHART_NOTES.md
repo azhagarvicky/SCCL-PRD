@@ -6,9 +6,9 @@ owner says “deploy”** (every dev push publishes the site). Until then the wo
 
 | Note | Applied in source | Deployed to dev |
 |---|---|---|
-| N-01 | Yes (DISC-562) | No – waiting for “deploy” |
-| N-02 | Yes (DISC-562) | No – waiting for “deploy” |
-| N-03 Curated Offers card has no KFS document row | Yes (DISC-563) | No – waiting for “deploy” |
+| N-01 | Yes (DISC-562) | Yes – 29-11-2026 (DISC-564) |
+| N-02 | Yes (DISC-562) | Yes – 29-11-2026 (DISC-564) |
+| N-03 Curated Offers card has no KFS document row | Yes (DISC-563) | Yes – 29-11-2026 (DISC-564) |
 
 ## N-01 · 29-11-2026 · LOS → LMS client creation (PAN details)
 - 04) PAN details: the customer enters Name as per PAN, DOB and PAN. If PAN is verified → 05) MF Central consent page.

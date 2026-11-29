@@ -698,11 +698,11 @@ MODULES = [
             Action='Shows the loan offer: Credit Limit (clickable), Interest Rate, Processing Fee, Tenure in Months and the Start Application CTA (there is no KFS document row on the card – UAT 29-11-2026). Each element is described below.'), OK),
         (img('f16-cl.png'), spec(Field_Name='Credit Limit', Field_Type='Amount (hyperlink) – in the product card',
             Value_Type='₹ (X) – amount in Indian format, e.g. ₹ 6,19,13,200',
-            Action='Shows the maximum credit limit worked out from the eligible portfolio. The amount is clickable: on click, the customer is taken to the How is it calculated page with the All Portfolio tab selected (Sl. No 16.1).',
+            Action='Shows the maximum credit limit worked out from the eligible portfolio. The amount is clickable (the cursor turns into a hand on hover): on click, the customer is taken to the How is it calculated page with the All Portfolio tab selected (Sl. No 16.1).',
             Note='How X (the credit limit) is calculated will be shared by the owner ' + pend('P-25')), OK),
         (img('f16-tip-rate.png'), spec(Field_Name='Interest Rate', Field_Type='Display value with hover message – in the product card',
             Value_Type='(X)% p.a. – X is 10.5 (shown as 10.50% p.a.)',
-            Action='Display only. On hover (tap on mobile), the message is shown: “The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.”'), OK),
+            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.”'), OK),
         (img('f16-tip-fee.png'), spec(Field_Name='Processing Fee', Field_Type='Display value with hover message – in the product card',
             Value_Type='₹ (X) – amount in Indian format, worked out on the sanctioned limit (shown without GST):'
               '<table class="mini"><tr><th>Sanctioned limit</th><th>Processing fee</th></tr>'
@@ -710,10 +710,10 @@ MODULES = [
               '<tr><td>₹ 10 lakh to ₹ 50 lakh</td><td>0.8% of the sanctioned limit + GST</td></tr>'
               '<tr><td>More than ₹ 50 lakh</td><td>0.5% of the sanctioned limit + GST</td></tr></table>'
               'e.g. credit limit ₹ 6,19,13,200 (more than ₹ 50 lakh) → 0.5% = ₹ 3,09,566. Exactly ₹ 10 lakh is taken in the first slab and exactly ₹ 50 lakh in the second ' + pend('P-25'),
-            Action='Display only. On hover (tap on mobile), the message is shown: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.”'), OK),
+            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.”'), OK),
         (img('f16-tip-tenure.png'), spec(Field_Name='Tenure in Months', Field_Type='Display value with hover message – in the product card',
             Value_Type='(X) – X is 12',
-            Action='Display only. On hover (tap on mobile), the message is shown: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'), OK),
+            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'), OK),
         (states(('f16-start.png', 'Enabled – age within 18 to 70'), ('f16-offer-age.png', 'Disabled – age outside 18 to 70')),
          spec(Field_Name='Start Application', Field_Type='CTA (Button)',
             Action='On click, the customer continues to the mutual fund selection – location access (Sl. No 17.1), then the Mutual Fund Selection page (Sl. No 17).',
