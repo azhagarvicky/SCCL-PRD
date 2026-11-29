@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lms.css?v=12">
-<link rel="stylesheet" href="app.css?v=51">
+<link rel="stylesheet" href="app.css?v=53">
 </head>
 <body class="app">
 <aside class="sb" id="sb">
@@ -46,7 +46,7 @@
       <div class="lv-h">
         <a class="lv-back" href="loans-draft.html" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></a>
         <h1>LAN Number: <span id="lv-lan"></span></h1><span class="pill p-ldraft">Draft</span>
-        <a class="lv-lk" href="#" data-todo="Draft loan – View status">View status</a>
+        <span class="dv-sw"><button type="button" class="lv-lk dv-vs" id="dv-vs" aria-haspopup="true" aria-expanded="false">View status</button><div class="dv-st" id="dv-st" hidden></div></span>
         <span class="lv-sp"></span>
         <div class="pv-mw dv-mw"><button type="button" class="pv-menu dv-menu" aria-label="Loan actions" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
           <div class="dv-na" role="tooltip">Loan is not <b>"ACTIVE"</b></div></div>
@@ -69,8 +69,6 @@
     <div class="lv-p" data-p="3" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>No transactions yet</div></div>
     <div class="lv-p" data-p="4" hidden>
       <section class="pv-c"><h2>Personal Details</h2><div class="lv-g" id="lv-kyc"></div></section>
-      <section class="pv-c"><h2>Declarations</h2><div class="lv-g" id="lv-dec"></div></section>
-      <section class="pv-c"><h2>Liveness Check - Photo</h2><div class="lv-g" id="lv-liv"></div></section>
       <section class="pv-c"><h2>Bank Details</h2><div class="lv-g" id="lv-bank"></div></section>
     </div>
     <div class="lv-p" data-p="5" hidden><div class="ap-empty lv-empty"><svg viewBox="0 0 48 48"><path d="M30 42H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v15"/><path d="M15 15h14M15 21h14M15 27h8"/><circle cx="35" cy="35" r="7"/><path d="M35 31.5V35l2.5 2"/></svg>No documents uploaded yet</div></div>
@@ -125,13 +123,21 @@
     cell('Prepayment Charges/Foreclosure', pc(ch.pre)) + cell('Bank Mandate Swap Charges', fg(ch.bms)) + cell('Lien Marking Charges', fg(ch.lienM)) + cell('Lien Removal Charges', fg(ch.lienR)) +
     cell('Stamp Duty', fg(ch.stamp));
   // KYC – only Client Name, Client Id, PAN and Date of Birth are pushed at this stage; every other field is “-”
+  // KYC (UAT draft, 29-11-2026): Personal Details and Bank Details only; only Client Name, Client Id, PAN and Date of Birth are pushed at this stage
   $('lv-kyc').innerHTML = cell('Client Name', '<a class="lv-a" href="client-view.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.name.toUpperCase()) + '</a>') + cell('Client Id', c.id) +
-    cell('PAN', c.pan) + cell('Date of Birth', c.dob) + ['Purpose of Loan', 'Current Address', 'Email Id', 'Contact Number', 'Gender', 'Aadhaar Number', 'Permanent Address', "Father's Name", "Mother's Name",
-      'Qualification', 'Occupation', 'Nature of Business', 'Monthly Income', 'Financial Dependence', 'PAN and Aadhaar Name Match Score'].map(function (l) { return cell(l, D); }).join('');
-  $('lv-dec').innerHTML = cell('Politically Exposed Person', D) + cell('FATCA (Tax Payer of India Only)', D);
-  $('lv-liv').innerHTML = ['Aadhaar Face Match Score', 'Photo Liveness Score', 'OTP Validation Result', 'Location', 'Completed At'].map(function (l) { return cell(l, D); }).join('');
+    cell('Email Id', D) + cell('Contact Number', D) + cell('PAN', c.pan) + cell('Date of Birth', c.dob) + ['Gender', 'Aadhaar Number', 'Purpose of Loan', 'Current Address', 'Permanent Address', "Father's Name",
+      "Mother's Name", 'Qualification', 'Occupation', 'Nature of Business', 'Monthly Income', 'Financial Dependence', 'PAN and Aadhaar Name Match Score'].map(function (l) { return cell(l, D); }).join('');
   $('lv-bank').innerHTML = ['Bank Name', 'Account Holder Name', 'Account Number', 'IFSC Code', 'Account Type', 'Branch Name', 'E-Mandate ID', 'Start Date', 'End Date', 'Mandate Amount',
     'Aadhaar Beneficiary Name Match Score'].map(function (l) { return cell(l, D); }).join('');
+  // View status (UAT, 29-11-2026): the application stages; at the DRAFT push KYC details is In Progress (from the push time), the rest Pending
+  var z2 = function (v) { return (v < 10 ? '0' : '') + v; }, ts = d.at.split(':'), kycAt = new Date(2000, 0, 1, +ts[0], +ts[1], +ts[2] + 1);
+  var kycTime = d.gen.replace(/\//g, '-') + ' ' + z2(kycAt.getHours()) + ':' + z2(kycAt.getMinutes()) + ':' + z2(kycAt.getSeconds());
+  var ST = [['Basic details', 'Pending', '-'], ['KYC details', 'In Progress', kycTime], ['Pledging of funds', 'Pending', '-'], ['Agreement signing', 'Pending', '-'], ['Mandate setup', 'Pending', '-']];
+  $('dv-st').innerHTML = ST.map(function (r) { return '<div class="dv-sr"><span>' + r[0] + '</span><i class="' + (r[1] === 'Pending' ? 'st-p' : 'st-i') + '">' + r[1] + '</i><span>' + r[2] + '</span></div>'; }).join('');
+  var vs = $('dv-vs'), st = $('dv-st'), stOpen = function (on) { st.hidden = !on; vs.setAttribute('aria-expanded', on); };
+  vs.addEventListener('click', function (e) { e.stopPropagation(); stOpen(st.hidden); });
+  document.addEventListener('click', function (e) { if (!st.contains(e.target)) stOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') stOpen(false); });
   // Audit – the charges set on the LAN when it reached the LMS, initiated by the LSP; ▶ opens “Approved by -” / “Initiated by …”
   var MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var ds = d.gen.split('/'), n = +ds[0], ord = n + ([, 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
