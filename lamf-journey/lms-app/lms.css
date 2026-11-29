@@ -68,3 +68,12 @@ body { margin: 0; font-family: var(--font); color: var(--ink); background: #fff;
   .lg-card { padding: 30px 22px; }
   .lg-btn { margin-top: 56px; }
 }
+
+/* DISC-570: prototype-only bar on the login / OTP pages – Shriram Credit logo + yellow “Go to LOS →” CTA (hidden in the LMS PRD screenshots) */
+.lg-side { position: relative; }
+.lg-top { position: absolute; top: 24px; left: 32px; right: 32px; display: flex; align-items: center; justify-content: space-between; }
+.lg-logo { height: 44px; width: auto; display: block; }
+.lg-los { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 6px; background: #FFC700; color: #000;
+  font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.lg-los:hover { background: #F2BC00; }
+@media (max-width: 760px) { .lg-top { position: static; margin-bottom: 16px; } .lg-side { flex-direction: column; } }
