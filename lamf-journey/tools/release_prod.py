@@ -4,8 +4,8 @@
 The owner decides which modules go live. Production gets the current `dev` content for the released modules only;
 the held-back modules are left out of production (their pages are removed and their home CTAs hidden).
 
-Released now  : LOS journey, PRD (LOS PRD), Communications (customer + internal)
-Held back now : BRD, Calculator, Flowchart, LMS (LMS prototype, LMS screens, LMS PRD)
+Released now  : LOS journey, PRD (LOS PRD), Customer communications
+Held back now : BRD, Calculator, Flowchart, LMS (LMS prototype, LMS screens, LMS PRD), Internal communications
 
 Usage (from the repository root, on a clean checkout of the dev commit to release):
     python3 lamf-journey/tools/release_prod.py <dev-commit> <output-dir>
@@ -14,12 +14,13 @@ that no released page links to a removed one. Committing the result onto `main` 
 """
 import os, re, shutil, subprocess, sys
 
-HIDE = ["brd", "calc", "flowchart", "lms"]
+HIDE = ["brd", "calc", "flowchart", "lms", "internal"]
 # files / folders (relative to lamf-journey/) that belong to a held-back module
 REMOVE = {
     "brd": ["brd.html", "brd-*.html", "assets/img/brd"],
     "calc": ["calculator.html", "assets/calc.js"],
     "flowchart": ["flowchart.html", "flowchart-*.html", "assets/flow.js", "assets/flow.css"],
+    "internal": ["internal-communications.html", "internal"],   # DISC-577: production shows customer communications only
     "lms": ["lms.html", "lms-screens.html", "lms-access.html", "lms-app", "LMS_PRD.html", "prd-assets/lms", "assets/lms-lock.js"],
 }
 
