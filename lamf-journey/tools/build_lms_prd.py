@@ -602,6 +602,50 @@ MODULES = [
     },
   ],
  },
+ {
+  'title': 'Module 7 – Clients',
+  'screens': 'Clients list · Client page (details, Loans, Bank Details, KYC Documents, ≡ menu)',
+  'rows': [
+    {
+      'sl': '28', 'shot': img('l28-clients'),
+      'func': 'Ops user finding a client',
+      'desc': ('<p>Menu Clients. Every customer created through an LSP, with or without a loan.</p>'
+               + screen_content([('Top', '“Showing 1 - 10 items” · “Create new client” · “Search for client”'), ('Columns', '“Client ID” · “First Name” · “Last Name” · “PAN”'),
+                   ('Pager', '“Showing 1 - 10 items” · “10” · “rows/page” · ‹ ›')])),
+      'data': 'Client ID: first letter of the first name + 9 digits (e.g. R000000043)<br>First / Last Name: as captured (Last Name can be empty)<br>PAN',
+      'status': WIP,
+      'fields': [
+        (img('l28-top'), spec(Field_Name='Search for client', Field_Type='Text Field', Placeholder='Search for client', Action='Prototype: filters by Client ID, name or PAN while typing ' + pend('LP-15')), OK),
+        ('', spec(Field_Name='Create new client', Field_Type='CTA (Button)', Action='Opens client creation ' + pend('LP-15')), OK),
+        (states(('l28-pager', 'Page 1 (‹ grey)'), ('l28-pager2', 'Last page (› grey)')), spec(Field_Name='Pager', Field_Type='Arrows', Prefilled_Value='10 rows/page',
+            Action='‹ / › move between pages; grey on the first / last page.'), OK),
+        ('', spec(Field_Name='Client row', Field_Type='Link (row)', Action='Opens the client page (Sl. No 29).'), OK),
+      ],
+    },
+    {
+      'sl': '29', 'shot': img('l29-client'),
+      'func': 'Ops user viewing one client',
+      'desc': ('<p>Opened from the Clients list or the Client Name link on a loan. ← returns to the list.</p>'
+               + screen_content([('Header', 'photo (empty avatar when there is none) · client name · ≡'), ('≡ menu', '“Product configuration” · “Funding configuration”'),
+                   ('Details', '“Client Name” · “Client Id” · “Email Id” · “Contact Number” · “PAN” · “Date of Birth” · “Aadhaar Number” · “Father\'s Name” · “Mother\'s Name” · “Credit Score”'),
+                   ('Tabs', '“Loans” · “Bank Details” · “KYC Documents”'),
+                   ('Loans', '“No. of active loans” · “Total Sanctioned Amount” · “Total Outstanding Amount”; columns “LAN” · “Product Id” · “Status” · “Sanction Amount” · “Rate of Interest” · “Date Granted”'),
+                   ('Bank Details', '“S.no” · “Bank Name” · “Account Holder Name” · “Account Number” · “IFSC” · “Branch Name”'),
+                   ('Empty', '“No loan details found” · “No bank details found” · “No KYC Documents available”')])),
+      'data': 'Values not captured show “-”<br>Status: Draft / Active (link)<br>Date Granted: DD/MM/YYYY HH:MM:SS (“-” for a draft)<br>KYC Documents grouped by LAN',
+      'status': WIP,
+      'fields': [
+        (states(('l29-empty-loans', 'No loan'), ('l29-loans', 'With loans')), spec(Field_Name='Loans', Field_Type='Tab + table',
+            Action='Summary and one row per loan application of the client (Draft and Active), newest LAN first. Status (blue) opens the loan – Active → loan page (Sl. No 18); Draft → draft loan (not built yet).',
+            Note='UAT counts Draft rows in “No. of active loans”; which amounts make up Total Sanctioned / Outstanding ' + pend('LP-15')), OK),
+        (states(('l29-empty-bank', 'No bank'), ('l29-bank', 'With bank')), spec(Field_Name='Bank Details', Field_Type='Tab + table', Action='One row per bank account added in LOS.'), OK),
+        (states(('l29-empty-kyc', 'No documents'), ('l29-kyc', 'With documents')), spec(Field_Name='KYC Documents', Field_Type='Tab + cards',
+            Action='Grouped by LAN: photo_verification.png / .webm, profile.png, the e-Aadhaar and PAN PDFs and their “preview_…” copies; same cards (👁 / ↓) as the loan Documents tab. The original Aadhaar / PAN PDFs show no preview in UAT (file name on grey).'), OK),
+        (img('l29-menu'), spec(Field_Name='≡ menu', Field_Type='Menu', Action='Product configuration, Funding configuration – each opens its own screen ' + pend('LP-15')), OK),
+      ],
+    },
+  ],
+ },
 ]
 
 INT_COLUMNS = [('ID', 'Reference number'), ('Integration', 'Which system is affected'), ('Purpose', 'Why'), ('Trigger', 'When it happens'),
@@ -630,6 +674,7 @@ PENDING = [
  ('LP-12', 'Module 6', 'Sl. No 23 – what Part-A and Part-B each hold; why COLLATERAL RELEASE is charged at sanction; the Statement of Accounts / Holding Statements file format; when Foreclosure Statements is enabled.'),
  ('LP-13', 'Module 6', 'Sl. No 24 – 25 – what the ⓘ next to the liveness Location shows; the video card has no preview in UAT (shows its file name) – keep or fix?'),
  ('LP-14', 'Module 6', 'Sl. No 26 – 27 – other audit event types and who shows in “Approved by”; Notes: where an added note is shown, the message for an empty note, character limit.'),
+ ('LP-15', 'Module 7', 'Sl. No 28 – 29 – Search for client (what it matches), Create new client screen; does “No. of active loans” really count Draft loans; which loans make up Total Sanctioned / Outstanding; the Product / Funding configuration screens.'),
 ]
 COMPLETED = []
 TO_IMPLEMENT = []

@@ -136,6 +136,12 @@ const PROD = { code: 'LAMF20261103', name: 'TEST Product SCCL', desc: 'This is T
   await p.click('.lv-ah >> nth=10'); await el('#lv-au li >> nth=10', 'l26-open');
   await p.evaluate(() => localStorage.removeItem('lms-notes-SCCLMF20261100043')); await go('loan-view.html?lan=SCCLMF20261100043&tab=8'); await shot('l27-notes');
   await area('#lv-nt', 'l27-box', -10, -10, 420, 190); await p.fill('#lv-nt', 'Customer asked for the statement of accounts'); await p.click('#lv-nb'); await area('#lv-nt', 'l27-added', -10, -10, 700, 290);
+  await go('clients.html'); await shot('l28-clients'); await el('.cl-h', 'l28-top'); await el('.pager', 'l28-pager'); await p.click('#cl-next'); await el('.pager', 'l28-pager2');
+  await go('client-view.html?id=S000000061'); await el('.cv-p[data-p="0"]', 'l29-empty-loans');
+  await p.click('#cv-tabs [data-t="1"]'); await el('.cv-p[data-p="1"]', 'l29-empty-bank'); await p.click('#cv-tabs [data-t="2"]'); await el('.cv-p[data-p="2"]', 'l29-empty-kyc');
+  await go('client-view.html?id=R000000043'); await shot('l29-client'); await el('.cv-p[data-p="0"]', 'l29-loans');
+  await p.click('#cv-tabs [data-t="1"]'); await el('.cv-p[data-p="1"]', 'l29-bank'); await p.click('#cv-tabs [data-t="2"]'); await el('.cv-kg', 'l29-kyc');
+  await p.click('#cv-menu'); await area('#cv-menu', 'l29-menu', -240, -10, 280, 130);
   await b.close();
   console.log('LMS PRD shots:', fs.readdirSync(OUT).length);
 })();

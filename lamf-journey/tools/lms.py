@@ -30,6 +30,9 @@ LMS_SCREENS = [
     ("19) Loan page – Documents", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=6"),
     ("20) Loan page – Audit", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=7"),
     ("21) Loan page – Notes", "lms-app/loan-view.html?lan=SCCLMF20261100043&tab=8"),
+    ("22) Clients – list", "lms-app/clients.html"),
+    ("23) Client page – no loan", "lms-app/client-view.html?id=S000000061"),
+    ("24) Client page – with loans (Loans, Bank Details, KYC Documents)", "lms-app/client-view.html?id=R000000043"),
 ]
 
 
