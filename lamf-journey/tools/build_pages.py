@@ -1103,6 +1103,8 @@ def brd_body(home, back, b):
 # DISC-576: production release by module. LAMF_HIDE (e.g. "brd,calc,flowchart,lms") builds the site without those modules:
 # their home CTAs are left out (and, in the cloud copy, their content). Used only by tools/release_prod.py; dev builds show every module.
 HIDE = set(x.strip() for x in os.environ.get("LAMF_HIDE", "").split(",") if x.strip())
+# DISC-582: LAMF_OPEN (e.g. "journey,comms") – modules published without the access check (production: every module except the PRD)
+OPEN = set(x.strip() for x in os.environ.get("LAMF_OPEN", "").split(",") if x.strip())
 
 def home_body(home, prd, journey, comms, calc, internal, brd):
     # Communications opens a pop-up with Customer / Internal communications (DISC-269): a CSS :target pop-up, no script
@@ -1325,7 +1327,8 @@ CLOUD = """<!doctype html>
 <script>
   function route() {
     var name = decodeURIComponent(location.hash.replace(/^#/, ''));
-    var A = window.LAMF_ACCESS, need = function (m) { return !A || A.guard(m); };   // DISC-528 module-wise access per part
+    var OPEN = """ + _json.dumps(sorted(OPEN)) + """;   // DISC-582: modules open without the access check (production build)
+    var A = window.LAMF_ACCESS, need = function (m) { return !A || OPEN.indexOf(m) >= 0 || A.guard(m); };   // DISC-528 module-wise access per part
     var top = name.split('/')[0], mm = top === 'PRD' ? 'prd' : top === 'BRD' ? 'brd' : (top === 'INTERNAL' || top === 'COMMS') ? 'comms' : top === 'CALC' ? 'calc' : (top === 'SCREENS' || window.SCREEN_RENDER[name]) ? 'journey' : '';
     if (mm && !need(mm)) return;
     if (name.split('/')[0] === 'PRD' && window.PRD_HTML) {
