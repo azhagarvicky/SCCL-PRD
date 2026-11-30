@@ -6,7 +6,7 @@
 **System:** LOS – Customer Online Journey
 **Document Type:** Discussion & Decision Log
 **Status:** Living Document
-**Last Updated:** 30-11-2026 15:34 IST
+**Last Updated:** 30-11-2026 16:06 IST
 
 **Prototype location:** `LOCAL/lamf-journey/` (37 HTML screens + shared `assets/lamf.css`, `assets/lamf.js`)
 **Screenshot source:** `SCCL/LAMF/LOS/LOS/` (38 screenshots, UAT: `uatlamf.shriramcredit.in`)
@@ -620,6 +620,7 @@
 | DISC-585 | 30-11-2026 | lamf-journey/assets/access.js, tools/apply_access.py, tools/build_pages.py (access.js ?v=3 on every page), lms-app/*.html | Dev site only for the owner; other users (e.g. kuralamudhan.t@shriramcredit.in) on production only | Owner: kuralamudhan.t@shriramcredit.in must work only on production; on dev only the owner's mail ID must work | access.js: on the development site (…/SCCL-PRD/dev/) a sign-in is accepted only for the owner's mail ID (DEV_USERS); any other mail ID gets “This is the development site – access is only for the site owner. Please use the production site.” and an existing session of another user is sent back to the access page. Production is unchanged – the “Module Access” sheet decides (owner and Kuralamudhan T). Checked with the site served under /SCCL-PRD/dev/ and a production-like path: owner opens dev; Kuralamudhan blocked on dev (LOS and PRD, and at sign-in); Kuralamudhan opens production. access.js link version raised to v=3 so browsers load the new rule at once. | Completed |
 | DISC-586 | 30-11-2026 | lamf-journey/tools/build_pages.py, tools/release_prod.py; branch main | Production home page without the “Created by …” line | Owner: in production remove “Created by Azhagarsamy Subburaj. For any observation or clarification, please reach out to azhagarsamy.s@shriramcredit.in” from the index page | New LAMF_HIDE item “contact”: the home page (index.html and the cloud copy) is built without that line; release_prod.py hides it on production. Dev keeps the line. Other pages are not changed. Production re-released from the current dev commit. | Completed |
 | DISC-587 | 30-11-2026 | lamf-journey/tools/release_prod.py; branch main | Revoked DISC-586 – the “Created by …” line is back on the production home page | Owner: just revoke that | “contact” removed from the production HIDE list, so the production home page again shows “Created by Azhagarsamy Subburaj. For any observation or clarification, please reach out to azhagarsamy.s@shriramcredit.in”, as on dev. The build switch stays available. Production re-released from the current dev commit. | Completed |
+| DISC-588 | 30-11-2026 | lamf-journey/assets/access.js, tools/apply_access.py, tools/build_pages.py (access.js ?v=4), tools/release_prod.py | Dev home page (index.html) needs a sign-in | Owner: on dev the home page https://azhagarvicky.github.io/SCCL-PRD/dev/lamf-journey/index.html also needs access | index.html now loads the access check as module “home” (any signed-in user; on dev only the owner’s mail ID, DISC-585): without a sign-in it opens the access page “Home page – Access” and returns to the home page after sign-in. Production keeps the home page open (release_prod.py puts “home” in LAMF_OPEN); its module pages stay locked. Checked: dev not signed in → access page; owner → home; Kuralamudhan → blocked; production not signed in → home. | Completed |
 
 ---
 

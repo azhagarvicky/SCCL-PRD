@@ -57,7 +57,8 @@ GitHub is the only shared memory, so these rules apply to every session, local o
    it gets the current `dev` content of the released modules only – now **LOS journey, PRD (LOS PRD), Customer
    communications**; **BRD, Calculator, Flowchart, LMS, Internal communications** are held back (DISC-577). Production is **locked like dev** – mail ID +
    secret code on every module page (DISC-583, replaces DISC-582; LAMF_OPEN in release_prod.py is empty). The **dev site is only for the owner's
-   mail ID** (DEV_USERS in assets/access.js, DISC-585); other users from the sheet work on production only. Build it with `lamf-journey/tools/release_prod.py` (edit its HIDE /
+   mail ID** (DEV_USERS in assets/access.js, DISC-585); other users from the sheet work on production only. The dev home page also needs a sign-in
+   (DISC-588); the production home page stays open. Build it with `lamf-journey/tools/release_prod.py` (edit its HIDE /
    REMOVE lists when the owner releases another module) and commit the result onto `main`.
 
 ## 3. Project links

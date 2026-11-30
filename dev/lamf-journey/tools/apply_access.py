@@ -7,14 +7,15 @@ Module of each page:
   comms    communications.html, internal-communications.html, internal/*.html, new-mails.html, new-mails/*.html, mails/*.html
   calc     calculator.html
   lms      lms-screens.html, lms.html, lms-app/*.html
-  (open)   index.html (home), access.html, cloud.html (checks each part itself), admin.html
+  home     index.html – any signed-in user (DISC-588; open on production: release_prod.py puts 'home' in LAMF_OPEN)
+  (open)   access.html, cloud.html (checks each part itself), admin.html
 """
 import os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # DISC-582: modules published without the access check (LAMF_OPEN, set only by tools/release_prod.py for production)
 OPEN = set(x.strip() for x in os.environ.get('LAMF_OPEN', '').split(',') if x.strip())
-VER = 3
+VER = 4
 TAG = re.compile(r'<script src="(?:\.\./)?assets/access\.js[^"]*" data-m="[a-z]+"></script>\n?')
 
 
@@ -27,6 +28,8 @@ def module_of(rel):
         return 'lms'
     if d:
         return None
+    if name == 'index.html':   # DISC-588: the home page needs a sign-in too
+        return 'home'
     if name in ('SCCL_LAMF_LOS_PRD.html', 'LMS_PRD.html') or name.startswith('flowchart'):   # DISC-556 / 558 flowcharts under the PRD access
         return 'prd'
     if name == 'brd.html' or name.startswith('brd-'):
