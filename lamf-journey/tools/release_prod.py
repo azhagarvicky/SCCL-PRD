@@ -16,7 +16,7 @@ import os, re, shutil, subprocess, sys
 
 HIDE = ["brd", "calc", "flowchart", "lms", "internal"]
 # DISC-582: production is open – no mail ID / secret code check on any page except the PRD
-OPEN = ["journey", "comms", "brd", "calc", "lms"]
+OPEN = []   # DISC-583: production locked again – mail ID + secret code on every module page, as on dev (was open except the PRD, DISC-582)
 # files / folders (relative to lamf-journey/) that belong to a held-back module
 REMOVE = {
     "brd": ["brd.html", "brd-*.html", "assets/img/brd"],
