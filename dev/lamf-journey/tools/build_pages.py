@@ -1121,7 +1121,7 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             + ('' if "calc" in HIDE else f'<a class="home-cta" href="{calc}">Calculator →</a>')
             + ('' if "lms" in HIDE else '<a class="home-cta" href="lms-screens.html">LMS →</a>')
             + ('' if "flowchart" in HIDE else '<a class="home-cta" href="flowchart.html">Flowchart →</a>')   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
-            + '</div>' + CONTACT + '</main>'
+            + '</div>' + ('' if "contact" in HIDE else CONTACT) + '</main>'   # DISC-586: production home page without the “Created by …” line
             + ('' if "internal" in HIDE else
             '<div class="home-pop" id="comms-pop" role="dialog" aria-label="Communications"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
             '<div class="home-pop-box"><a class="home-pop-x" href="#" aria-label="Close">×</a><h2>Communications</h2>'

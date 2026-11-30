@@ -14,7 +14,7 @@ that no released page links to a removed one. Committing the result onto `main` 
 """
 import os, re, shutil, subprocess, sys
 
-HIDE = ["brd", "calc", "flowchart", "lms", "internal"]
+HIDE = ["brd", "calc", "flowchart", "lms", "internal", "contact"]   # "contact": no “Created by … reach out to …” line on the home page (DISC-586)
 # DISC-582: production is open – no mail ID / secret code check on any page except the PRD
 OPEN = []   # DISC-583: production locked again – mail ID + secret code on every module page, as on dev (was open except the PRD, DISC-582)
 # files / folders (relative to lamf-journey/) that belong to a held-back module
@@ -41,7 +41,7 @@ def main():
     import glob
     removed = []
     for mod in HIDE:
-        for pat in REMOVE[mod]:
+        for pat in REMOVE.get(mod, []):
             for p in glob.glob(os.path.join(lj, pat)):
                 removed.append(os.path.relpath(p, lj))
                 shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
