@@ -1653,3 +1653,13 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 .m-otp .resend .link-yellow { font-weight: 400; }
 .m-otp .chk { font-size: 14px; }
 .m-otp .m-foot .btn { height: 46px; }
+
+/* DISC-580: loan offer scenario pop-up – two groups; the product group is greyed when Not eligible is picked */
+.bre-mock-ov .sc-list { margin: 16px 0 6px; }
+.bre-mock-ov .sc-prod { margin-bottom: 22px; }
+.sc-prod.sc-off { opacity: .45; }
+.sc-prod.sc-off .sc-card { cursor: not-allowed; }
+
+/* DISC-581: not-eligible red tag at the top of the product card (minimum credit limit / age), as the UAT */
+.offer-err { background: #FDECEC; color: #D62C2C; text-align: center; font-size: 14.5px; padding: 13px 16px; border-radius: 9px 9px 0 0; }
+.offer.offer-ne .offer-in { padding-bottom: 20px; }

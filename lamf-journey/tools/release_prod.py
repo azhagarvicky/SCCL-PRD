@@ -15,6 +15,8 @@ that no released page links to a removed one. Committing the result onto `main` 
 import os, re, shutil, subprocess, sys
 
 HIDE = ["brd", "calc", "flowchart", "lms", "internal"]
+# DISC-582: production is open – no mail ID / secret code check on any page except the PRD
+OPEN = ["journey", "comms", "brd", "calc", "lms"]
 # files / folders (relative to lamf-journey/) that belong to a held-back module
 REMOVE = {
     "brd": ["brd.html", "brd-*.html", "assets/img/brd"],
@@ -33,7 +35,7 @@ def main():
     commit, out = sys.argv[1], os.path.abspath(sys.argv[2])
     run(["git", "worktree", "add", "--detach", out, commit], cwd=".")
     lj = os.path.join(out, "lamf-journey")
-    env = dict(os.environ, LAMF_HIDE=",".join(HIDE))
+    env = dict(os.environ, LAMF_HIDE=",".join(HIDE), LAMF_OPEN=",".join(OPEN))
     run([sys.executable, "tools/build_pages.py"], cwd=lj, env=env)
     run([sys.executable, "tools/build_prd.py"], cwd=lj, env=env)
     import glob
