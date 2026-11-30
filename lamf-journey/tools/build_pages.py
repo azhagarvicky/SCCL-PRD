@@ -1218,7 +1218,7 @@ SITE_ACCESS = (LOGO.format(home="index.html") + '<main class="lk"><h1 id="ac-h">
               'i.type=i.type===\'password\'?\'text\':\'password\';this.textContent=i.type===\'password\'?\'👁\':\'🙈\';">👁</button></div>'
               '<p class="lk-err" id="lk-err" role="alert"></p><button type="submit" id="lk-go" disabled>Continue</button></form>'
               '<p class="lk-no" id="ac-no" hidden></p></main>'
-              '<script src="assets/access.js?v=2"></script><script>(function(){'
+              '<script src="assets/access.js?v=3"></script><script>(function(){'
               'var A=window.LAMF_ACCESS,P=new URLSearchParams(location.search),md=P.get("m")||"",q=P.get("next")||"",nx="index.html";'
               'try{var u=q&&new URL(q,location.href);if(u&&u.origin===location.origin&&/\/lamf-journey\//.test(u.pathname)&&!/\/access\.html/.test(u.pathname))nx=u.href;}catch(e){}'
               'var nm=A.names[md]||"";if(nm){document.getElementById("ac-h").textContent=nm+" – Access";document.title="LAMF – "+nm+" – Access";}'
@@ -1302,7 +1302,7 @@ CLOUD = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LAMF Online Journey</title>
-<script src="assets/access.js?v=2"></script>
+<script src="assets/access.js?v=3"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
