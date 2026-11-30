@@ -28,6 +28,9 @@ PAGES = {
  "12.1.3) How is it calculated_Non Eligible Portfolio": "LAMF.render(LAMF.T.calc('ne'))",
  "12.2) Curated offers page for dorpoff view": "LAMF.render(LAMF.T.curated({dropoff:true}))",
  "12.2) Refresh portfolio": f"LAMF.render(LAMF.withModal({CUR75}, LAMF.T.refreshModal()))",
+ "12.3) Curated Offers Page Credit line": f"LAMF.render({CUR})",   # DISC-580: Credit line copy of 12
+ "12.4) Curated Offers Page Not eligible minimum credit limit": "LAMF.render(LAMF.T.curated({minLimit:true}))",   # DISC-581
+ "12.5) Curated Offers Page Not eligible age": f"LAMF.render({CUR})",   # DISC-581: age message forced by lamf.js on this screen
  "13.1) Mutual Fund Selection Location access": f"LAMF.render({SEL} + LAMF.T.locationPopup(), {{bodyClass:'scrolled-bottom'}})",
  "13.2) Mutual Fund Selection Page": f"LAMF.render({SEL})",
  "13.3) Mutual Fund Selection page if location disabled": "LAMF.render(LAMF.T.selection(Object.assign({ctaDisabled:true}, LAMF.SEL_DEFAULT)) + '<div class=\"overlay\" style=\"background:rgba(40,40,40,.4)\"></div>' + LAMF.T.locationToast(), {bodyClass:'scrolled-bottom'})",
@@ -1100,6 +1103,8 @@ def brd_body(home, back, b):
 # DISC-576: production release by module. LAMF_HIDE (e.g. "brd,calc,flowchart,lms") builds the site without those modules:
 # their home CTAs are left out (and, in the cloud copy, their content). Used only by tools/release_prod.py; dev builds show every module.
 HIDE = set(x.strip() for x in os.environ.get("LAMF_HIDE", "").split(",") if x.strip())
+# DISC-582: LAMF_OPEN (e.g. "journey,comms") – modules published without the access check (production: every module except the PRD)
+OPEN = set(x.strip() for x in os.environ.get("LAMF_OPEN", "").split(",") if x.strip())
 
 def home_body(home, prd, journey, comms, calc, internal, brd):
     # Communications opens a pop-up with Customer / Internal communications (DISC-269): a CSS :target pop-up, no script
@@ -1111,7 +1116,7 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             '<div class="home-ctas">'
             + (f'<a class="home-cta" href="{prd}">Open the PRD document →</a>' if "lms" in HIDE else '<a class="home-cta" href="#prd-pop">Open the PRD document →</a>')   # DISC-535: pop-up with LOS PRD / LMS PRD
             + ('' if "brd" in HIDE else f'<a class="home-cta" href="{brd}">Open BRD document →</a>')
-            + '<a class="home-cta" href="#los-pop">LOS →</a>'   # DISC-531 renamed from "Start the LAMF journey"; DISC-571: opens the product type pop-up
+            + f'<a class="home-cta" href="{journey}">LOS →</a>'   # DISC-531 renamed from "Start the LAMF journey"; DISC-578: opens the journey directly again (DISC-571 product type pop-up removed)
             + (f'<a class="home-cta" href="{comms}">Communications →</a>' if "internal" in HIDE else '<a class="home-cta" href="#comms-pop">Communications →</a>')   # DISC-577: production – customer communications only
             + ('' if "calc" in HIDE else f'<a class="home-cta" href="{calc}">Calculator →</a>')
             + ('' if "lms" in HIDE else '<a class="home-cta" href="lms-screens.html">LMS →</a>')
@@ -1123,14 +1128,6 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             '<p>Choose the communications to open.</p><div class="home-pop-ctas">'
             f'<a class="home-cta" href="{comms}">Customer communications →</a>'
             f'<a class="home-cta" href="{internal}">Internal communications →</a></div></div></div>')
-            # DISC-571: LOS → product type pop-up. The current journey is the Multiple disbursement journey; Credit line and
-            # Single disbursement have no journey defined yet → LOS Work in progress page
-            + '<div class="home-pop" id="los-pop" role="dialog" aria-label="LOS product type"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
-            '<div class="home-pop-box"><a class="home-pop-x" href="#" aria-label="Close">×</a><h2>LOS – product type</h2>'
-            '<p>Choose the product type to open its journey.</p><div class="home-pop-ctas">'
-            '<a class="home-cta" href="wip.html?p=Credit%20line&amp;s=LOS%20%E2%80%93%20product%20type">Credit line →</a>'
-            '<a class="home-cta" href="wip.html?p=Single%20disbursement&amp;s=LOS%20%E2%80%93%20product%20type">Single disbursement →</a>'
-            f'<a class="home-cta" href="{journey}">Multiple disbursement →</a></div></div></div>'
             + ('' if "lms" in HIDE else   # DISC-576: no PRD pop-up when the LMS (and its PRD) is held back
             '<div class="home-pop" id="prd-pop" role="dialog" aria-label="PRD documents"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
             '<div class="home-pop-box"><a class="home-pop-x" href="#" aria-label="Close">×</a><h2>PRD documents</h2>'
@@ -1330,7 +1327,8 @@ CLOUD = """<!doctype html>
 <script>
   function route() {
     var name = decodeURIComponent(location.hash.replace(/^#/, ''));
-    var A = window.LAMF_ACCESS, need = function (m) { return !A || A.guard(m); };   // DISC-528 module-wise access per part
+    var OPEN = """ + _json.dumps(sorted(OPEN)) + """;   // DISC-582: modules open without the access check (production build)
+    var A = window.LAMF_ACCESS, need = function (m) { return !A || OPEN.indexOf(m) >= 0 || A.guard(m); };   // DISC-528 module-wise access per part
     var top = name.split('/')[0], mm = top === 'PRD' ? 'prd' : top === 'BRD' ? 'brd' : (top === 'INTERNAL' || top === 'COMMS') ? 'comms' : top === 'CALC' ? 'calc' : (top === 'SCREENS' || window.SCREEN_RENDER[name]) ? 'journey' : '';
     if (mm && !need(mm)) return;
     if (name.split('/')[0] === 'PRD' && window.PRD_HTML) {
@@ -1349,8 +1347,7 @@ CLOUD = """<!doctype html>
     if (name === 'COMMS') { LAMF.render(window.COMMS_HTML, { bodyClass: 'page-screens' }); document.body.classList.add('page-comms'); return; }
     LAMF.render(window.HOME_HTML, { bodyClass: 'page-home' });
     if (name === 'comms-pop' && document.getElementById('comms-pop')) document.getElementById('comms-pop').classList.add('open');
-    if (name === 'prd-pop' && document.getElementById('prd-pop')) document.getElementById('prd-pop').classList.add('open');
-    if (name === 'los-pop') document.getElementById('los-pop').classList.add('open');   // DISC-571   // DISC-535   // Communications pop-up (DISC-269)
+    if (name === 'prd-pop' && document.getElementById('prd-pop')) document.getElementById('prd-pop').classList.add('open');   // DISC-535   // Communications pop-up (DISC-269)
   }
   window.addEventListener('hashchange', route);
   route();
