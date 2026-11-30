@@ -12,6 +12,8 @@ Module of each page:
 import os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# DISC-582: modules published without the access check (LAMF_OPEN, set only by tools/release_prod.py for production)
+OPEN = set(x.strip() for x in os.environ.get('LAMF_OPEN', '').split(',') if x.strip())
 VER = 2
 TAG = re.compile(r'<script src="(?:\.\./)?assets/access\.js[^"]*" data-m="[a-z]+"></script>\n?')
 
@@ -51,6 +53,8 @@ def apply():
                 continue
             rel = f if rel_dir == '.' else os.path.join(rel_dir, f)
             m = module_of(rel)
+            if m in OPEN:
+                m = None
             p = os.path.join(dp, f)
             s = open(p, encoding='utf-8').read()
             t = TAG.sub('', s)
