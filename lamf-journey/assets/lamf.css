@@ -1672,3 +1672,8 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 .ic-st-available { background: #E6F6EC; color: #0A7A3A; }
 .ic-st-not-available { background: #FDECEC; color: #C0392B; }
 .ic-st-parked-with-dev { background: #FFF3D6; color: #9A6200; }
+
+/* DISC-592: “Go to LMS →” on 24 Your Loans (prototype only) */
+.yl-h1 { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.yl-lms { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; border-radius: 6px; background: #FFC700; color: #000; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.yl-lms:hover { background: #F2BC00; }

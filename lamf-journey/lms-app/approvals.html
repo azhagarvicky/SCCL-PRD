@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lms.css?v=12">
-<link rel="stylesheet" href="app.css?v=53">
+<link rel="stylesheet" href="app.css?v=54">
 </head>
 <body class="app">
 <aside class="sb" id="sb">
@@ -28,7 +28,7 @@
     <div class="sb-grp">
       <span class="sb-i sb-p"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="3.2" height="6" rx="1"/><path d="M5.2 14.2h3.3c1.3 0 2.2-1.4 3.8-1.4h2.4a1.2 1.2 0 0 1 0 2.4h-3.2"/><path d="M5.2 18.6h8.6c.9 0 1.6-.3 2.3-.8l3.6-3a1.2 1.2 0 0 0-1.5-1.8l-3 2.1"/><circle cx="15.2" cy="5.6" r="2.3"/><circle cx="18.6" cy="7.9" r="2.3"/></svg><span>Loans</span></span>
       <a class="sb-s" href="loans-active.html">Active</a><a class="sb-s" href="#" data-todo="Loans – Inactive">Inactive</a>
-      <a class="sb-s" href="loans-draft.html">Draft</a><a class="sb-s" href="#" data-todo="Loans – Submitted">Submitted</a>
+      <a class="sb-s" href="loans-draft.html">Draft</a><a class="sb-s" href="loans-submitted.html">Submitted</a>
       <a class="sb-s" href="#" data-todo="Loans – Closed">Closed</a><a class="sb-s" href="#" data-todo="Loans – Rejected">Rejected</a>
     </div>
     <a class="sb-i" href="#" data-todo="Collaterals"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5z" fill="currentColor"/><path d="M9 12.5h6M9 15.5h6"/></svg><span>Collaterals</span></a>
@@ -54,6 +54,7 @@
 <div class="toast" id="ap-toast" role="status" hidden><svg viewBox="0 0 24 24"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.6-.9 2.9.9 2.9-2.5 1.6-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9L3.2 15.9l.9-2.9-.9-2.9 2.5-1.6.9-2.9 3 .2z"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Approved successfully</div>
 <script src="shell.js?v=2"></script>
 <script src="product-data.js?v=7"></script>
+<script src="draft-data.js?v=2"></script>
 <script>
 (function () {   // Approvals (DISC-521): every product sent for approval (In Review) is a change request here.
   // My Pending Approvals – requests made by someone else (the maker cannot check own request); All Approvals – every request.
@@ -65,9 +66,16 @@
     $('ap-h').textContent = t === 'my' ? 'My Pending Approvals' : 'All Approvals';
     var base = t === 'my' ? reqs.filter(function (x) { return x.maker !== me && LMS_PROD.role() !== 'Maker'; }) : reqs;   // DISC-526: only Checker / Admin have pending approvals
     var on = [].map.call(document.querySelectorAll('#ct-dd input[value]:checked'), function (c) { return c.value; });
-    var l = base.filter(function (x) { return on.indexOf('Product creation') >= 0; });   // DISC-530: Change Type filter (every request here is a Product creation)
-    $('ap-empty').hidden = !!base.length; $('ap-wrap').hidden = !base.length;
-    $('ap-rows').innerHTML = l.map(function (x) {
+    // DISC-592: every LAN submitted on LOS 23 is a “Loan account opening” request (pending for Ops_L2 / Ops_L3 / Admin – not a Maker)
+    var loans = LMS_DRAFT.submitted().filter(function () { return t !== 'my' || LMS_PROD.role() !== 'Maker'; });
+    var lr = on.indexOf('Loan account opening') >= 0 ? loans : [];
+    var l = base.filter(function (x) { return on.indexOf('Product creation') >= 0; });   // DISC-530: Change Type filter
+    $('ap-empty').hidden = !!(base.length + loans.length); $('ap-wrap').hidden = !(base.length + loans.length);
+    $('ap-rows').innerHTML = lr.map(function (d) {
+      return '<tr><td>' + esc(d.subDate + ', ' + d.subAt) + '</td><td><a class="ap-lk" href="draft-view.html?lan=' + encodeURIComponent(d.lan) + '">Loan account opening</a></td>' +
+        '<td><div class="ap-d"><span class="apv-c g">LAN</span><span class="apv-c">' + esc(d.lan) + '</span></div><div class="ap-d"><span class="apv-c g">Client</span><span class="apv-c">' + esc(d.client.name.toUpperCase()) + '</span></div></td>' +
+        '<td><span class="ap-r">Ops_L2</span><span class="ap-r">Ops_L3</span><span class="ap-r">Admin</span></td><td>SCCL LOS</td></tr>';
+    }).join('') + l.map(function (x) {
       return '<tr><td>' + esc(x.on) + '</td><td><a class="ap-lk" href="product-view.html?code=' + encodeURIComponent(x.code) + '">Product creation</a></td>' +
         '<td><div class="ap-d"><span class="apv-c g">Product</span><span class="apv-c">' + esc(x.name) + '</span></div><div class="ap-d"><span class="apv-c g">ID</span><span class="apv-c">' + esc(x.code) + '</span></div></td>' +
         '<td><span class="ap-r">Ops_L2</span><span class="ap-r">Ops_L3</span><span class="ap-r">Admin</span><span class="ap-r">UpdateProductCreationTasks</span></td>' +

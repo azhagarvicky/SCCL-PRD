@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lms.css?v=12">
-<link rel="stylesheet" href="app.css?v=53">
+<link rel="stylesheet" href="app.css?v=54">
 </head>
 <body class="app">
 <aside class="sb" id="sb">
@@ -28,7 +28,7 @@
     <div class="sb-grp">
       <span class="sb-i sb-p"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="3.2" height="6" rx="1"/><path d="M5.2 14.2h3.3c1.3 0 2.2-1.4 3.8-1.4h2.4a1.2 1.2 0 0 1 0 2.4h-3.2"/><path d="M5.2 18.6h8.6c.9 0 1.6-.3 2.3-.8l3.6-3a1.2 1.2 0 0 0-1.5-1.8l-3 2.1"/><circle cx="15.2" cy="5.6" r="2.3"/><circle cx="18.6" cy="7.9" r="2.3"/></svg><span>Loans</span></span>
       <a class="sb-s" href="loans-active.html">Active</a><a class="sb-s" href="#" data-todo="Loans – Inactive">Inactive</a>
-      <a class="sb-s on" href="loans-draft.html" aria-current="page">Draft</a><a class="sb-s" href="#" data-todo="Loans – Submitted">Submitted</a>
+      <a class="sb-s on" href="loans-draft.html" aria-current="page">Draft</a><a class="sb-s" href="loans-submitted.html">Submitted</a>
       <a class="sb-s" href="#" data-todo="Loans – Closed">Closed</a><a class="sb-s" href="#" data-todo="Loans – Rejected">Rejected</a>
     </div>
     <a class="sb-i" href="#" data-todo="Collaterals"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5z" fill="currentColor"/><path d="M9 12.5h6M9 15.5h6"/></svg><span>Collaterals</span></a>
@@ -80,7 +80,7 @@
     <div class="lv-tip" id="lv-tip" role="tooltip" hidden></div>
   </main>
 </div>
-<script src="draft-data.js?v=1"></script>
+<script src="draft-data.js?v=2"></script>
 <script>
 (function () {   // DISC-574: DRAFT loan page – only what the LOS has pushed by Continue on 14 Application Summary; the rest is “-” / empty
   var $ = function (id) { return document.getElementById(id); };
@@ -112,7 +112,7 @@
     cell('Repayments', D, 'dv-gr') + cell('Deduction Date', d.ded) + cell('Repayment Type', d.rep) + cell('Disbursement Type', d.disb) +
     cell('Rate of Interest', d.roi) + cell('Processing Fee', D + ' ' + INFO.replace('TIP', 'Fee: - | GST: -')) + cell('Tenure', D) +
     cell('Product Name', '<a class="lv-a" href="product-view.html?code=' + encodeURIComponent(d.product) + '" data-newtab="1" title="Opens the product page in a new tab">' + esc(d.productName || d.product) + '</a>') +
-    cell('Application Start Date', d.gen) + cell('Application Submitted Date', D) + cell('Loan Start Date', D) + cell('Loan End Date', D);
+    cell('Application Start Date', d.gen) + cell('Application Submitted Date', d.subDate || D) + cell('Loan Start Date', D) + cell('Loan End Date', D);
   var cc = function (l) { return '<div><span>' + l + '</span><b class="lv-ln">Collected: ₹0</b><b class="lv-ln">Due: ₹0</b><b class="lv-ln">Overdue: ₹0</b></div>'; };
   $('lv-coll').innerHTML = cc('Interest') + cc('Principal') + cc('Charges');
   $('lv-cli').innerHTML = cell('Client Name', '<a class="lv-a" href="client-view.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.name.toUpperCase()) + '</a>') + cell('PAN', c.pan) +
@@ -133,7 +133,15 @@
   var z2 = function (v) { return (v < 10 ? '0' : '') + v; }, ts = d.at.split(':'), kycAt = new Date(2000, 0, 1, +ts[0], +ts[1], +ts[2] + 1);
   var kycTime = d.gen.replace(/\//g, '-') + ' ' + z2(kycAt.getHours()) + ':' + z2(kycAt.getMinutes()) + ':' + z2(kycAt.getSeconds());
   var ST = [['Basic details', 'Pending', '-'], ['KYC details', 'In Progress', kycTime], ['Pledging of funds', 'Pending', '-'], ['Agreement signing', 'Pending', '-'], ['Mandate setup', 'Pending', '-']];
-  $('dv-st').innerHTML = ST.map(function (r) { return '<div class="dv-sr"><span>' + r[0] + '</span><i class="' + (r[1] === 'Pending' ? 'st-p' : 'st-i') + '">' + r[1] + '</i><span>' + r[2] + '</span></div>'; }).join('');
+  var sub = LMS_DRAFT.status(d) === 'Submitted';   // DISC-592: SUBMITTED on LOS 23 – every stage Completed (assumption until the UAT screenshot)
+  if (sub) { var subTime = d.subDate.replace(/\//g, '-') + ' ' + d.subAt; ST = ST.map(function (r) { return [r[0], 'Completed', subTime]; }); }
+  $('dv-st').innerHTML = ST.map(function (r) { return '<div class="dv-sr"><span>' + r[0] + '</span><i class="' + (r[1] === 'Pending' ? 'st-p' : r[1] === 'Completed' ? 'st-c' : 'st-i') + '">' + r[1] + '</i><span>' + r[2] + '</span></div>'; }).join('');
+  if (sub) {   // DISC-592: status pill, menu and back link follow Loans → Submitted
+    document.querySelector('.lv-h .pill, h1 + .pill').textContent = 'Submitted';
+    document.querySelector('.lv-back').href = 'loans-submitted.html';
+    var sd = document.querySelector('.sb-s[href="loans-draft.html"]'), ss = document.querySelector('.sb-s[href="loans-submitted.html"]');
+    sd.classList.remove('on'); sd.removeAttribute('aria-current'); ss.classList.add('on'); ss.setAttribute('aria-current', 'page');
+  }
   var vs = $('dv-vs'), st = $('dv-st'), stOpen = function (on) { st.hidden = !on; vs.setAttribute('aria-expanded', on); };
   vs.addEventListener('click', function (e) { e.stopPropagation(); stOpen(st.hidden); });
   document.addEventListener('click', function (e) { if (!st.contains(e.target)) stOpen(false); });
