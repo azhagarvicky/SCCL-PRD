@@ -51,6 +51,7 @@
     '13.5) Mutual Fund Selection page loan amount edit',
     '13.6) Mutual Fund Selection page loan amount edit as fund wise',
     '14) Loan Application Summary',
+    '14.1) Loan Application Summary Credit line',   // DISC-594: Credit line product – Application details as the UAT (01-12-2026)
     '16.1) KYC Verification Page',
     '16.2) KYC Verification Page view details popup',
     '16.3) KYC Verification Page Email verification popup',
@@ -614,6 +615,31 @@
         <div class="kv"><span class="g">Lien Removal Charges ${i()}</span><span>${rs('118')}</span></div>
         <h3>Repayment details</h3>
         <div class="kv"><span class="g">Interest autopay</span><span>5th of every month</span></div>
+      </div>
+      <div style="height:30px"></div>
+    </main>
+    <div class="cta-bar"><button class="btn btn-primary" style="width:178px" data-cta="continue">Continue</button></div>`;
+
+  /* 14.1 Summary – Credit line product (DISC-594, UAT 01-12-2026).
+     Differences from 14: Disbursement Type “Line of Credit”; Tenure drop-down 12 – 72; one “Processing Fee*” row
+     (₹ 4,000 + GST) with the note that it already covers Lien Marking, Lien Removal and Stamp Duty – so no separate
+     “Charges” block; and a “Due Date” row instead of the “Repayment details” block. Values are the UAT ones. */
+  const CL_SUM = { loan: '4,00,000', pledge: '5,33,333.33', rate: '11% p.a', mi: '3,666.8', pf: '4,000',
+    months: [12, 24, 36, 48, 60, 72], tenure: 36, due: '5th of every month' };
+  T.summaryCl = () => `
+    <div class="sticky-top">${header('app')}${stepper(1)}</div>
+    <main class="wrap sum-page">
+      <a class="back" data-cta="back">${ICON.back}Back</a>
+      <div class="wrap-840 sum">
+        <h3>Application details</h3>
+        <div class="sum-box"><div><span>Loan amount</span><b>${rs(CL_SUM.loan)}</b></div><div style="text-align:right"><span>Pledge Value</span><b>${rs(CL_SUM.pledge)}</b></div></div>
+        <div class="kv big"><b>Tenure (in months)</b><span class="sum-sel"><select aria-label="Tenure in months">${CL_SUM.months.map((m) => `<option${m === CL_SUM.tenure ? ' selected' : ''}>${m}</option>`).join('')}</select></span></div>
+        <div class="kv big"><b>Disbursement Type</b><span>Line of Credit</span></div>
+        <div class="kv big"><b>Repayment Type</b><span>Interest Only</span></div>
+        <div class="sum-2"><div><span>Interest Rate ${i()}</span><em>${CL_SUM.rate}</em></div><div><span>Monthly Interest ${i()}</span><em>${rs(CL_SUM.mi)}</em></div></div>
+        <div class="kv big"><b>Processing Fee*</b><em>${rs(CL_SUM.pf)} + GST</em></div>
+        <p class="sum-pf-note">*One-time processing fee, inclusive of Lien Marking, Lien Removal, Stamp Duty</p>
+        <div class="kv big"><b>Due Date</b><span>${CL_SUM.due}</span></div>
       </div>
       <div style="height:30px"></div>
     </main>
@@ -1750,7 +1776,7 @@
 
   // Screens 13 – 16.5.9 navigation (DISC-168): CTA → next screen; DigiLocker hand-back screens advance on their own.
   const S13 = { loc: '13.1) Mutual Fund Selection Location access', sel: '13.2) Mutual Fund Selection Page', off: '13.3) Mutual Fund Selection page if location disabled',
-    sum: '14) Loan Application Summary', kyc: '16.1) KYC Verification Page', det: '16.2) KYC Verification Page view details popup', em: '16.3) KYC Verification Page Email verification popup',
+    sum: '14) Loan Application Summary', sumCl: '14.1) Loan Application Summary Credit line', kyc: '16.1) KYC Verification Page', det: '16.2) KYC Verification Page view details popup', em: '16.3) KYC Verification Page Email verification popup',
     emOk: '16.4) KYC Verification Page email verification completed', dg1: '16.5.1) KYC Verification Page Aadhar verification', dg2: '16.5.2) KYC Verification Page Aadhar verification Enter aadhar',
     dg3: '16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP', dg4: '16.5.4) KYC Verification Page Aadhar verification Enter PIN', dg5: '16.5.5) KYC Verification Page Aadhar verification Fetching',
     dg6: '16.5.6) KYC Verification Page Aadhar verification process done in digilocker yet to redirect to los', dg7: '16.5.7) KYC Verification Page Aadhar verification process done in digilocker  to los auto redirection',
@@ -1763,6 +1789,7 @@
     ['13.5) Mutual Fund Selection page loan amount edit']: { 'update-loan': S13.sel, 'continue-to-apply': S13.sum, back: CO },
     ['13.6) Mutual Fund Selection page loan amount edit as fund wise']: { 'continue-to-apply': S13.sum, back: CO },
     [S13.sum]: { continue: S13.kyc, back: S13.sel },
+    [S13.sumCl]: { continue: S13.kyc, back: S13.sel },   // DISC-594: Credit line summary
     [S13.kyc]: { 'view-details': S13.det, 'verify-email': S13.em, back: S13.sum },
     [S13.det]: { close: S13.kyc, back: S13.sum },
     [S13.emOk]: { 'start-kyc': S13.dg1, 'view-details': S13.det, back: S13.sum },
@@ -1782,6 +1809,17 @@
       });
     };
   });
+  // DISC-594: on the Credit line journey (product chosen in the scenario pop-up after 11) the Mutual Fund Selection screens
+  // continue to 14.1) Loan Application Summary Credit line instead of 14. Wrapped after the NAV wiring above, so this binding wins.
+  [S13.sel, '13.5) Mutual Fund Selection page loan amount edit', '13.6) Mutual Fund Selection page loan amount edit as fund wise'].forEach((scr) => {
+    const prev = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => {
+      if (prev) prev();
+      if (store.get('lamf.product') !== 'cl') return;
+      document.querySelectorAll('[data-cta="continue-to-apply"]').forEach((el) => { el.onclick = (e) => { e.preventDefault(); go(S13.sumCl); }; });
+    };
+  });
+
   { const prev09 = BEHAVIOUR['09) MF Central to LOS Fetching Mutual Fund Portfolio Page'];   // DISC-574: portfolio fetched → client created in the LMS
     BEHAVIOUR['09) MF Central to LOS Fetching Mutual Fund Portfolio Page'] = () => { pushClientToLms(); if (prev09) prev09(); }; }
   // DISC-592: 23 Application submitted → the LAN moves from DRAFT to SUBMITTED in the LMS (Loans → Submitted, Approvals → Loan account opening)
@@ -1793,8 +1831,10 @@
     list.forEach((d) => { if (d.lan === lan && d.status !== 'Submitted') { d.status = 'Submitted'; d.subDate = z(w.getDate()) + '/' + z(w.getMonth() + 1) + '/' + w.getFullYear(); d.subAt = z(w.getHours()) + ':' + z(w.getMinutes()) + ':' + z(w.getSeconds()); } });
     store.set('lms-los-drafts', list);
   };
-  { const prevSum = BEHAVIOUR[S13.sum];   // DISC-574: Continue on the Application Summary pushes the LAN to the LMS as a DRAFT
-    BEHAVIOUR[S13.sum] = () => { prevSum(); document.querySelectorAll('[data-cta="continue"]').forEach((el) => el.addEventListener('click', pushDraftToLms, true)); }; }
+  [S13.sum, S13.sumCl].forEach((scr) => {   // DISC-574: Continue on the Application Summary pushes the LAN to the LMS as a DRAFT (DISC-594: also 14.1)
+    const prevSum = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => { if (prevSum) prevSum(); document.querySelectorAll('[data-cta="continue"]').forEach((el) => el.addEventListener('click', pushDraftToLms, true)); };
+  });
   AUTO.forEach(([from, to, ms]) => { const prev = BEHAVIOUR[from]; BEHAVIOUR[from] = () => { if (prev) prev(); TIMERS.push(setTimeout(() => go(to), ms)); }; });
 
   // Screens 16.6 – 24 (DISC-171): Photo → Bank → Customer details → Pledging → Agreement & E-Mandate → Submitted → Your loans.
