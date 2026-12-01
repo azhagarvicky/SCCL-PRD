@@ -1663,3 +1663,6 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 /* DISC-581: not-eligible red tag at the top of the product card (minimum credit limit / age), as the UAT */
 .offer-err { background: #FDECEC; color: #D62C2C; text-align: center; font-size: 14.5px; padding: 13px 16px; border-radius: 9px 9px 0 0; }
 .offer.offer-ne .offer-in { padding-bottom: 20px; }
+
+/* DISC-589: no product card (expired / not mapped) – the empty space before Total Portfolio Value, as the UAT */
+.offers.offers-none { min-height: 64px; }

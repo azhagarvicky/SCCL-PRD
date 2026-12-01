@@ -31,6 +31,7 @@ PAGES = {
  "12.3) Curated Offers Page Credit line": f"LAMF.render({CUR})",   # DISC-580: Credit line copy of 12
  "12.4) Curated Offers Page Not eligible minimum credit limit": "LAMF.render(LAMF.T.curated({minLimit:true}))",   # DISC-581
  "12.5) Curated Offers Page Not eligible age": f"LAMF.render({CUR})",   # DISC-581: age message forced by lamf.js on this screen
+ "12.6) Curated Offers Page No product": "LAMF.render(LAMF.T.curated({noProduct:true}))",   # DISC-589
  "13.1) Mutual Fund Selection Location access": f"LAMF.render({SEL} + LAMF.T.locationPopup(), {{bodyClass:'scrolled-bottom'}})",
  "13.2) Mutual Fund Selection Page": f"LAMF.render({SEL})",
  "13.3) Mutual Fund Selection page if location disabled": "LAMF.render(LAMF.T.selection(Object.assign({ctaDisabled:true}, LAMF.SEL_DEFAULT)) + '<div class=\"overlay\" style=\"background:rgba(40,40,40,.4)\"></div>' + LAMF.T.locationToast(), {bodyClass:'scrolled-bottom'})",
