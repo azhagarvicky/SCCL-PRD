@@ -1803,7 +1803,8 @@ table.axd-cg td.today .axd-day { background: #97144d; color: #fff; }
 .bk-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); gap: 12px; max-width: 600px; }
 .bk-app { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 14.5px; color: var(--ink); cursor: pointer; text-align: left; }
 .bk-app:hover { border-color: var(--yellow); background: #FFFCF2; }
-.bk-app i { flex: none; width: 34px; height: 34px; border-radius: 50%; color: #fff; font-style: normal; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.bk-app i { flex: none; width: 36px; height: 36px; display: block; }
+.bk-app i svg { width: 36px; height: 36px; display: block; }
 .upi-mock { max-width: 420px; text-align: center; padding: 26px 24px 28px; }
 .upi-mock .sim-tag { display: inline-block; font-size: 11px; font-weight: 700; background: #FFF4CC; border: 1px solid #F1D56B; border-radius: 10px; padding: 2px 9px; margin-bottom: 16px; }
 .upi-mock h3 { margin: 16px 0 8px; font-size: 18px; }
@@ -2772,8 +2773,27 @@ body.prd { background: #F4F5F6; color: #111; }
 
   /* DISC-595: the UPI option of the Bank Details step (every product / journey – one shared form) gives three ways to share the UPI ID:
      Enter UPI ID, Scan QR, or Select a UPI app (which redirects to that app to approve the request). */
-  const UPI_APPS = [['Google Pay', 'G', '#1a73e8'], ['PhonePe', 'P', '#5f259f'], ['Paytm', 'P', '#00baf2'],
-    ['BHIM', 'B', '#e07c24'], ['Amazon Pay', 'A', '#232f3e'], ['Other UPI app', '+', '#5a6472']];
+  // Brand marks drawn in the prototype's own colours – stand-ins until the official logo files are shared (then they go in assets/img/upi/).
+  const UPI_LOGOS = {
+    'Google Pay': `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="7" stroke-linecap="round">
+        <path d="M9.06 22.69A15 15 0 0 1 22.69 9.06" stroke="#4285F4"/><path d="M25.31 9.06A15 15 0 0 1 38.94 22.69" stroke="#EA4335"/>
+        <path d="M38.94 25.31A15 15 0 0 1 25.31 38.94" stroke="#FBBC04"/><path d="M22.69 38.94A15 15 0 0 1 9.06 25.31" stroke="#34A853"/></g></svg>`,
+    PhonePe: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#5F259F"/>
+        <text x="24" y="31" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#fff">Pe</text></svg>`,
+    Paytm: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff" stroke="#e4e6eb"/>
+        <text x="24" y="28" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700">
+        <tspan fill="#002970">Pay</tspan><tspan fill="#00BAF2">tm</tspan></text></svg>`,
+    BHIM: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff" stroke="#e4e6eb"/>
+        <text x="24" y="27" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#F37021">B</text>
+        <rect x="14" y="31" width="20" height="3.4" rx="1.7" fill="#1A8A3B"/></svg>`,
+    'Amazon Pay': `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff" stroke="#e4e6eb"/>
+        <text x="24" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#232F3E">pay</text>
+        <path d="M12 32c7 4.6 17 4.6 24 0" fill="none" stroke="#FF9900" stroke-width="3" stroke-linecap="round"/>
+        <path d="M36 32l-1.6-2.6M36 32l-3 .6" fill="none" stroke="#FF9900" stroke-width="3" stroke-linecap="round"/></svg>`,
+    'Other UPI app': `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#F3F4F6" stroke="#e4e6eb"/>
+        <path d="M24 15v18M15 24h18" fill="none" stroke="#5A6472" stroke-width="3.4" stroke-linecap="round"/></svg>`,
+  };
+  const UPI_APPS = ['Google Pay', 'PhonePe', 'Paytm', 'BHIM', 'Amazon Pay', 'Other UPI app'];
   // Prototype QR: a fixed pattern with the three finder squares – it stands in for the real UPI QR and is not scannable.
   const upiQr = () => {
     const N = 25, cells = [];
@@ -2802,7 +2822,7 @@ body.prd { background: #F4F5F6; color: #111; }
       <p class="bk-upi-note">Scan this QR with any UPI app and approve the request, then tap <b>Verify Bank Account</b>.</p>
     </div>
     <div class="bk-way" data-way="app" hidden>
-      <div class="bk-apps">${UPI_APPS.map(([n, l, c]) => `<button type="button" class="bk-app" data-upi-app="${n}"><i style="background:${c}">${l}</i><span>${n}</span></button>`).join('')}</div>
+      <div class="bk-apps">${UPI_APPS.map((n) => `<button type="button" class="bk-app" data-upi-app="${n}"><i>${UPI_LOGOS[n]}</i><span>${n}</span></button>`).join('')}</div>
       <p class="bk-upi-note">You will be taken to the app you choose. Approve the request there to share your bank details.</p>
     </div>`;
 
