@@ -1134,7 +1134,8 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             + (f'<a class="home-cta" href="{comms}">Communications →</a>' if "internal" in HIDE else '<a class="home-cta" href="#comms-pop">Communications →</a>')   # DISC-577: production – customer communications only
             + ('' if "calc" in HIDE else f'<a class="home-cta" href="{calc}">Calculator →</a>')
             + ('' if "lms" in HIDE else '<a class="home-cta" href="lms-screens.html">LMS →</a>')
-            + ('' if "flowchart" in HIDE else '<a class="home-cta" href="flowchart.html">Flowchart →</a>')   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
+            + ('' if "flowchart" in HIDE else '<a class="home-cta" href="flowchart.html">Flowchart →</a>')   # DISC-556: LOS ↔ LMS swimlane flowchart
+            + ('' if "axis" in HIDE else '<a class="home-cta" href="axis-portal.html">Axis Bank Corporate Portal →</a>')   # DISC-593: reference mock of the Axis POWER ACCESS portal   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
             + '</div>' + ('' if "contact" in HIDE else CONTACT) + '</main>'   # DISC-586: production home page without the “Created by …” line
             + ('' if "internal" in HIDE else
             '<div class="home-pop" id="comms-pop" role="dialog" aria-label="Communications"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
@@ -1148,6 +1149,143 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             '<p>Choose the PRD to open.</p><div class="home-pop-ctas">'
             f'<a class="home-cta" href="{prd}">LOS PRD →</a>'
             '<a class="home-cta" href="LMS_PRD.html">LMS PRD →</a></div></div></div>'))
+
+# DISC-593: Axis Bank Corporate Portal (POWER ACCESS) login – reference mock reached from the home page.
+# Two steps on one page: Login ID → Proceed → Enter Password (000000) → Login. Prototype only, non-functional – no real credentials.
+AX_VK = ('<div class="ax-vk"><a href="wip.html">Use Virtual Keyboard '
+         '<svg viewBox="0 0 24 16"><rect x="1" y="1" width="22" height="14" rx="2" fill="none" stroke="#97144d"/>'
+         '<rect x="4" y="4" width="2" height="2"/><rect x="8" y="4" width="2" height="2"/><rect x="12" y="4" width="2" height="2"/>'
+         '<rect x="16" y="4" width="4" height="2"/><rect x="7" y="9" width="10" height="2"/></svg></a></div>')
+AX_LOCK = '<svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h8V8a4 4 0 0 0-8 0v2z"/></svg>'
+
+def axis_body():
+    return (
+        '<div class="ax-top"><div class="ax-wedge-in"></div>'
+        '<div class="ax-brand"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">'
+        '<path d="M17 0 L34 30 H24 L17 17 L10 30 H0 Z" fill="#fff"/></svg>'
+        '<span class="ax-pa" style="font-style:normal;font-weight:800;letter-spacing:1px">AXIS BANK</span>'
+        '<span class="ax-sep"></span><span class="ax-pa">POWER ACCESS</span></div></div>'
+        '<main class="ax-main"><form class="ax-card" id="ax-form" autocomplete="off" onsubmit="return false">'
+        f'<div class="ax-h">{AX_LOCK} HIGH SECURED LOGIN</div>'
+        '<div class="ax-field" id="ax-s1"><input id="ax-id" type="text" placeholder="Enter Login ID" aria-label="Enter Login ID">'
+        + AX_VK + '</div>'
+        '<div id="ax-s2" hidden>'
+        '<div class="ax-field"><div class="ax-idshow" id="ax-idshow"></div>' + AX_VK + '</div>'
+        '<div class="ax-field"><input id="ax-pw" type="password" placeholder="Enter Password" aria-label="Enter Password">'
+        + AX_VK + '<p class="ax-err" id="ax-err" hidden>Invalid password. Please try again.</p></div></div>'
+        '<button type="submit" class="ax-proceed" id="ax-btn">Proceed</button>'
+        '<div class="ax-links"><a href="wip.html">Set / Reset Password ?</a><a href="wip.html">SSO Login</a></div>'
+        '</form></main>'
+        '<footer class="ax-foot"><span>Copyright © 2026 Axis Bank. All Rights Reserved</span>'
+        '<span class="ax-foot-r"><a href="wip.html">Disclaimer</a> | <a href="wip.html">Privacy Policy</a></span></footer>'
+        '<div class="ax-note">Prototype screen – recreated for the LAMF LOS. Use any Login ID; password 000000.</div>'
+        '<script>(function(){var $=function(i){return document.getElementById(i);};var step=1;'
+        '$("ax-form").addEventListener("submit",function(){'
+        'if(step===1){var id=$("ax-id").value.trim();if(!id){$("ax-id").focus();return;}'
+        '$("ax-idshow").textContent=id;$("ax-s1").hidden=true;$("ax-s2").hidden=false;$("ax-btn").textContent="Login";step=2;$("ax-pw").focus();return;}'
+        'var pw=$("ax-pw").value;if(pw==="000000"){location.href="axis-dashboard.html";}else{$("ax-err").hidden=false;$("ax-pw").value="";$("ax-pw").focus();}'
+        '});})();</script>')
+
+# DISC-593: Axis Corporate Portal Dashboard – the page reached after a successful login on axis-portal.html. Sample data, non-functional (every link → wip.html).
+AXD_BRAND = ('<div class="axd-brand"><svg width="30" height="26" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 0 L34 30 H24 L17 17 L10 30 H0 Z" fill="#fff"/></svg>'
+             '<span class="axd-nm">AXIS BANK</span><span class="axd-sep"></span><span class="axd-pa">POWER ACCESS</span></div>')
+AXD_MENU = [   # (label, svg path d) – Dashboard is current; the rest open the Work in progress page
+    ("Dashboard", "M4 13h7V4H4zM13 20h7v-9h-7zM4 20h7v-5H4zM13 4v5h7V4z", True),
+    ("Authorization", "M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z", False),
+    ("Transaction Reports", "M4 20V10M10 20V4M16 20v-7M20 20H3", False),
+    ("Balance Enquiry", "M12 3v18M7 6h8a2.5 2.5 0 0 1 0 5H7m0 0h10a2.5 2.5 0 0 1 0 5H7", False),
+    ("Statement Enquiry", "M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4", False),
+    ("Authorization Pending Summary", "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z", False),
+    ("E-Collection Report", "M4 5h16v14H4zM4 9h16M8 13h8M8 16h5", False),
+    ("Create Report Builder", "M5 4h10l4 4v12H5zM12 11v6M9 14h6", False),
+    ("List Report Builder", "M5 4h10l4 4v12H5zM8 11h8M8 14h8M8 17h5", False),
+    ("Beneficiary Authorization", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 8l2 2 4-4", False),
+    ("Rejected Report", "M4 5h16v14H4zM4 9h16M9 13l6 4M15 13l-6 4", False),
+]
+def axd_side():
+    out = '<aside class="axd-side">'
+    for label, d, cur in AXD_MENU:
+        href = '#' if cur else 'wip.html'
+        attr = ' class="on" aria-current="page"' if cur else ''
+        out += (f'<a href="{href}"{attr}>'
+                f'<svg viewBox="0 0 24 24"><path d="{d}"/></svg><span>{label}</span></a>')
+    return out + '</aside>'
+def axd_card(title, cols, rows, va=True, empty="No records"):
+    th = ''.join(f'<th class="{c[1]}">{c[0]}</th>' for c in cols)
+    if rows:
+        body = ''.join('<tr>' + ''.join(f'<td class="{cols[i][1]}">{v}</td>' for i, v in enumerate(r)) + '</tr>' for r in rows)
+    else:
+        body = f'<tr><td colspan="{len(cols)}" class="axd-empty">{empty}</td></tr>'
+    return (f'<div class="axd-card"><div class="axd-ch"><span>{title}</span>'
+            + ('<a class="axd-va" href="wip.html">View All</a>' if va else '')
+            + f'</div><table class="axd-tb"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>')
+def axd_calendar():
+    # December 2026 – 1st is a Tuesday (today). Weekend cells (Sun/Sat) in maroon; the 1st highlighted.
+    weeks = [[0, 0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18, 19],
+             [20, 21, 22, 23, 24, 25, 26], [27, 28, 29, 30, 31, 0, 0]]
+    head = ''.join(f'<th>{d}</th>' for d in ['S', 'M', 'T', 'W', 'T', 'F', 'S'])
+    body = ''
+    for wk in weeks:
+        body += '<tr>'
+        for i, day in enumerate(wk):
+            if not day:
+                body += '<td></td>'; continue
+            cls = ('today ' if day == 1 else '') + ('we' if i in (0, 6) else '')
+            body += f'<td class="{cls.strip()}"><span class="axd-day">{day}</span></td>'
+        body += '</tr>'
+    opts_m = ''.join(f'<option{" selected" if m == "Dec" else ""}>{m}</option>' for m in
+                     ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])
+    return ('<div class="axd-cal"><h3>System Calendar</h3><div class="axd-cal-nav">'
+            '<button type="button" class="axd-ar" aria-label="Previous month">&lsaquo;</button>'
+            f'<select aria-label="Month">{opts_m}</select><select aria-label="Year"><option>2026</option></select>'
+            '<button type="button" class="axd-ar" aria-label="Next month">&rsaquo;</button></div>'
+            f'<table class="axd-cg"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+def axis_dash_body():
+    # BATCH-WISE / ACCOUNT-WISE / TRANSACTION-WISE tabs over the batch table + the "Total Records" row
+    main_tabs = ('<div class="axd-card"><div class="axd-tabs"><button type="button" class="on">BATCH-WISE</button>'
+                 '<button type="button" onclick="location.href=\'wip.html\'">ACCOUNT-WISE</button>'
+                 '<button type="button" onclick="location.href=\'wip.html\'">TRANSACTION-WISE</button></div>'
+                 '<div class="axd-trow"><span class="axd-tot">Total Records - <b>10</b></span>'
+                 '<a class="axd-va" href="wip.html">View All</a></div>'
+                 '<table class="axd-tb"><thead><tr><th>BATCH ID</th><th>FILE NAME</th><th>RECORDS</th><th class="r">TOTAL AMOUNT</th></tr></thead><tbody>'
+                 + ''.join('<tr><td>%s</td><td>%s</td><td>%s</td><td class="r">%s</td></tr>' % r for r in
+                           [('1583', 'FILE1583', '1', '₹ 87,345'), ('1592', 'FILE1592', '1', '₹ 5,000'),
+                            ('1598', 'FILE1598', '1', '₹ 5,000'), ('1604', 'FILE1604', '1', '₹ 8,231.18'),
+                            ('1606', 'FILE1606', '1', '₹ 28,231.18'), ('1608', 'FILE1608', '1', '₹ 28,231.18')])
+                 + '</tbody></table></div>')
+    today_tx = axd_card("Today's Transactions", [('Details', ''), ('Amount', 'r')],
+                        [('IMPS transfer to Azhagarsamy Subburaj', '₹ 47,346.18')])
+    today_rc = axd_card("Today's Receipts", [('Details', ''), ('Amount', 'r')], [('details', '₹ 0')])
+    processed = axd_card("Processed Today", [('Details', ''), ('Amount', 'r')], [])
+    time_left = axd_card("Time Left", [('Payment Mode', ''), ('Time Left', 'r')],
+                         [('NEFT', '10:51:48'), ('RTGS', '10:51:48')])
+    expired = axd_card("Expired Transaction", [('Payment Mode', ''), ('Count', 'r')], [])
+    news = ('<div class="axd-card" style="padding:16px"><div class="axd-news"><h3>News</h3>'
+            '<a href="wip.html">URGENT <span>&rsaquo;</span></a>'
+            '<a href="wip.html">corporate portal sanity <span>&rsaquo;</span></a>'
+            '<a href="wip.html">ProPlus ADFS Integration <span>&rsaquo;</span></a></div></div>')
+    promo = ('<div class="axd-promo"><button type="button" class="axd-pa2 l" aria-label="Previous">&lsaquo;</button>'
+             '<div class="axd-pc"><div class="b"><svg width="34" height="28" viewBox="0 0 34 30"><path d="M17 0 L34 30 H24 L17 17 L10 30 H0 Z" fill="#fff"/></svg>AXIS BANK</div>'
+             '<div class="s">PAYCONNECT</div></div>'
+             '<button type="button" class="axd-pa2 r" aria-label="Next">&rsaquo;</button></div>')
+    return (
+        f'<header class="axd-top">{AXD_BRAND}<div class="axd-title">DASHBOARD</div>'
+        '<div class="axd-r"><span>Session Timer: <b id="axd-timer">10:00</b></span><span>|</span>'
+        '<span>Last Login: <b>2026-12-01 12:07:45</b></span>'
+        '<span class="axd-aa" title="Font size">A A</span>'
+        '<span class="axd-user" title="Account"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg> &#9662;</span></div></header>'
+        '<div class="axd-wrap">' + axd_side() + '<main class="axd-main">'
+        '<div class="axd-alert"><span>If you suspect that there has been an unauthorized transaction in your account, please contact our Customer Care immediately.</span></div>'
+        '<div class="axd-cc"><label for="axd-corp">Corporate Code</label>'
+        '<select id="axd-corp"><option>DEMOCORP321</option></select></div>'
+        '<div class="axd-grid"><div>'
+        + main_tabs
+        + '<div class="axd-two">' + today_tx + today_rc + '</div>'
+        + '<div class="axd-three">' + processed + time_left + expired + '</div>'
+        + '</div><div class="axd-side-r">' + axd_calendar() + news + promo + '</div></div></main></div>'
+        '<div class="axd-note">Prototype screen – recreated for the LAMF LOS. Sample data.</div>'
+        '<script>(function(){var t=600,el=document.getElementById("axd-timer");setInterval(function(){if(t<=0)return;t--;'
+        'var m=Math.floor(t/60),s=t%60;el.textContent=m+":"+(s<10?"0":"")+s;},1000);})();</script>')
 
 def screens_body(home, link):
     items = "\n".join(f'<li><a href="{link(n)}">{html.escape(n)}</a></li>' for n in PAGES)
@@ -1173,6 +1311,10 @@ with open(os.path.join(ROOT, "index.html"), "w") as f:
     f.write(PAGE.format(title="LAMF Online Journey", cls="page-home",
                         body=home_body("index.html", "SCCL_LAMF_LOS_PRD.html", "screens.html", "communications.html", "calculator.html",
                                        "internal-communications.html", "brd.html")))
+with open(os.path.join(ROOT, "axis-portal.html"), "w") as f:   # DISC-593
+    f.write(PAGE.format(title="Axis Bank Corporate Portal", cls="page-axis", body=axis_body()))
+with open(os.path.join(ROOT, "axis-dashboard.html"), "w") as f:   # DISC-593: reached after login on axis-portal.html
+    f.write(PAGE.format(title="Axis Bank Corporate Portal – Dashboard", cls="page-axis-dash", body=axis_dash_body()))
 GATE_ON = False   # DISC-482: access gate switched off – the site is open to everyone again (rework later); set True to turn it back on for brd.html
 GATE = '<script src="assets/gate.js?v=2"></script>\n</head>'   # ?v=N – raise N after a gate.js change so browsers load the new copy   # DISC-477: SCCL mail ID + OTP + admin approval – brd.html only for now (trial)
 with open(os.path.join(ROOT, "brd.html"), "w") as f:
