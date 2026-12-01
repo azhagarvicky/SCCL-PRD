@@ -1779,3 +1779,5 @@ table.axd-cg td.today .axd-day { background: #97144d; color: #fff; }
 .axd-empty { padding: 30px 20px; color: #999; font-size: 14px; text-align: center; }
 .axd-note { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); background: #1f2937; color: #fff; font-size: 12px; padding: 6px 14px; border-radius: 20px; opacity: .85; z-index: 50; }
 @media (max-width: 900px) { .axd-grid { grid-template-columns: 1fr; } .axd-two, .axd-three { grid-template-columns: 1fr; } .axd-top .axd-title { display: none; } .axd-top .axd-brand { min-width: 0; } }
+/* DISC-594: Credit line Application summary – the processing fee note under the “Processing Fee*” row */
+.sum .sum-pf-note { margin: 6px 0 4px; font-size: 12.5px; font-style: italic; color: var(--ink-2); }
