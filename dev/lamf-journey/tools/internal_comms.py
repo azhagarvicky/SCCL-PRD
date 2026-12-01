@@ -730,3 +730,56 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'kruthika.s@shriramcredit.in',
      'sachin.patil@shriramcredit.in',
      'sarathananthan.m@shriramcredit.in'])])]
+
+# DISC-591: product alerts (LMS → Products). Same format as the loan alerts; recipients to be confirmed by the owner
+# (now: TO the OPS mailbox, CC the OPS / Treasury list of alert 1). Product status in the trigger text; LAN / disbursement status NA.
+INTERNAL += [
+ ('NA (Product: IN REVIEW)', 'NA',
+  'The OPS maker creates a product in the LMS (Products → Create a product → Submit) – the product is IN REVIEW and its approval is pending with the OPS checker',
+  'Action Required | {{Product Code}} | Approval for Product Creation',
+  'Product Approval Pending',
+  '{{To User Name}}',
+  'Product {{Product Name}} ({{Product Code}}) has been created by {{OPS Maker Name}} on {{Product Created Date & Time}} and submitted for approval. '
+  'Validity: {{Valid From}} to {{Valid Till}}. Product Approval is pending. Please review and complete the process.',
+  [('Any product (OPS checker – OPS L2 / L3) – recipients to be confirmed', ['richajayswal@shriramcredit.in'], ['satyaparida@shriramcredit.in', 'ashok@shriramcredit.in', 'azhagarsamy.s@shriramcredit.in', 'nithin.ganga@shriramcredit.in', 'kruthika.s@shriramcredit.in', 'sachin.patil@shriramcredit.in', 'sarathananthan.m@shriramcredit.in'])]),
+ ('NA (Product: IN REVIEW→ACTIVE)', 'NA',
+  'The OPS checker approves the product in the LMS (Approvals → Product creation → Approve) – the product becomes ACTIVE',
+  'Approved | {{Product Code}} | Product Creation',
+  'Product Approved',
+  '{{To User Name}}',
+  'Product {{Product Name}} ({{Product Code}}) has been APPROVED by {{OPS Checker Name}} on {{Product Approved Date & Time}} and is now ACTIVE '
+  '(valid {{Valid From}} to {{Valid Till}}). It is offered to SCCL LOS customers once SCCL LOS is enabled in its Update Product Access Policy.',
+  [('Any product (OPS maker) – recipients to be confirmed', ['richajayswal@shriramcredit.in'], ['satyaparida@shriramcredit.in', 'ashok@shriramcredit.in', 'azhagarsamy.s@shriramcredit.in', 'nithin.ganga@shriramcredit.in', 'kruthika.s@shriramcredit.in', 'sachin.patil@shriramcredit.in', 'sarathananthan.m@shriramcredit.in'])]),
+ ('NA (Product: IN REVIEW→REJECTED)', 'NA',
+  'The OPS checker rejects the product in the LMS (Approvals → Product creation → Reject, note mandatory)',
+  'Rejected | {{Product Code}} | Product Creation',
+  'Product Rejected',
+  '{{To User Name}}',
+  'Product {{Product Name}} ({{Product Code}}) has been REJECTED by {{OPS Checker Name}} on {{Product Rejected Date & Time}}. '
+  'Reason: {{Product Rejection Note}}. Please review and take the required action.',
+  [('Any product (OPS maker) – recipients to be confirmed', ['richajayswal@shriramcredit.in'], ['satyaparida@shriramcredit.in', 'ashok@shriramcredit.in', 'azhagarsamy.s@shriramcredit.in', 'nithin.ganga@shriramcredit.in', 'kruthika.s@shriramcredit.in', 'sachin.patil@shriramcredit.in', 'sarathananthan.m@shriramcredit.in'])]),
+ ('NA (Product: ACTIVE)', 'NA',
+  '7 days before the product’s Valid Till date – the product is going to expire',
+  'Reminder | {{Product Code}} | Product Expiring on {{Valid Till}}',
+  'Product Expiring in 7 Days',
+  '{{To User Name}}',
+  'Product {{Product Name}} ({{Product Code}}) will expire on {{Valid Till}}, in 7 days. After this date it will not be offered to new customers '
+  'on SCCL LOS (no product card on the Curated Offers page). Please review and take the required action.',
+  [('Any product (OPS team) – recipients to be confirmed', ['richajayswal@shriramcredit.in'], ['satyaparida@shriramcredit.in', 'ashok@shriramcredit.in', 'azhagarsamy.s@shriramcredit.in', 'nithin.ganga@shriramcredit.in', 'kruthika.s@shriramcredit.in', 'sachin.patil@shriramcredit.in', 'sarathananthan.m@shriramcredit.in'])]),
+ ('NA (Product: ACTIVE)', 'NA',
+  'On the product’s Valid Till date – the product expires today',
+  'Reminder | {{Product Code}} | Product Expires Today',
+  'Product Expires Today',
+  '{{To User Name}}',
+  'Product {{Product Name}} ({{Product Code}}) expires today, {{Valid Till}}. From tomorrow it will not be offered to new customers on SCCL LOS '
+  '(no product card on the Curated Offers page). Please review and take the required action.',
+  [('Any product (OPS team) – recipients to be confirmed', ['richajayswal@shriramcredit.in'], ['satyaparida@shriramcredit.in', 'ashok@shriramcredit.in', 'azhagarsamy.s@shriramcredit.in', 'nithin.ganga@shriramcredit.in', 'kruthika.s@shriramcredit.in', 'sachin.patil@shriramcredit.in', 'sarathananthan.m@shriramcredit.in'])]),
+ ('NA (Product: ACTIVE→EXPIRED)', 'NA',
+  'The day after the product’s Valid Till date – the product has expired',
+  'Expired | {{Product Code}} | Product Expired',
+  'Product Expired',
+  '{{To User Name}}',
+  'Product {{Product Name}} ({{Product Code}}) expired on {{Valid Till}}. It is no longer offered to new customers on SCCL LOS '
+  '(no product card on the Curated Offers page).',
+  [('Any product (OPS team) – recipients to be confirmed', ['richajayswal@shriramcredit.in'], ['satyaparida@shriramcredit.in', 'ashok@shriramcredit.in', 'azhagarsamy.s@shriramcredit.in', 'nithin.ganga@shriramcredit.in', 'kruthika.s@shriramcredit.in', 'sachin.patil@shriramcredit.in', 'sarathananthan.m@shriramcredit.in'])]),
+]

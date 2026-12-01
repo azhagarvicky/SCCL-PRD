@@ -866,7 +866,10 @@ def comms_body(home):          # one table: SMS and mail together; the separate 
 
 # Internal communications – LMS mail alerts to the OPS / Treasury teams (DISC-267); data in tools/internal_comms.py
 from internal_comms import INTERNAL, NAMES, GREET_ONLY
-IC_SAMPLE = {"{{LAN}}": "SCCLMF20261100017", "{{Customer Full Name}}": "Azhagarsamy Subburaj", "{{Customer Name}}": "Azhagarsamy Subburaj",
+IC_SAMPLE = {"{{Product Name}}": "LAMF_UAT_SCCL_LOC", "{{Product Code}}": "LAMF20261102", "{{Valid From}}": "28-11-2026", "{{Valid Till}}": "08-12-2026",   # DISC-591 product alerts
+             "{{Product Created Date & Time}}": "28-11-2026 11:10 AM", "{{Product Approved Date & Time}}": "28-11-2026 12:30 PM", "{{Product Rejected Date & Time}}": "28-11-2026 12:30 PM",
+             "{{Product Rejection Note}}": "Rate of interest to be revised",
+             "{{LAN}}": "SCCLMF20261100017", "{{Customer Full Name}}": "Azhagarsamy Subburaj", "{{Customer Name}}": "Azhagarsamy Subburaj",
              "{{Sanction Amount}}": "1000000.00", "{{Disbursement Amount}}": "100000.00",
              # Charges Waived Off alert (DISC-343) – same sample as the LMS prototype (Processing Fee 1,768.82, 500 waived – DISC-354)
              "{{Waived Amount}}": "500.00", "{{Waive-off Type}}": "Partial waive-off", "{{OPS User Name}}": "OPS user",
