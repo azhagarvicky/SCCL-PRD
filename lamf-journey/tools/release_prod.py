@@ -14,7 +14,7 @@ that no released page links to a removed one. Committing the result onto `main` 
 """
 import os, re, shutil, subprocess, sys
 
-HIDE = ["brd", "calc", "flowchart", "lms", "internal"]   # add "contact" to drop the “Created by …” line from the home page (DISC-586, revoked by DISC-587)
+HIDE = ["brd", "calc", "flowchart", "lms", "internal", "axis"]   # add "contact" to drop the “Created by …” line from the home page (DISC-586, revoked by DISC-587)
 # DISC-582: production is open – no mail ID / secret code check on any page except the PRD
 OPEN = ["home"]   # DISC-588: the home page stays open on production (it is locked on dev only). DISC-583: production locked again – mail ID + secret code on every module page, as on dev (was open except the PRD, DISC-582)
 # files / folders (relative to lamf-journey/) that belong to a held-back module
@@ -23,6 +23,7 @@ REMOVE = {
     "calc": ["calculator.html", "assets/calc.js"],
     "flowchart": ["flowchart.html", "flowchart-*.html", "assets/flow.js", "assets/flow.css"],
     "internal": ["internal-communications.html", "internal"],   # DISC-577: production shows customer communications only
+    "axis": ["axis-portal.html", "axis-dashboard.html"],   # DISC-593: Axis portal reference mock held back on production
     "lms": ["lms.html", "lms-screens.html", "lms-access.html", "lms-app", "LMS_PRD.html", "prd-assets/lms", "assets/lms-lock.js"],
 }
 
