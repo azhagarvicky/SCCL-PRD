@@ -1583,6 +1583,7 @@
   // Success toast (DISC-172, DISC-174): every time the customer lands on the Curated Offers page it shows
   // “Portfolio fetched successfully” (after Refresh Portfolio: “Portfolio refreshed successfully”) for 3 seconds.
   const TOAST_KEY = 'lamf.toast', LU_KEY = 'lamf.lastUpdated';
+  const REFRESH_KEY = 'lamf.refreshing';   // DISC-597: set while the customer is back at MF Central from Refresh Portfolio
   // white “verified” badge with a green tick, as in the UAT toast
   const BADGE = (() => { const pts = []; for (let k = 0; k < 24; k += 1) { const r = k % 2 ? 9.2 : 11, a = (Math.PI * k) / 12; pts.push(`${(12 + r * Math.sin(a)).toFixed(2)},${(12 - r * Math.cos(a)).toFixed(2)}`); }
     return `<svg viewBox="0 0 24 24"><polygon points="${pts.join(' ')}" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.3l3 3 5.8-6.2" fill="none" stroke="#12753B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; })();
@@ -1692,11 +1693,12 @@
   BEHAVIOUR['12.2) Refresh portfolio'] = () => {
     const m = document.querySelector('.m-refresh'); if (!m) return;
     m.querySelector('.close').onclick = () => go(CO);
-    // Refresh Portfolio (DISC-173): the portfolio is refreshed in place – pop up closes, Last updated shows the new time and the toast confirms it
+    // DISC-597 (replaces the in-place refresh of DISC-173): Refresh Portfolio takes the customer back to MF Central –
+    // 06 Redirection loading page, then the MF Central steps, and the journey returns to the Curated Offers page.
+    // REFRESH_KEY marks the round trip so 08 shows “Portfolio refreshed successfully” and the new Last updated time.
     m.querySelector('[data-cta="refresh-portfolio"]').onclick = () => {
-      const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
-      store.set(LU_KEY, `${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`);
-      store.set(TOAST_KEY, 'refreshed'); go(CO);
+      store.set(REFRESH_KEY, true);
+      go('06) LOS to MF Central Redirection loading page');
     };   // fetch again from MF Central (P-23)
   };
 
@@ -1825,7 +1827,14 @@
     .forEach(([from, to, ms]) => { BEHAVIOUR[from] = () => { TIMERS.push(setTimeout(() => (to ? go(to) : breMock()), ms)); }; });
   // Back from MF Central with the portfolio → the Curated Offers page shows the success toast
   { const prev08 = BEHAVIOUR['08) MF Central to LOS Redirecting Page'];
-    BEHAVIOUR['08) MF Central to LOS Redirecting Page'] = () => { store.set(TOAST_KEY, 'fetched'); store.set(LU_KEY, null); prev08(); }; }
+    BEHAVIOUR['08) MF Central to LOS Redirecting Page'] = () => {
+      if (store.get(REFRESH_KEY)) {   // DISC-597: came back from Refresh Portfolio – keep the refreshed wording and stamp the new time
+        store.set(REFRESH_KEY, null); store.set(TOAST_KEY, 'refreshed');
+        const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
+        store.set(LU_KEY, `${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`);
+      } else { store.set(TOAST_KEY, 'fetched'); store.set(LU_KEY, null); }
+      prev08();
+    }; }
 
   // Screens 13 – 16.5.9 navigation (DISC-168): CTA → next screen; DigiLocker hand-back screens advance on their own.
   const S13 = { loc: '13.1) Mutual Fund Selection Location access', sel: '13.2) Mutual Fund Selection Page', off: '13.3) Mutual Fund Selection page if location disabled',
