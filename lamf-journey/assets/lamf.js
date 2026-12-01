@@ -43,6 +43,7 @@
     '12.3) Curated Offers Page Credit line',   // DISC-580: Credit line product – a copy of 12, changed page by page later
     '12.4) Curated Offers Page Not eligible minimum credit limit',   // DISC-581
     '12.5) Curated Offers Page Not eligible age',   // DISC-581
+    '12.6) Curated Offers Page No product',   // DISC-589: no product card (product expired / not mapped to SCCL LOS)
     '13.1) Mutual Fund Selection Location access',
     '13.2) Mutual Fund Selection Page',
     '13.3) Mutual Fund Selection page if location disabled',
@@ -456,7 +457,11 @@
   };
   // Curated Offers card: one month → “12”; several → “min - max” (e.g. 12 - 36), as the UAT card
   const lmsTenureText = (t) => { const m = lmsMonths(t); return !m.length ? '' : m.length === 1 ? String(m[0]) : `${m[0]} - ${m[m.length - 1]}`; };
-  const lmsOffers = () => { try { return (JSON.parse(localStorage.getItem('lms-products-v4')) || []).filter((x) => x.status === 'Active' && (x.lsp || []).indexOf('SCCL LOS') >= 0 && x.terms); } catch (e) { return []; } };
+  // DISC-589: a product card is shown only for an LMS product that is Active, mapped to SCCL LOS and within its validity (Valid From – Valid Till);
+  // an expired product or one not mapped to SCCL LOS gets no card (UAT 01-12-2026)
+  const todayIso = () => { const d = new Date(), z = (v) => (v < 10 ? '0' : '') + v; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+  const lmsOffers = () => { try { const t = todayIso(); return (JSON.parse(localStorage.getItem('lms-products-v4')) || []).filter((x) => x.status === 'Active' && (x.lsp || []).indexOf('SCCL LOS') >= 0 && x.terms
+    && (!x.till || x.till >= t) && (!x.from || x.from <= t)); } catch (e) { return []; } };
   // DISC-563: the live product card has no “KFS document” row (UAT 29-11-2026) – kept only on the drop-off view (16.3), not re-checked yet
   const lmsOffer = (x) => {
     const t = x.terms, ten = lmsTenureText(t);
@@ -478,7 +483,7 @@
     <main class="wrap-980 curated">
       <h3 class="co-t">Curated offers for you</h3>
       <p class="co-s">Processing fee and monthly EMI shown are indicative. Final values will depend on the actual loan amount availed.</p>
-      <div class="offers ${!o.dropoff && !o.minLimit && lmsOffers().length ? 'two' : ''}">${o.dropoff || o.minLimit ? '' : lmsOffers().map(lmsOffer).join('')}
+      ${o.noProduct ? '<div class="offers offers-none"></div>' : `<div class="offers ${!o.dropoff && !o.minLimit && lmsOffers().length ? 'two' : ''}">${o.dropoff || o.minLimit ? '' : lmsOffers().map(lmsOffer).join('')}
       <div class="offer ${o.dropoff ? 'drop' : ''} ${o.minLimit ? 'offer-ne' : ''}">
         ${o.dropoff ? '<div class="offer-prog">1/4 Complete your application to get cash</div>' : ''}
         ${o.minLimit ? `<div class="offer-err" role="alert">Minimum ${rs(inr(LIMIT_MIN))} credit limit required</div>` : ''}
@@ -493,7 +498,7 @@
         ${o.dropoff ? `<a class="kfs-row" data-cta="kfs-document"><span class="kfs-ico">${ICON.doc}</span>KFS document<span class="kfs-chev">›</span></a>` : ''}
         ${o.dropoff ? `<div class="offer-2btn"><button class="discard" data-cta="discard">Discard</button><button class="btn-primary" data-cta="continue">Continue</button></div>`
                     : o.minLimit ? '' : `<button class="offer-btn" data-cta="start-application">Start Application</button>`}
-      </div></div>
+      </div></div>`}
       <p class="tpv">Total Portfolio Value <span>${rs(PORTFOLIO.total)}</span></p>
       <p class="lu">Last updated: ${PORTFOLIO.lastUpdated} <a class="rf" data-cta="refresh-portfolio"><span>${ICON.refresh}</span>Refresh portfolio</a></p>
       <div class="mobile-strip"><span>${CUSTOMER.mobileMasked2}</span><span>13 Security<span class="dotsep">•</span>${rs(PORTFOLIO.total)}</span></div>
@@ -1526,7 +1531,7 @@
     }
     store.set('lms-los-clients', list);
   };
-  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view', '12.3) Curated Offers Page Credit line', '12.4) Curated Offers Page Not eligible minimum credit limit', '12.5) Curated Offers Page Not eligible age'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
+  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view', '12.3) Curated Offers Page Credit line', '12.4) Curated Offers Page Not eligible minimum credit limit', '12.5) Curated Offers Page Not eligible age', '12.6) Curated Offers Page No product'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
   // DISC-580 (prototype only, not in the PRD): after 11 Generating loan offers, a scenario pop-up stands in for the BRE result and the
   // product type – Eligible + Multiple disbursement → 12 Curated Offers (current journey); Eligible + Credit line → 12.3 (a copy of 12,
   // to be changed page by page); Eligible + Single disbursement → Work in progress; Not eligible → 12.4 (credit limit below ₹10,000) or 12.5 (age not 18 – 70) (DISC-581).
@@ -1549,6 +1554,7 @@
         ${card('prod', 'cl', 'Credit line', 'Credit line journey – Curated Offers (copy, to be changed)')}
         ${card('prod', 'single', 'Single disbursement', 'Single disbursement journey', 'Work in progress')}
         ${card('prod', 'multiple', 'Multiple disbursement', 'Current journey – Curated Offers page')}
+        ${card('prod', 'none', 'No product to offer', 'Product expired or not mapped to SCCL LOS in the LMS – no product card')}
       </div>
       <button class="btn btn-primary bold sc-go" data-go disabled>Continue</button>
     </div></div>`);
@@ -1566,7 +1572,7 @@
       if (val('bre') === 'noage') { ov.remove(); return go('12.5) Curated Offers Page Not eligible age'); }
       store.set('lamf.product', val('prod'));
       if (val('prod') === 'single') return wip('Single disbursement');
-      ov.remove(); go(val('prod') === 'cl' ? '12.3) Curated Offers Page Credit line' : '12) Curated Offers Page');
+      ov.remove(); go(({ cl: '12.3) Curated Offers Page Credit line', none: '12.6) Curated Offers Page No product' })[val('prod')] || '12) Curated Offers Page');
     };
   };
   // DISC-574: LAN – created in the LOS when Start Application is clicked on a product card (kept in the LOS only), pushed to the LMS as
