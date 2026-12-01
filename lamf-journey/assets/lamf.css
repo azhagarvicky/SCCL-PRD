@@ -1666,3 +1666,9 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 
 /* DISC-589: no product card (expired / not mapped) – the empty space before Total Portfolio Value, as the UAT */
 .offers.offers-none { min-height: 64px; }
+
+/* DISC-590: Internal communications – Status column */
+.ic-st { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; }
+.ic-st-available { background: #E6F6EC; color: #0A7A3A; }
+.ic-st-not-available { background: #FDECEC; color: #C0392B; }
+.ic-st-parked-with-dev { background: #FFF3D6; color: #9A6200; }
