@@ -1781,3 +1781,24 @@ table.axd-cg td.today .axd-day { background: #97144d; color: #fff; }
 @media (max-width: 900px) { .axd-grid { grid-template-columns: 1fr; } .axd-two, .axd-three { grid-template-columns: 1fr; } .axd-top .axd-title { display: none; } .axd-top .axd-brand { min-width: 0; } }
 /* DISC-594: Credit line Application summary – the processing fee note under the “Processing Fee*” row */
 .sum .sum-pf-note { margin: 6px 0 4px; font-size: 12.5px; font-style: italic; color: var(--ink-2); }
+
+/* DISC-595: Bank Details – the UPI option offers Enter UPI ID / Scan QR / Select UPI app (every product, one shared form) */
+.bk-upi-l { margin-top: 18px; }
+.bk-ways { margin-bottom: 4px; }
+.bk-way { margin-top: 14px; }
+.bk-qr { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.bk-qr svg { width: 180px; height: 180px; display: block; }
+.bk-qr-tag { font-size: 11px; color: var(--ink-2); }
+.bk-upi-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-2); max-width: 560px; }
+.bk-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); gap: 12px; max-width: 600px; }
+.bk-app { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 14.5px; color: var(--ink); cursor: pointer; text-align: left; }
+.bk-app:hover { border-color: var(--yellow); background: #FFFCF2; }
+.bk-app i { flex: none; width: 34px; height: 34px; border-radius: 50%; color: #fff; font-style: normal; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.upi-mock { max-width: 420px; text-align: center; padding: 26px 24px 28px; }
+.upi-mock .sim-tag { display: inline-block; font-size: 11px; font-weight: 700; background: #FFF4CC; border: 1px solid #F1D56B; border-radius: 10px; padding: 2px 9px; margin-bottom: 16px; }
+.upi-mock h3 { margin: 16px 0 8px; font-size: 18px; }
+.upi-mock p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.upi-sp { width: 46px; height: 46px; margin: 0 auto; border-radius: 50%; border: 4px solid #EFE2B6; border-top-color: var(--yellow); animation: upi-spin .9s linear infinite; }
+@keyframes upi-spin { to { transform: rotate(360deg); } }
+.upi-ok { width: 46px; height: 46px; margin: 0 auto; border-radius: 50%; background: #E6F6EC; color: #12753B; font-size: 26px; display: flex; align-items: center; justify-content: center; }
+.bk-form .kyc-btn[hidden] { display: none; }   /* DISC-595: no Verify CTA on “Select UPI app” – the app approval verifies */

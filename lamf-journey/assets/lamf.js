@@ -830,11 +830,45 @@
         </div>
       </div>
       <div class="bk-upi" hidden>
-        <div class="bk-grid">
-          <div><label class="field-lbl">UPI ID<i class="req">*</i></label><input class="input" id="bk-upi" placeholder="e.g. name@okhdfcbank" autocomplete="off"><p class="field-err" data-bk-err="upi"></p></div>
-        </div>
+        ${T.upiWays()}
       </div>
       <button class="btn btn-primary bold kyc-btn" data-cta="verify-bank">Verify Bank Account</button>
+    </div>`;
+
+  /* DISC-595: the UPI option of the Bank Details step (every product / journey – one shared form) gives three ways to share the UPI ID:
+     Enter UPI ID, Scan QR, or Select a UPI app (which redirects to that app to approve the request). */
+  const UPI_APPS = [['Google Pay', 'G', '#1a73e8'], ['PhonePe', 'P', '#5f259f'], ['Paytm', 'P', '#00baf2'],
+    ['BHIM', 'B', '#e07c24'], ['Amazon Pay', 'A', '#232f3e'], ['Other UPI app', '+', '#5a6472']];
+  // Prototype QR: a fixed pattern with the three finder squares – it stands in for the real UPI QR and is not scannable.
+  const upiQr = () => {
+    const N = 25, cells = [];
+    const fin = (ox, oy) => { for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) { const e = x === 0 || x === 6 || y === 0 || y === 6, c = x > 1 && x < 5 && y > 1 && y < 5; if (e || c) cells.push([ox + x, oy + y]); } };
+    fin(0, 0); fin(N - 7, 0); fin(0, N - 7);
+    const inFin = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+    let s = 7;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { s = (s * 1103515245 + 12345) & 0x7fffffff; if (!inFin(x, y) && (s >> 16) % 100 < 45) cells.push([x, y]); }
+    return `<svg viewBox="0 0 ${N} ${N}" role="img" aria-label="Sample UPI QR code">
+      <rect width="${N}" height="${N}" fill="#fff"/>${cells.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`).join('')}</svg>`;
+  };
+  T.upiWays = () => `
+    <p class="bk-l bk-upi-l">How would you like to share your UPI ID?</p>
+    <div class="bk-opts bk-ways">
+      <button class="bk-opt on" data-upi-way="enter"><span class="bk-dot"></span>Enter UPI ID</button>
+      <button class="bk-opt" data-upi-way="qr"><span class="bk-dot"></span>Scan QR</button>
+      <button class="bk-opt" data-upi-way="app"><span class="bk-dot"></span>Select UPI app</button>
+    </div>
+    <div class="bk-way" data-way="enter">
+      <div class="bk-grid">
+        <div><label class="field-lbl">UPI ID<i class="req">*</i></label><input class="input" id="bk-upi" placeholder="e.g. name@okhdfcbank" autocomplete="off"><p class="field-err" data-bk-err="upi"></p></div>
+      </div>
+    </div>
+    <div class="bk-way" data-way="qr" hidden>
+      <div class="bk-qr">${upiQr()}<span class="bk-qr-tag">Sample QR · prototype</span></div>
+      <p class="bk-upi-note">Scan this QR with any UPI app and approve the request, then tap <b>Verify Bank Account</b>.</p>
+    </div>
+    <div class="bk-way" data-way="app" hidden>
+      <div class="bk-apps">${UPI_APPS.map(([n, l, c]) => `<button type="button" class="bk-app" data-upi-app="${n}"><i style="background:${c}">${l}</i><span>${n}</span></button>`).join('')}</div>
+      <p class="bk-upi-note">You will be taken to the app you choose. Approve the request there to share your bank details.</p>
     </div>`;
 
   /* 17 Customer details: Personal Details, Other Details, KYC Address.
@@ -1873,18 +1907,52 @@
   const q1 = (s) => document.querySelector(s);
   { const prevSb = BEHAVIOUR[S16.sb]; BEHAVIOUR[S16.sb] = () => { if (prevSb) prevSb(); submitLanToLms(); }; }   // DISC-592
 
+  // DISC-595: whichever UPI way is used, the prototype returns the same demo account (no bank or UPI service is called)
+  const upiDone = () => {
+    store.set(KB.bank, { holder: KYC_PROFILE.name, account: '50100987654321', ifsc: 'HDFC0001234', name: 'HDFC Bank', type: 'Savings' });
+    go(S16.done);
+  };
+  // DISC-595: “Select UPI app” – the customer is taken to that app to approve the request. The prototype shows the redirect
+  // and comes back verified (the same mock style as the MF Central and NPCI redirections).
+  const upiRedirect = (app) => {
+    if (document.querySelector('.upi-ov')) return;
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay upi-ov"><div class="modal upi-mock">
+      <span class="sim-tag">Prototype only · the real journey opens the app</span>
+      <div class="upi-sp" aria-hidden="true"></div>
+      <h3>Opening ${app}…</h3>
+      <p>Approve the request in ${app} to share your bank details with Shriram Credit.</p>
+    </div></div>`);
+    const ov = document.querySelector('.upi-ov');
+    TIMERS.push(setTimeout(() => {
+      const m = ov.querySelector('.upi-mock');
+      m.innerHTML = `<span class="sim-tag">Prototype only · the real journey opens the app</span>
+        <div class="upi-ok" aria-hidden="true">✓</div><h3>Approved in ${app}</h3>
+        <p>Your bank details have been shared. Taking you back to the application…</p>`;
+      TIMERS.push(setTimeout(() => { ov.remove(); upiDone(); }, 1600));
+    }, 2200));
+  };
   // 16.7 Bank Details: manual entry (account + confirm, IFSC → bank / branch, type, holder) or UPI ID fetch
   BEHAVIOUR[S16.bank] = () => {
     const f = q1('.bk-form'); if (!f) return;
     const $ = (id) => f.querySelector('#' + id);
     const map = { acc: 'bk-acc', acc2: 'bk-acc2', ifsc: 'bk-ifsc', type: 'bk-type', holder: 'bk-holder', upi: 'bk-upi' };
     const err = (k, m) => { const e = f.querySelector(`[data-bk-err="${k}"]`); if (e) e.textContent = m || ''; if (map[k]) $(map[k]).classList.toggle('has-err', !!m); };
-    let mode = 'manual';
+    let mode = 'manual', way = 'enter';
+    const verifyBtn = f.querySelector('[data-cta="verify-bank"]');
+    // DISC-595: the UPI option offers three ways – Enter UPI ID, Scan QR, Select UPI app (the app redirect does the verification itself)
+    const syncWay = () => {
+      f.querySelectorAll('[data-upi-way]').forEach((x) => x.classList.toggle('on', x.dataset.upiWay === way));
+      f.querySelectorAll('.bk-way').forEach((p) => { p.hidden = p.dataset.way !== way; });
+      verifyBtn.hidden = mode === 'upi' && way === 'app';
+    };
+    f.querySelectorAll('[data-upi-way]').forEach((b) => { b.onclick = () => { way = b.dataset.upiWay; err('upi', ''); syncWay(); }; });
+    f.querySelectorAll('[data-upi-app]').forEach((b) => { b.onclick = () => upiRedirect(b.dataset.upiApp); });
     f.querySelectorAll('[data-bk]').forEach((b) => { b.onclick = () => {
       mode = b.dataset.bk;
       f.querySelectorAll('[data-bk]').forEach((x) => x.classList.toggle('on', x === b));
       f.querySelector('.bk-manual').hidden = mode !== 'manual';
       f.querySelector('.bk-upi').hidden = mode !== 'upi';
+      syncWay();
     }; });
     ['bk-acc', 'bk-acc2'].forEach((id) => $(id).addEventListener('input', () => { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 18); err(id === 'bk-acc' ? 'acc' : 'acc2', ''); }));
     $('bk-ifsc').addEventListener('input', () => {
@@ -1898,10 +1966,11 @@
     $('bk-upi').addEventListener('input', () => err('upi', ''));
     f.querySelector('[data-cta="verify-bank"]').onclick = () => {
       if (mode === 'upi') {
-        const u = $('bk-upi').value.trim();
-        if (!/^[\w.\-]{2,}@[A-Za-z]{2,}$/.test(u)) return err('upi', 'Please enter a valid UPI ID (e.g. name@okhdfcbank).');
-        store.set(KB.bank, { holder: KYC_PROFILE.name, account: '50100987654321', ifsc: 'HDFC0001234', name: 'HDFC Bank', type: 'Savings' });   // prototype: any valid UPI ID returns this account
-        return go(S16.done);
+        if (way === 'enter') {
+          const u = $('bk-upi').value.trim();
+          if (!/^[\w.\-]{2,}@[A-Za-z]{2,}$/.test(u)) return err('upi', 'Please enter a valid UPI ID (e.g. name@okhdfcbank).');
+        }
+        return upiDone();   // DISC-595: Scan QR needs no field – the customer approves the request in the UPI app
       }
       const a = $('bk-acc').value, a2 = $('bk-acc2').value, ic = $('bk-ifsc').value, t = $('bk-type').value, h = $('bk-holder').value.trim();
       const e = {
