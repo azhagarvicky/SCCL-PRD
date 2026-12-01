@@ -1793,7 +1793,8 @@ table.axd-cg td.today .axd-day { background: #97144d; color: #fff; }
 .bk-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); gap: 12px; max-width: 600px; }
 .bk-app { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-size: 14.5px; color: var(--ink); cursor: pointer; text-align: left; }
 .bk-app:hover { border-color: var(--yellow); background: #FFFCF2; }
-.bk-app i { flex: none; width: 34px; height: 34px; border-radius: 50%; color: #fff; font-style: normal; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.bk-app i { flex: none; width: 36px; height: 36px; display: block; }
+.bk-app i svg { width: 36px; height: 36px; display: block; }
 .upi-mock { max-width: 420px; text-align: center; padding: 26px 24px 28px; }
 .upi-mock .sim-tag { display: inline-block; font-size: 11px; font-weight: 700; background: #FFF4CC; border: 1px solid #F1D56B; border-radius: 10px; padding: 2px 9px; margin-bottom: 16px; }
 .upi-mock h3 { margin: 16px 0 8px; font-size: 18px; }
