@@ -907,6 +907,16 @@ def ic_fill(text, bold=True):    # sample values in a structure; in the mail bod
         t = t.replace(html.escape(k, quote=False), f"<b>{v}</b>" if bold else v)
     return re.sub(IC_STATUS, r"<b>\1</b>", t) if bold else t
 
+# DISC-590: build status of each internal mail alert (Sl. No → status). Values: "Available", "Not Available", "Parked with Dev".
+# Owner, 01-12-2026: Sl. No 1 – 11 Available, the rest Not Available. Change a value here to update the Status column.
+IC_STATUS_VALUES = ("Available", "Not Available", "Parked with Dev")
+IC_DEV_STATUS = {n: "Available" for n in range(1, 12)}
+
+def ic_status(n):
+    st = IC_DEV_STATUS.get(n, "Not Available")
+    assert st in IC_STATUS_VALUES, st
+    return f'<span class="ic-st ic-st-{st.lower().replace(" ", "-")}">{st}</span>'
+
 def internal_body(home):
     esc = lambda t: html.escape(t, quote=False).replace("\n", "<br>")
     rows = []
@@ -914,12 +924,12 @@ def internal_body(home):
         content = esc(f"{title}\n\nDear {greet},\n\n{body}\n\nRegards,\nTeam Shriram Credit\nThis is a system-generated email. Please do not reply.")
         for k, (sc, to, cc) in enumerate(scen):
             span = f' rowspan="{len(scen)}"' if len(scen) > 1 else ""
-            first = (f'<td class="c"{span}>{n}</td><td{span}>{esc(lan)}</td><td{span}>{esc(disb)}</td><td class="trig"{span}>{esc(trig)}</td>'
+            first = (f'<td class="c"{span}>{n}</td><td class="c"{span}>{ic_status(n)}</td><td{span}>{esc(lan)}</td><td{span}>{esc(disb)}</td><td class="trig"{span}>{esc(trig)}</td>'
                      f'<td{span}>{esc(subj)}</td><td class="body"{span}>{content}</td>') if k == 0 else ""
             view = f'<td class="c"{span}><a class="mail-view" href="{IC_FILE(n)}" target="_blank" rel="noopener">View</a></td>' if k == 0 else ""
             rows.append(f'<tr>{first}<td>{esc(sc)}</td><td class="em">{"<br>".join(to)}</td><td class="em">{"<br>".join(cc)}</td>{view}</tr>')
     n_sc = sum(len(e[7]) for e in INTERNAL)
-    head = "".join(f"<th>{h}</th>" for h in ["#", "LAN Status", "Disbursement Status", "Trigger Event", "Subject Structure", "Email Content",
+    head = "".join(f"<th>{h}</th>" for h in ["#", "Status", "LAN Status", "Disbursement Status", "Trigger Event", "Subject Structure", "Email Content",
                                              "Scenario", "TO", "CC", "Mail"])
     return (LOGO.format(home=home) + '<h1>LAMF – Internal Communications</h1>'
             f'<p>Mail alerts sent from the LMS to the internal teams (OPS, Treasury) when the loan account or the disbursement status changes – '
