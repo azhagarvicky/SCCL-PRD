@@ -1584,6 +1584,8 @@
   // “Portfolio fetched successfully” (after Refresh Portfolio: “Portfolio refreshed successfully”) for 3 seconds.
   const TOAST_KEY = 'lamf.toast', LU_KEY = 'lamf.lastUpdated';
   const REFRESH_KEY = 'lamf.refreshing';   // DISC-597: set while the customer is back at MF Central from Refresh Portfolio
+  const CURATED_KEY = 'lamf.curated';   // DISC-598: the Curated Offers page of the product the customer is on
+  const curatedFor = () => store.get(CURATED_KEY) || CO;
   // white “verified” badge with a green tick, as in the UAT toast
   const BADGE = (() => { const pts = []; for (let k = 0; k < 24; k += 1) { const r = k % 2 ? 9.2 : 11, a = (Math.PI * k) / 12; pts.push(`${(12 + r * Math.sin(a)).toFixed(2)},${(12 - r * Math.cos(a)).toFixed(2)}`); }
     return `<svg viewBox="0 0 24 24"><polygon points="${pts.join(' ')}" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.3l3 3 5.8-6.2" fill="none" stroke="#12753B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; })();
@@ -1615,7 +1617,9 @@
     }
     store.set('lms-los-clients', list);
   };
-  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view', '12.3) Curated Offers Page Credit line', '12.4) Curated Offers Page Not eligible minimum credit limit', '12.5) Curated Offers Page Not eligible age', '12.6) Curated Offers Page No product'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
+  // DISC-598: the Curated Offers page the customer is on is remembered, so a Refresh portfolio round trip comes back to the
+  // same product's page (12 Multiple, 12.3 Credit line, 12.4 / 12.5 not eligible, 12.6 no product) and not always to 12.
+  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view', '12.3) Curated Offers Page Credit line', '12.4) Curated Offers Page Not eligible minimum credit limit', '12.5) Curated Offers Page Not eligible age', '12.6) Curated Offers Page No product'].forEach((k) => { BEHAVIOUR[k] = () => { store.set(CURATED_KEY, k); curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
   // DISC-580 (prototype only, not in the PRD): after 11 Generating loan offers, a scenario pop-up stands in for the BRE result and the
   // product type – Eligible + Multiple disbursement → 12 Curated Offers (current journey); Eligible + Credit line → 12.3 (a copy of 12,
   // to be changed page by page); Eligible + Single disbursement → Work in progress; Not eligible → 12.4 (credit limit below ₹10,000) or 12.5 (age not 18 – 70) (DISC-581).
@@ -1692,7 +1696,7 @@
   });
   BEHAVIOUR['12.2) Refresh portfolio'] = () => {
     const m = document.querySelector('.m-refresh'); if (!m) return;
-    m.querySelector('.close').onclick = () => go(CO);
+    m.querySelector('.close').onclick = () => go(curatedFor());   // DISC-598: back to this product's Curated Offers page
     // DISC-597 (replaces the in-place refresh of DISC-173): Refresh Portfolio takes the customer back to MF Central –
     // 06 Redirection loading page, then the MF Central steps, and the journey returns to the Curated Offers page.
     // REFRESH_KEY marks the round trip so 08 shows “Portfolio refreshed successfully” and the new Last updated time.
@@ -1824,12 +1828,18 @@
    ['09) MF Central to LOS Fetching Mutual Fund Portfolio Page', '10) MF Central to LOS Analysing Mutual Fund Portfolio Page', 3000],
    ['10) MF Central to LOS Analysing Mutual Fund Portfolio Page', '11) MF Central to LOS Generating Loan Page', 3000],
    ['11) MF Central to LOS Generating Loan Page', null, 3000]]   // DISC-580: 11 → BRE / product scenario pop-up (breMock), then 12 / 12.3
-    .forEach(([from, to, ms]) => { BEHAVIOUR[from] = () => { TIMERS.push(setTimeout(() => (to ? go(to) : breMock()), ms)); }; });
+    .forEach(([from, to, ms]) => { BEHAVIOUR[from] = () => { TIMERS.push(setTimeout(() => {
+      if (to) return go(to);
+      // DISC-598: on a Refresh portfolio round trip the product does not change – skip the scenario pop-up and
+      // return to the Curated Offers page the customer refreshed from (same for every product).
+      if (store.get(REFRESH_KEY)) { store.set(REFRESH_KEY, null); return go(curatedFor()); }
+      breMock();
+    }, ms)); }; });
   // Back from MF Central with the portfolio → the Curated Offers page shows the success toast
   { const prev08 = BEHAVIOUR['08) MF Central to LOS Redirecting Page'];
     BEHAVIOUR['08) MF Central to LOS Redirecting Page'] = () => {
       if (store.get(REFRESH_KEY)) {   // DISC-597: came back from Refresh Portfolio – keep the refreshed wording and stamp the new time
-        store.set(REFRESH_KEY, null); store.set(TOAST_KEY, 'refreshed');
+        store.set(TOAST_KEY, 'refreshed');   // DISC-598: the flag is cleared at 11, on the way back to the Curated Offers page
         const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
         store.set(LU_KEY, `${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`);
       } else { store.set(TOAST_KEY, 'fetched'); store.set(LU_KEY, null); }
