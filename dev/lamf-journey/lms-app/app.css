@@ -679,5 +679,5 @@ button.dv-vs { border: 0; background: none; font: inherit; padding: 0; cursor: p
 .dv-sr { display: grid; grid-template-columns: 1.3fr 1fr 1.4fr; align-items: center; padding: 15px 16px; font-size: 16px; color: #1a1a1a; border-top: 1px solid #ececef; }
 .dv-sr:first-child { border-top: 0; }
 .dv-sr i { font-style: normal; font-size: 13.5px; justify-self: start; padding: 3px 10px; border-radius: 14px; }
-.dv-sr .st-p { background: #ececec; color: #2b2b2b; } .dv-sr .st-i { background: #fff3dc; color: #d97a00; }
+.dv-sr .st-p { background: #ececec; color: #2b2b2b; } .dv-sr .st-i { background: #fff3dc; color: #d97a00; } .dv-sr .st-c { background: #e3f6ea; color: #1a7f43; }
 button.dv-vs, button.dv-vs:hover, button.dv-vs:focus { text-decoration: none; }

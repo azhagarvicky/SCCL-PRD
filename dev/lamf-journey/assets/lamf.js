@@ -476,6 +476,7 @@
   };
   // DISC-581: not eligible – credit limit below the minimum (₹10,000; maximum ₹2,00,00,000): red banner on the card, no Start Application.
   // Sample values as the owner's UAT screenshot (29-11-2026).
+  const LMS_LOGIN = ['lms-app', 'login.html'].join('/');   // DISC-592
   const LIMIT_MIN = 10000, LIMIT_MAX = 20000000, NE_LIMIT = { limit: '3,400', rate: '11.00% p.a.', fee: '1,499' };
   T.curated = (o = {}) => `
     ${header('app')}
@@ -1044,10 +1045,13 @@
   /* 24 Your loans – the loan just submitted (withdrawal allowed once the loan is active) */
   T.loanSubmitted = () => {
     const stat2 = (label, v) => `<div class="yl-stat"><span>${label}</span><b>${v}</b></div>`;
+    // DISC-592 (prototype only, not in the PRD): shortcut to the LMS login, to follow the submitted LAN there (Loans → Submitted, Approvals).
+    // Shown on dev only – the LMS is not on production.
+    const GO_LMS = () => (/\/SCCL-PRD\/lamf-journey\//.test(location.pathname) ? '' : `<a class="yl-lms proto-only" href="${LMS_LOGIN}">Go to LMS →</a>`);
     return `
     ${header('app')}
     <main class="yl">
-      <h1>Your loans</h1>
+      <div class="yl-h1"><h1>Your loans</h1>${GO_LMS()}</div>
       <h2>Loan Against Mutual Fund <span class="yl-badge sub"><i></i>Submitted</span></h2>
       <div class="yl-top">
         <div class="yl-bal">
@@ -1780,6 +1784,15 @@
   });
   { const prev09 = BEHAVIOUR['09) MF Central to LOS Fetching Mutual Fund Portfolio Page'];   // DISC-574: portfolio fetched → client created in the LMS
     BEHAVIOUR['09) MF Central to LOS Fetching Mutual Fund Portfolio Page'] = () => { pushClientToLms(); if (prev09) prev09(); }; }
+  // DISC-592: 23 Application submitted → the LAN moves from DRAFT to SUBMITTED in the LMS (Loans → Submitted, Approvals → Loan account opening)
+  const submitLanToLms = () => {
+    let lan = null; try { lan = sessionStorage.getItem('lamf.lan'); } catch (e) {}
+    let list = store.get('lms-los-drafts', []);
+    if (!lan || !list.some((d) => d.lan === lan)) { pushDraftToLms(); try { lan = sessionStorage.getItem('lamf.lan'); } catch (e) {} list = store.get('lms-los-drafts', []); }
+    const z = (v) => (v < 10 ? '0' : '') + v, w = new Date();
+    list.forEach((d) => { if (d.lan === lan && d.status !== 'Submitted') { d.status = 'Submitted'; d.subDate = z(w.getDate()) + '/' + z(w.getMonth() + 1) + '/' + w.getFullYear(); d.subAt = z(w.getHours()) + ':' + z(w.getMinutes()) + ':' + z(w.getSeconds()); } });
+    store.set('lms-los-drafts', list);
+  };
   { const prevSum = BEHAVIOUR[S13.sum];   // DISC-574: Continue on the Application Summary pushes the LAN to the LMS as a DRAFT
     BEHAVIOUR[S13.sum] = () => { prevSum(); document.querySelectorAll('[data-cta="continue"]').forEach((el) => el.addEventListener('click', pushDraftToLms, true)); }; }
   AUTO.forEach(([from, to, ms]) => { const prev = BEHAVIOUR[from]; BEHAVIOUR[from] = () => { if (prev) prev(); TIMERS.push(setTimeout(() => go(to), ms)); }; });
@@ -1818,6 +1831,7 @@
     TIMERS.push(t);
   };
   const q1 = (s) => document.querySelector(s);
+  { const prevSb = BEHAVIOUR[S16.sb]; BEHAVIOUR[S16.sb] = () => { if (prevSb) prevSb(); submitLanToLms(); }; }   // DISC-592
 
   // 16.7 Bank Details: manual entry (account + confirm, IFSC → bank / branch, type, holder) or UPI ID fetch
   BEHAVIOUR[S16.bank] = () => {
