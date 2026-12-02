@@ -1394,9 +1394,24 @@ def axis_auth_body():
           '<th class="c"><input type="checkbox" class="axa-all" aria-label="Select all transactions"></th>'
         + ''.join(f'<th class="axa-sort">{c}<i></i></th>' for c in AX_TXN_COLS)
         + f'</tr></thead><tbody>{trows}</tbody></table></div></div>')
+    # DISC-600: each action opens the INFORMATION confirmation, then Submit shows the Success pop-up
+    acts = [('approve', 'approving', 'Approved', '&#10004; Approve'), ('reject', 'rejecting', 'Rejected', '&#10006; Reject'),
+            ('hold', 'holding', 'Held', '&#10074;&#10074; Hold'), ('txnhold', 'putting on hold', 'Put On Hold', '&#10074;&#10074; Txn On Hold')]
     actions = ('<div class="axa-acts">'
-        '<a class="axa-act" href="wip.html">&#10004; Approve</a><a class="axa-act" href="wip.html">&#10006; Reject</a>'
-        '<a class="axa-act" href="wip.html">&#10074;&#10074; Hold</a><a class="axa-act" href="wip.html">&#10074;&#10074; Txn On Hold</a></div>')
+        + ''.join(f'<button type="button" class="axa-act" data-act="{k}" data-ing="{ing}" data-done="{done}">{label}</button>'
+                  for k, ing, done, label in acts)
+        + '</div>'
+        '<div class="axa-ov" id="axa-info" hidden><div class="axa-dlg">'
+        '<div class="axa-dh"><span><i class="axa-i">i</i>INFORMATION</span>'
+        '<button type="button" class="axa-x" id="axa-info-x" aria-label="Close">&times;</button></div>'
+        '<div class="axa-db" id="axa-info-b"></div>'
+        '<div class="axa-df"><button type="button" class="axa-sub" id="axa-submit">Submit</button>'
+        '<button type="button" class="axa-can" id="axa-cancel">Cancel</button></div></div></div>'
+        '<div class="axa-ov" id="axa-ok" hidden><div class="axa-dlg axa-okd">'
+        '<div class="axa-tick"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#b8e3bd" stroke-width="4"/>'
+        '<path d="M30 52l14 14 27-30" fill="none" stroke="#7ac37f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+        '<h2>Success!</h2><p id="axa-ok-b"></p>'
+        '<button type="button" class="axa-sub axa-okb" id="axa-ok-btn">OK</button></div></div>')
     main = ('<div class="axd-cc"><label for="axa-corp">Corporate Code</label>'
         '<select id="axa-corp"><option>DEMOCORP321</option></select></div>'
         '<div class="axa-card"><div class="axa-tabs" role="tablist">'
@@ -1433,6 +1448,33 @@ def axis_auth_body():
     b.classList.add('spin'); cell.textContent='Fetching…';
     setTimeout(function(){b.classList.remove('spin');cell.innerHTML=old;},1200);
   };});
+  // DISC-600: Approve / Reject / Hold / Txn On Hold → INFORMATION confirmation → Submit → Success pop-up
+  function cur(){var t=document.querySelector('.axa-tabs button.on').dataset.t;
+    return {t:t,box:document.querySelector('.axa-tab[data-t=\"'+t+'\"]')};}
+  var info=$('axa-info'), okd=$('axa-ok'), pending=null;
+  function show(d,on){d.hidden=!on;document.body.classList.toggle('axa-locked',on);}
+  document.querySelectorAll('.axa-act').forEach(function(b){b.onclick=function(){
+    var c=cur(); if(c.t==='account'){ $('axa-info-b').textContent='Please use the BATCH-WISE or TRANSACTION-WISE tab to '+b.dataset.act+'.'; pending=null; show(info,true); return; }
+    var cbs=[].slice.call(c.box.querySelectorAll('.axa-cb')).filter(function(x){return x.checked;});
+    var noun=c.t==='batch'?'batch':'transaction';
+    if(!cbs.length){ $('axa-info-b').textContent='Please select at least one '+noun+'.'; pending=null; show(info,true); return; }
+    var amt=cbs.reduce(function(a,x){return a+parseFloat(x.dataset.amt||0);},0);
+    var word=cbs.length>1?(c.t==='batch'?'batches':'transactions'):noun;
+    $('axa-info-b').innerHTML='You are '+b.dataset.ing+' '+cbs.length+' '+word+
+      ' with amount of <b>&#8377; '+inr(amt)+'</b>';
+    pending={n:cbs.length,done:b.dataset.done,noun:noun,tab:c.t}; show(info,true);
+  };});
+  $('axa-info-x').onclick=$('axa-cancel').onclick=function(){show(info,false);};
+  $('axa-submit').onclick=function(){
+    show(info,false); if(!pending) return;
+    $('axa-ok-b').textContent='Success..'+pending.n+' '+(pending.noun==='batch'?'Batches':'Transactions')+' '+pending.done;
+    show(okd,true);
+  };
+  $('axa-ok-btn').onclick=function(){
+    show(okd,false);
+    if(pending){var box=document.querySelector('.axa-tab[data-t=\"'+pending.tab+'\"]');
+      box.querySelectorAll('.axa-cb, .axa-all').forEach(function(c){c.checked=false;}); sync(pending.tab); pending=null;}
+  };
 })();</script>""")
     return axd_shell('AUTHORIZATION', 'Authorization', main)
 
