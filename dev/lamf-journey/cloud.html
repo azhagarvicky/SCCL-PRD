@@ -1864,6 +1864,29 @@ table.axa-tb input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer
 body.page-axis-auth .axd-note { bottom: 60px; }   /* clear of the fixed action bar */
 @media (max-width: 900px) { .axa-sum { grid-template-columns: 1fr 1fr; } .axa-acts { left: 0; } }
 
+/* DISC-600: Authorization – INFORMATION confirmation and the Success pop-up (Approve / Reject / Hold / Txn On Hold) */
+body.axa-locked { overflow: hidden; }
+.axa-ov { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.axa-ov[hidden] { display: none; }
+.axa-dlg { background: #fff; border-radius: 4px; width: 100%; max-width: 750px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.axa-dh { position: relative; display: flex; align-items: center; justify-content: center; padding: 18px 50px; border-bottom: 2px solid #97144d; }
+.axa-dh span { display: inline-flex; align-items: center; gap: 10px; font-size: 25px; font-weight: 700; color: #555; letter-spacing: .5px; }
+.axa-i { width: 24px; height: 24px; border-radius: 3px; background: #2f6fb5; color: #fff; font-style: normal; font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; font-family: Georgia, serif; }
+.axa-x { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: 0; border: 0; color: #c0392b; font-size: 30px; line-height: 1; cursor: pointer; }
+.axa-db { padding: 36px 28px; text-align: center; font-size: 19px; color: #333; border-bottom: 1px solid #ececec; }
+.axa-db b { color: #97144d; font-weight: 400; }
+.axa-df { display: flex; justify-content: center; gap: 10px; padding: 18px; }
+.axa-sub { background: #97144d; color: #fff; border: 1px solid #97144d; border-radius: 3px; font-size: 17px; padding: 9px 22px; cursor: pointer; }
+.axa-sub:hover { background: #7a0f3e; }
+.axa-can { background: #fff; color: #97144d; border: 1px solid #fff; border-radius: 3px; font-size: 17px; padding: 9px 22px; cursor: pointer; }
+.axa-can:hover { border-color: #97144d; }
+.axa-okd { max-width: 770px; text-align: center; padding: 44px 28px 48px; }
+.axa-tick svg { width: 170px; height: 170px; }
+.axa-okd h2 { margin: 18px 0 14px; font-size: 44px; font-weight: 700; color: #6b6b6b; }
+.axa-okd p { margin: 0 0 30px; font-size: 22px; color: #666; }
+.axa-okb { font-size: 20px; padding: 14px 32px; }
+@media (max-width: 560px) { .axa-okd h2 { font-size: 32px; } .axa-tick svg { width: 120px; height: 120px; } .axa-db { font-size: 17px; } }
+
 /* Styles for the generated PRD document (SCCL_LAMF_LOS_PRD.html) */
 body.prd { background: #F4F5F6; color: #111; }
 
