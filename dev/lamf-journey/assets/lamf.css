@@ -1876,3 +1876,11 @@ body.axa-locked { overflow: hidden; }
 .axa-okd p { margin: 0 0 30px; font-size: 22px; color: #666; }
 .axa-okb { font-size: 20px; padding: 14px 32px; }
 @media (max-width: 560px) { .axa-okd h2 { font-size: 32px; } .axa-tick svg { width: 120px; height: 120px; } .axa-db { font-size: 17px; } }
+/* DISC-601: Reject asks for Remarks – the body is left aligned when the box is shown */
+.axa-dlg.axa-left .axa-db { text-align: left; border-bottom: 0; padding: 28px 28px 4px; }
+.axa-rem { padding: 4px 28px 22px; border-bottom: 1px solid #ececec; }
+.axa-rem[hidden] { display: none; }
+.axa-rem label { display: block; font-size: 18px; color: #333; margin-bottom: 10px; }
+.axa-rem textarea { width: 100%; border: 1px solid #cfcfcf; border-radius: 6px; padding: 12px 14px; font: inherit; font-size: 16px; resize: vertical; }
+.axa-rem textarea:focus { outline: none; border-color: #97144d; box-shadow: 0 0 0 3px rgba(151,20,77,.12); }
+.axa-can { border-color: #97144d; }

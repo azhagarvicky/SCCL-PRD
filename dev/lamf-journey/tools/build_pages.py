@@ -1395,16 +1395,19 @@ def axis_auth_body():
         + ''.join(f'<th class="axa-sort">{c}<i></i></th>' for c in AX_TXN_COLS)
         + f'</tr></thead><tbody>{trows}</tbody></table></div></div>')
     # DISC-600: each action opens the INFORMATION confirmation, then Submit shows the Success pop-up
-    acts = [('approve', 'approving', 'Approved', '&#10004; Approve'), ('reject', 'rejecting', 'Rejected', '&#10006; Reject'),
-            ('hold', 'holding', 'Held', '&#10074;&#10074; Hold'), ('txnhold', 'putting on hold', 'Put On Hold', '&#10074;&#10074; Txn On Hold')]
+    # DISC-601: Reject also asks for Remarks (UAT 02-12-2026); rem=1 marks the actions that show the Remarks box
+    acts = [('approve', 'approving', 'Approved', '&#10004; Approve', 0), ('reject', 'rejecting', 'Rejected', '&#10006; Reject', 1),
+            ('hold', 'holding', 'Held', '&#10074;&#10074; Hold', 0), ('txnhold', 'putting on hold', 'Put On Hold', '&#10074;&#10074; Txn On Hold', 0)]
     actions = ('<div class="axa-acts">'
-        + ''.join(f'<button type="button" class="axa-act" data-act="{k}" data-ing="{ing}" data-done="{done}">{label}</button>'
-                  for k, ing, done, label in acts)
+        + ''.join(f'<button type="button" class="axa-act" data-act="{k}" data-ing="{ing}" data-done="{done}" data-rem="{rem}">{label}</button>'
+                  for k, ing, done, label, rem in acts)
         + '</div>'
         '<div class="axa-ov" id="axa-info" hidden><div class="axa-dlg">'
         '<div class="axa-dh"><span><i class="axa-i">i</i>INFORMATION</span>'
         '<button type="button" class="axa-x" id="axa-info-x" aria-label="Close">&times;</button></div>'
         '<div class="axa-db" id="axa-info-b"></div>'
+        '<div class="axa-rem" id="axa-rem" hidden><label for="axa-rem-t">Remarks</label>'
+        '<textarea id="axa-rem-t" rows="3"></textarea></div>'
         '<div class="axa-df"><button type="button" class="axa-sub" id="axa-submit">Submit</button>'
         '<button type="button" class="axa-can" id="axa-cancel">Cancel</button></div></div></div>'
         '<div class="axa-ov" id="axa-ok" hidden><div class="axa-dlg axa-okd">'
@@ -1454,15 +1457,18 @@ def axis_auth_body():
   var info=$('axa-info'), okd=$('axa-ok'), pending=null;
   function show(d,on){d.hidden=!on;document.body.classList.toggle('axa-locked',on);}
   document.querySelectorAll('.axa-act').forEach(function(b){b.onclick=function(){
-    var c=cur(); if(c.t==='account'){ $('axa-info-b').textContent='Please use the BATCH-WISE or TRANSACTION-WISE tab to '+b.dataset.act+'.'; pending=null; show(info,true); return; }
+    var c=cur(); if(c.t==='account'){ $('axa-info-b').textContent='Please use the BATCH-WISE or TRANSACTION-WISE tab to '+b.dataset.act+'.'; $('axa-rem').hidden=true; info.querySelector('.axa-dlg').classList.remove('axa-left'); pending=null; show(info,true); return; }
     var cbs=[].slice.call(c.box.querySelectorAll('.axa-cb')).filter(function(x){return x.checked;});
     var noun=c.t==='batch'?'batch':'transaction';
-    if(!cbs.length){ $('axa-info-b').textContent='Please select at least one '+noun+'.'; pending=null; show(info,true); return; }
+    if(!cbs.length){ $('axa-info-b').textContent='Please select at least one '+noun+'.'; $('axa-rem').hidden=true; info.querySelector('.axa-dlg').classList.remove('axa-left'); pending=null; show(info,true); return; }
     var amt=cbs.reduce(function(a,x){return a+parseFloat(x.dataset.amt||0);},0);
     var word=cbs.length>1?(c.t==='batch'?'batches':'transactions'):noun;
     $('axa-info-b').innerHTML='You are '+b.dataset.ing+' '+cbs.length+' '+word+
       ' with amount of <b>&#8377; '+inr(amt)+'</b>';
+    var rem=b.dataset.rem==='1';   // DISC-601: Reject asks for Remarks
+    $('axa-rem').hidden=!rem; $('axa-rem-t').value=''; info.querySelector('.axa-dlg').classList.toggle('axa-left',rem);
     pending={n:cbs.length,done:b.dataset.done,noun:noun,tab:c.t}; show(info,true);
+    if(rem) setTimeout(function(){$('axa-rem-t').focus();},50);
   };});
   $('axa-info-x').onclick=$('axa-cancel').onclick=function(){show(info,false);};
   $('axa-submit').onclick=function(){
