@@ -23,7 +23,7 @@ REMOVE = {
     "calc": ["calculator.html", "assets/calc.js"],
     "flowchart": ["flowchart.html", "flowchart-*.html", "assets/flow.js", "assets/flow.css"],
     "internal": ["internal-communications.html", "internal"],   # DISC-577: production shows customer communications only
-    "axis": ["axis-portal.html", "axis-dashboard.html"],   # DISC-593: Axis portal reference mock held back on production
+    "axis": ["axis-portal.html", "axis-dashboard.html", "axis-authorization.html"],   # DISC-593: Axis portal reference mock held back on production
     "lms": ["lms.html", "lms-screens.html", "lms-access.html", "lms-app", "LMS_PRD.html", "prd-assets/lms", "assets/lms-lock.js"],
 }
 

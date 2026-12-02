@@ -38,7 +38,7 @@ def module_of(rel):
         return 'comms'
     if name == 'calculator.html':
         return 'calc'
-    if name in ('axis-portal.html', 'axis-dashboard.html'):   # DISC-593: Axis portal reference mock – under the LOS journey access
+    if name in ('axis-portal.html', 'axis-dashboard.html', 'axis-authorization.html'):   # DISC-593: Axis portal reference mock – under the LOS journey access
         return 'journey'
     if name in ('lms-screens.html', 'lms.html'):
         return 'lms'
