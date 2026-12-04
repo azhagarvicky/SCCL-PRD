@@ -22,13 +22,15 @@ TAG = re.compile(r'<script src="(?:\.\./)?assets/access\.js[^"]*" data-m="[a-z]+
 def module_of(rel):
     name = os.path.basename(rel)
     d = os.path.dirname(rel)
+    if d == 'learning':   # DISC-603: learning videos – any signed-in user, as the home page
+        return 'home'
     if d in ('internal', 'new-mails', 'mails'):
         return 'comms'
     if d == 'lms-app':
         return 'lms'
     if d:
         return None
-    if name == 'index.html':   # DISC-588: the home page needs a sign-in too
+    if name in ('index.html', 'learning.html'):   # DISC-588 / DISC-603: a sign-in is needed, any module
         return 'home'
     if name in ('SCCL_LAMF_LOS_PRD.html', 'LMS_PRD.html') or name.startswith('flowchart'):   # DISC-556 / 558 flowcharts under the PRD access
         return 'prd'

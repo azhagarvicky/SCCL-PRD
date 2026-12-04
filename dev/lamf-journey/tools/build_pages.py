@@ -1136,7 +1136,8 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             + ('' if "calc" in HIDE else f'<a class="home-cta" href="{calc}">Calculator →</a>')
             + ('' if "lms" in HIDE else '<a class="home-cta" href="lms-screens.html">LMS →</a>')
             + ('' if "flowchart" in HIDE else '<a class="home-cta" href="flowchart.html">Flowchart →</a>')   # DISC-556: LOS ↔ LMS swimlane flowchart
-            + ('' if "axis" in HIDE else '<a class="home-cta" href="axis-portal.html">Axis Bank Corporate Portal →</a>')   # DISC-593: reference mock of the Axis POWER ACCESS portal   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
+            + ('' if "axis" in HIDE else '<a class="home-cta" href="axis-portal.html">Axis Bank Corporate Portal →</a>')
+            + ('' if "learn" in HIDE else '<a class="home-cta" href="learning.html">Learning Module →</a>')   # DISC-603   # DISC-593: reference mock of the Axis POWER ACCESS portal   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
             + '</div>' + ('' if "contact" in HIDE else CONTACT) + '</main>'   # DISC-586: production home page without the “Created by …” line
             + ('' if "internal" in HIDE else
             '<div class="home-pop" id="comms-pop" role="dialog" aria-label="Communications"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
@@ -1484,6 +1485,80 @@ def axis_auth_body():
 })();</script>""")
     return axd_shell('AUTHORIZATION', 'Authorization', main)
 
+# DISC-603: Learning module – Home → Learning Module → LOS / LMS → Overall journey or module-wise; each module
+# opens its own player page learning/<slug>.html. Data (modules and video links) in tools/learning.py.
+from learning import LEARN, all_modules, find as learn_find
+
+def _play(big=False):
+    r = 26 if big else 20
+    return (f'<svg class="lrn-play{" big" if big else ""}" viewBox="0 0 64 64" aria-hidden="true">'
+            f'<circle cx="32" cy="32" r="{r}" fill="#FFC20E"/><path d="M27 23l15 9-15 9z" fill="#111"/></svg>')
+
+def learning_body(home):
+    tabs = ''.join(
+        f'<button type="button" class="lrn-tab{" on" if i == 0 else ""}" data-s="{key}" role="tab" '
+        f'aria-selected="{"true" if i == 0 else "false"}">{html.escape(label.split(" – ")[0])}'
+        f'<span>{html.escape(label.split(" – ")[1])}</span></button>'
+        for i, (key, label, _c, _o, _m) in enumerate(LEARN))
+    panes = ''
+    for i, (key, label, cls, overall, mods) in enumerate(LEARN):
+        oslug, otitle, omin, odesc, osrc = overall
+        cards = ''.join(
+            f'<a class="lrn-card" href="learning/{slug}.html"><span class="lrn-n">{n:02d}</span>'
+            f'<span class="lrn-c-t">{html.escape(title)}</span>'
+            f'<span class="lrn-c-d">{html.escape(desc)}</span>'
+            f'<span class="lrn-c-f">{_play()}<em>{html.escape(mins) if mins else "Video to be added"}</em></span></a>'
+            for n, (slug, title, mins, desc, src) in enumerate(mods, 1))
+        panes += (f'<div class="lrn-pane {cls}" data-s="{key}"{"" if i == 0 else " hidden"}>'
+                  f'<a class="lrn-overall" href="learning/{oslug}.html">{_play(True)}'
+                  f'<span><b>{html.escape(otitle)}</b><small>{html.escape(odesc)}</small></span>'
+                  f'<em>{html.escape(omin) if omin else "Video to be added"}</em></a>'
+                  f'<h3 class="lrn-h">Module wise</h3><div class="lrn-grid">{cards}</div></div>')
+    return (f'<header class="home-top">{LOGO.format(home=home)}</header>'
+            '<main class="home lrn-main">'
+            '<p class="home-kicker">Shriram Credit · Loan Against Mutual Funds</p>'
+            '<h1>Learning Module</h1>'
+            '<p class="home-sub">Walkthrough videos of the LAMF systems. Pick a system, then watch the overall '
+            'journey or go module by module.</p>'
+            f'<div class="lrn-tabs" role="tablist">{tabs}</div>{panes}'
+            '<p class="lrn-note">The videos are not recorded yet – each module opens its page with a placeholder '
+            'until the recording is added.</p></main>'
+            '<script>(function(){document.querySelectorAll(".lrn-tab").forEach(function(b){b.onclick=function(){'
+            'document.querySelectorAll(".lrn-tab").forEach(function(x){var on=x===b;x.classList.toggle("on",on);'
+            'x.setAttribute("aria-selected",on);});'
+            'document.querySelectorAll(".lrn-pane").forEach(function(p){p.hidden=p.dataset.s!==b.dataset.s;});};});})();</script>')
+
+def learning_video_body(slug):
+    rows = all_modules()
+    idx = [r[2] for r in rows].index(slug)
+    key, label, _sl, title, mins, desc, src, is_overall = rows[idx]
+    sibs = [r for r in rows if r[0] == key]
+    k = [r[2] for r in sibs].index(slug)
+    prev_, next_ = (sibs[k - 1] if k else None), (sibs[k + 1] if k + 1 < len(sibs) else None)
+    if not src:
+        player = ('<div class="lrn-ph"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="52" height="40" rx="5" '
+                  'fill="none" stroke="#9aa0a6" stroke-width="3"/><path d="M27 25l14 7-14 7z" fill="#9aa0a6"/></svg>'
+                  '<b>Video to be added</b><small>The recording for this module has not been uploaded yet.</small></div>')
+    elif src.startswith('http'):
+        player = (f'<div class="lrn-frame"><iframe src="{html.escape(src, quote=True)}" title="{html.escape(title, quote=True)}" '
+                  'allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen" '
+                  'allowfullscreen loading="lazy"></iframe></div>')
+    else:
+        player = f'<video class="lrn-vid" controls preload="metadata" src="../{html.escape(src, quote=True)}"></video>'
+    nav = ''
+    if prev_:
+        nav += f'<a class="lrn-nav" href="{prev_[2]}.html">&lsaquo; {html.escape(prev_[3])}</a>'
+    if next_:
+        nav += f'<a class="lrn-nav r" href="{next_[2]}.html">{html.escape(next_[3])} &rsaquo;</a>'
+    return (f'<header class="home-top">{LOGO.format(home="../index.html")}</header>'
+            '<main class="home lrn-main lrn-vp">'
+            f'<a class="lrn-back" href="../learning.html">&larr; Learning Module</a>'
+            f'<p class="home-kicker">{html.escape(label)}</p>'
+            f'<h1>{html.escape(title)}</h1>'
+            f'<p class="home-sub">{html.escape(desc)}</p>'
+            f'{player}'
+            f'<div class="lrn-navs">{nav}</div></main>')
+
 def screens_body(home, link):
     items = "\n".join(f'<li><a href="{link(n)}">{html.escape(n)}</a></li>' for n in PAGES)
     return (LOGO.format(home=home) + '<h1>LAMF Online Journey – Screens</h1>'
@@ -1512,6 +1587,16 @@ with open(os.path.join(ROOT, "axis-portal.html"), "w") as f:   # DISC-593
     f.write(PAGE.format(title="Axis Bank Corporate Portal", cls="page-axis", body=axis_body()))
 with open(os.path.join(ROOT, "axis-dashboard.html"), "w") as f:   # DISC-593: reached after login on axis-portal.html
     f.write(PAGE.format(title="Axis Bank Corporate Portal – Dashboard", cls="page-axis-dash", body=axis_dash_body()))
+# DISC-603: Learning module hub + one player page per module
+if "learn" not in HIDE:
+    with open(os.path.join(ROOT, "learning.html"), "w") as f:
+        f.write(PAGE.format(title="LAMF – Learning Module", cls="page-home page-learn", body=learning_body("index.html")))
+    os.makedirs(os.path.join(ROOT, "learning"), exist_ok=True)
+    for _r in all_modules():
+        with open(os.path.join(ROOT, "learning", _r[2] + ".html"), "w") as f:
+            f.write(PAGE.format(title="LAMF – Learning – " + _r[3], cls="page-home page-learn",
+                                body=learning_video_body(_r[2])).replace('="assets/', '="../assets/'))
+    print(f"learning.html + {len(all_modules())} learning pages written")
 with open(os.path.join(ROOT, "axis-authorization.html"), "w") as f:   # DISC-599: left menu → Authorization
     f.write(PAGE.format(title="Axis Bank Corporate Portal – Authorization", cls="page-axis-dash page-axis-auth", body=axis_auth_body()))
 GATE_ON = False   # DISC-482: access gate switched off – the site is open to everyone again (rework later); set True to turn it back on for brd.html
