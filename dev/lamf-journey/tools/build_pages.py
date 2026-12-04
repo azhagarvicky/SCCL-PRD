@@ -1528,6 +1528,19 @@ def learning_body(home):
             'x.setAttribute("aria-selected",on);});'
             'document.querySelectorAll(".lrn-pane").forEach(function(p){p.hidden=p.dataset.s!==b.dataset.s;});};});})();</script>')
 
+def _learn_embed(src):
+    """DISC-604: turn a link pasted as it is copied into one that can be embedded.
+    Google Drive  .../file/d/<ID>/view?usp=sharing  → .../file/d/<ID>/preview
+    YouTube       watch?v=<ID> / youtu.be/<ID>      → youtube.com/embed/<ID>
+    OneDrive / SharePoint embed links already carry action=embedview and are left as they are."""
+    m = re.search(r"drive\.google\.com/file/d/([\w-]+)", src)
+    if m:
+        return f"https://drive.google.com/file/d/{m.group(1)}/preview"
+    m = re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]+)", src)
+    if m:
+        return f"https://www.youtube.com/embed/{m.group(1)}"
+    return src
+
 def learning_video_body(slug):
     rows = all_modules()
     idx = [r[2] for r in rows].index(slug)
@@ -1540,7 +1553,7 @@ def learning_video_body(slug):
                   'fill="none" stroke="#9aa0a6" stroke-width="3"/><path d="M27 25l14 7-14 7z" fill="#9aa0a6"/></svg>'
                   '<b>Video to be added</b><small>The recording for this module has not been uploaded yet.</small></div>')
     elif src.startswith('http'):
-        player = (f'<div class="lrn-frame"><iframe src="{html.escape(src, quote=True)}" title="{html.escape(title, quote=True)}" '
+        player = (f'<div class="lrn-frame"><iframe src="{html.escape(_learn_embed(src), quote=True)}" title="{html.escape(title, quote=True)}" '
                   'allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen" '
                   'allowfullscreen loading="lazy"></iframe></div>')
     else:

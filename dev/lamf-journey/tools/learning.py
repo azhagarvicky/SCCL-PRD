@@ -4,11 +4,17 @@ A training area for the team: Home page → “Learning Module” → LOS or LMS
 or the module-wise list; each module opens its own player page (learning/<slug>.html), so every video has its
 own link that can be shared and pointed at from the PRD.
 
-Add a video by filling `src` for that module:
-  * a file in lamf-journey/learning-video/  → "learning-video/los-overall.mp4"  (keep files small; GitHub Pages
-    serves them from the repo, so a long screen recording is better hosted outside)
-  * a YouTube / Google Drive link           → "https://www.youtube.com/embed/XXXXXXXX"
-                                              "https://drive.google.com/file/d/XXXXXXXX/preview"
+Add a video by filling `src` for that module – paste the link exactly as the share dialog gives it, the build
+turns it into the embed form (DISC-604):
+  * Google Drive            → "https://drive.google.com/file/d/XXXXXXXX/view?usp=sharing"
+                              (the file must be shared as “Anyone with the link – Viewer”, or the player asks
+                               the viewer to sign in to a Google account that can open it)
+  * YouTube (unlisted)      → "https://www.youtube.com/watch?v=XXXXXXXX"  or a youtu.be link
+  * OneDrive / SharePoint   → the Embed code's iframe src (it carries action=embedview); the viewer has to be
+                              signed in to the SCCL Microsoft account, and some tenants block embedding on an
+                              outside site – try one video first
+  * a file in the repo      → "learning-video/los-overall.mp4"; only for short clips – GitHub Pages refuses a
+                              file over 100 MB and every device that clones the repo downloads it
 An empty `src` shows the “video to be added” placeholder, which is where every module is today.
 
 Each module: (slug, title, minutes, description, src). `minutes` is the planned length – "" until recorded.
