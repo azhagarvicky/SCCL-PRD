@@ -699,21 +699,29 @@ MODULES = [
             Action='Shows the loan offer: Credit Limit (clickable), Interest Rate, Processing Fee, Tenure in Months and the Start Application CTA (there is no KFS document row on the card – UAT 29-11-2026). Each element is described below.'), OK),
         (img('f16-cl.png'), spec(Field_Name='Credit Limit', Field_Type='Amount (hyperlink) – in the product card',
             Value_Type='₹ (X) – amount in Indian format, e.g. ₹ 6,19,13,200',
-            Action='Shows the maximum credit limit worked out from the eligible portfolio. The amount is clickable (the cursor turns into a hand on hover): on click, the customer is taken to the How is it calculated page with the All Portfolio tab selected (Sl. No 16.1).',
-            Note='How X (the credit limit) is calculated will be shared by the owner ' + pend('P-25')), OK),
+            Action='Shows the maximum credit limit worked out by the SCCL BRE from the fetched portfolio. The amount is clickable (the cursor turns into a hand on hover): on click, the customer is taken to the How is it calculated page with the All Portfolio tab selected (Sl. No 16.1).',
+            Note='<b>SCCL BRE (owner, 06-12-2026):</b> the customer selects the AMCs in MF Central and the holdings of those AMCs are fetched. The BRE is then applied to the fetched portfolio:'
+              '<ol><li>Each holding is checked against the SCCL list of funds approved for the LAMF journey and marked <b>eligible</b> or <b>non-eligible</b>.</li>'
+              '<li>Each eligible holding gets the LTV % of its fund category.</li>'
+              '<li><b>Credit limit = the sum of (current value &times; LTV %) of every eligible holding.</b></li></ol>'
+              'Example: an equity fund of ₹ 1,00,000 at 45% gives ₹ 45,000 and a debt fund of ₹ 1,00,000 at 75% gives ₹ 75,000, so the credit limit is ₹ 1,20,000. '
+              'The LTV % per fund category and the list of approved funds are to be confirmed – the owner quoted equity 45% and debt 75%, while the UAT screenshots this PRD is built from use 65% and 75% ' + pend('P-25')), OK),
         (img('f16-tip-rate.png'), spec(Field_Name='Interest Rate', Field_Type='Display value with hover message – in the product card',
-            Value_Type='(X)% p.a. – X is 10.5 (shown as 10.50% p.a.)',
+            Value_Type='(X)% p.a. – X is the <b>Rate of Interest</b> of the LMS product mapped to the SCCL LOS (e.g. 10.5, shown as 10.50% p.a.)',
             Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.”'), OK),
         (img('f16-tip-fee.png'), spec(Field_Name='Processing Fee', Field_Type='Display value with hover message – in the product card',
             Value_Type='₹ (X) – amount in Indian format, worked out on the sanctioned limit (shown without GST):'
               '<table class="mini"><tr><th>Sanctioned limit</th><th>Processing fee</th></tr>'
-              '<tr><td>Up to ₹ 10 lakh</td><td>1% of the sanctioned limit or ₹ 999, whichever is higher, + GST</td></tr>'
-              '<tr><td>₹ 10 lakh to ₹ 50 lakh</td><td>0.8% of the sanctioned limit + GST</td></tr>'
-              '<tr><td>More than ₹ 50 lakh</td><td>0.5% of the sanctioned limit + GST</td></tr></table>'
-              'e.g. credit limit ₹ 6,19,13,200 (more than ₹ 50 lakh) → 0.5% = ₹ 3,09,566. Exactly ₹ 10 lakh is taken in the first slab and exactly ₹ 50 lakh in the second ' + pend('P-25'),
-            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.”'), OK),
+              '<tr><td>Below ₹ 1,50,000</td><td>₹ 1,499 (flat)</td></tr>'
+              '<tr><td>₹ 1,50,000 to ₹ 10,00,000</td><td>1% of the credit limit</td></tr>'
+              '<tr><td>Above ₹ 10,00,000 to ₹ 50,00,000</td><td>0.8% of the credit limit</td></tr>'
+              '<tr><td>Above ₹ 50,00,000</td><td>0.5% of the credit limit</td></tr></table>'
+              'It is worked out on the <b>credit limit shown on this card</b>, is <b>inclusive of Lien Marking, Lien Removal and Stamp Duty</b> and is <b>exclusive of GST</b>. '
+              'Exactly ₹ 1,50,000 and exactly ₹ 10,00,000 fall in the 1% slab and exactly ₹ 50,00,000 in the 0.8% slab. '
+              'e.g. credit limit ₹ 6,19,13,200 (above ₹ 50,00,000) → 0.5% = ₹ 3,09,566 (owner, 06-12-2026)',
+            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal, inclusive of Lien Marking, Lien Removal and Stamp Duty. Taxes, if applicable, will be charged extra.”'), OK),
         (img('f16-tip-tenure.png'), spec(Field_Name='Tenure in Months', Field_Type='Display value with hover message – in the product card',
-            Value_Type='(X) – (Y): minimum – maximum tenure of the LMS product (e.g. 12 - 72); one value when the product has one tenure',
+            Value_Type='(X) – (Y): the <b>minimum and the maximum</b> of the tenure list of the LMS product mapped to the SCCL LOS (e.g. the product allows 12, 24, 36, 48, 60, 72 months → <b>12 - 72</b>); one value when the product has a single tenure',
             Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'), OK),
         (states(('f16-start.png', 'Enabled – age within 18 to 70'), ('f16-offer-age.png', 'Disabled – age outside 18 to 70')),
          spec(Field_Name='Start Application', Field_Type='CTA (Button)',
@@ -1390,7 +1398,7 @@ COMPLETED_COLUMNS = [
 ]
 
 PENDING = [
- ('P-25', 'Curated Offers', 'Sl. No 16 – product card: (a) how the Credit Limit (X) is calculated – to be shared by the owner; (b) Processing Fee slabs at the boundaries: is a sanctioned limit of exactly ₹ 10 lakh in the first slab (1% / ₹ 999) or the second (0.8%), and exactly ₹ 50 lakh in the second (0.8%) or the third (0.5%)? The PRD and prototype take ₹ 10 lakh in the first and ₹ 50 lakh in the second. (c) Is the fee rounded to the nearest rupee?'),
+ ('P-25', 'Curated Offers', 'Sl. No 16 – product card. Answered by the owner on 06-12-2026: the card is built from the LMS product mapped to the SCCL LOS – Interest Rate from its Rate of Interest, Tenure in Months from the minimum and maximum of its tenure list, and the Credit Limit from the SCCL BRE (eligible funds × the LTV % of their category). The Processing Fee slabs are confirmed as below ₹ 1,50,000 → ₹ 1,499 flat, ₹ 1,50,000 – ₹ 10,00,000 → 1%, above ₹ 10,00,000 – ₹ 50,00,000 → 0.8%, above ₹ 50,00,000 → 0.5%, on the credit limit shown on the card, inclusive of Lien Marking, Lien Removal and Stamp Duty and exclusive of GST. Still open: (a) the LTV % for each fund category – the owner quoted equity 45% and debt 75%, the UAT screenshots this PRD is built from work out to 65% and 75%; (b) the list of funds approved for the LAMF journey, and where it is maintained (LMS or the BRE); (c) whether the fee is rounded to the nearest rupee.'),
  ('P-24', 'Modules 8 – 10', 'Sl. No 17 – 19.12 (Mutual Fund Selection, Loan Application Summary, KYC Verification) are written from the prototype screens. Please share the UAT screenshots and confirm: (a) when the ongoing application pop up (17.3) is shown; (b) messages for a loan amount or fund amount outside the limits (17.4, 17.5) and for an invalid email (19); (c) email OTP resend timer, attempts and wrong OTP message (19.2); (d) what is shown if the Aadhaar status is not received in time (19.11); (e) the Photo Verification and Bank Details steps (19.12 onwards).'),
  ('P-23', 'Curated Offers', 'Sl. No 16 – 16.3 are written from the prototype screens. Please share the UAT screenshots of the Curated Offers page, How is it calculated, the Refresh portfolio pop up and the drop off view, and confirm: (a) when the Refresh pop up is shown automatically (confirmed 01-12-2026: Refresh Portfolio goes back through the MF Central redirection pop up and the MF Central OTP and AMC selection are asked again, for every product); (b) what Discard does in the drop off view; (c) whether a returning customer always lands on the drop off view; (d) what the KFS document link on the product card opens; (e) how long each banner ticker message stays before the next one scrolls up (prototype: 3 seconds).'),
  ('P-21', 'Module 4', 'Sl. No 7.1 (LOS page) – what exactly happens on Refresh (MF Central checked again and the redirection pop up shown again, or something else), and can the customer change the mobile number or PAN from here? (The MF Central OTP part of this question is answered – see P-22.)'),
