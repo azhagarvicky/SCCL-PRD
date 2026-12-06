@@ -502,43 +502,48 @@ body.loc-blocked .toast { pointer-events: auto; }
 .m-eotp .btn { height: 45px; }
 
 /* ---- 16.5.x Digio (simulated) ---- */
-.digio-bg { min-height: 100vh; background: #fff; padding-top: 30px; font-family: Arial, Helvetica, sans-serif; }
-.digio { width: 450px; margin: 0 auto; box-shadow: 0 2px 16px rgba(0,0,0,.08); border-radius: 12px; overflow: hidden; background: #fff; position: relative; }
-.dg-h { height: 40px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; border-bottom: 2px solid #E0E6F0; }
-.dg-h img { mix-blend-mode: multiply; }
-.dg-r { display: flex; gap: 8px; align-items: center; }
-.dg-r .sec { background: #F2F4F7; border-radius: 12px; padding: 3px 8px; font-size: 9.5px; }
+/* DISC-617: the Digio gateway, resized to the UAT (the card is ~765px wide, not 450px – every size was scaled for
+   the narrower card, which left the consent text at 7.5px). Third-party page, so a plain system sans, not the LOS font. */
+.digio-bg { min-height: 100vh; background: #fff; padding: 30px 16px 40px; font-family: Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.digio { width: 100%; max-width: 765px; margin: 0 auto; box-shadow: 0 2px 20px rgba(0,0,0,.10); border-radius: 14px; overflow: hidden; background: #fff; position: relative; }
+.dg-h { height: 68px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; border-bottom: 2px solid #E0E6F0; }
+.dg-h img { mix-blend-mode: multiply; height: 34px !important; }
+.dg-r { display: flex; gap: 12px; align-items: center; }
+.dg-r img { height: 34px !important; }
+.dg-r .sec { background: #F2F4F7; border-radius: 16px; padding: 6px 14px; font-size: 14px; color: #333; }
 .dg-r .sec b { color: #0B4AB1; font-weight: 400; }
-.dg-body { background: linear-gradient(180deg, #fff 0%, #F4F6FB 100%); padding: 8px 12px 12px; min-height: 525px; }
-.dg-body.dim { background: #6E6E6E; min-height: 356px; }
+.dg-body { background: linear-gradient(180deg, #fff 0%, #F4F6FB 100%); padding: 16px 22px 20px; min-height: 620px; }
+.dg-body.dim { background: #6E6E6E; min-height: 420px; }
 .dg-body.dim > * { opacity: .45; }
-.dg-dl { height: 30px; margin: 0 auto; mix-blend-mode: multiply; }
-.dg-body h4 { text-align: center; font-size: 15px; color: #333; margin: 12px 0 30px; }
-.dg-steps { width: 240px; margin: 0 auto; display: grid; gap: 8px; }
-.dg-s { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #444; }
+.dg-dl { height: 46px !important; margin: 0 auto; display: block; mix-blend-mode: multiply; }
+.dg-body h4 { text-align: center; font-size: 21px; font-weight: 700; color: #2b2b2b; margin: 18px 0 44px; }
+.dg-steps { width: 500px; max-width: 100%; margin: 0 auto; display: grid; gap: 26px; }
+.dg-s { display: flex; gap: 20px; align-items: center; font-size: 17px; color: #3a3a3a; }
 .dg-s.top { align-items: flex-start; }
-.dg-s img { width: 42px; height: 42px; mix-blend-mode: multiply; }
+.dg-s.top > div { flex: 1; min-width: 0; }   /* DISC-617: the documents block fills the step column so the tick boxes line up on the right */
+.dg-s img { width: 62px !important; height: 62px !important; mix-blend-mode: multiply; }
 .dg-s b { font-weight: 700; }
-.dg-docs { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 3px; margin-top: 3px; font-size: 10.5px; color: #666; width: 188px; }
-.dg-docs .blue { color: #0B4AB1; font-weight: 700; font-size: 12px; }
-.dg-docs .sa { color: #0B4AB1; font-size: 8px; display: flex; align-items: center; gap: 4px; }
-.cb { width: 11px; height: 11px; border-radius: 2px; border: 1px solid #0B4AB1; display: inline-block; }
-.cb.on.b { background: #0B4AB1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") center/10px no-repeat; }
+.dg-docs { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 7px; margin-top: 10px; font-size: 15px; color: #666; width: 100%; }
+.dg-docs .blue { color: #0B4AB1; font-weight: 700; font-size: 18px; }
+.dg-docs > i { justify-self: end; }   /* DISC-617: the green ticks line up under the Select All tick, as the UAT */
+.dg-docs .sa { color: #0B4AB1; font-size: 13px; display: flex; align-items: center; gap: 8px; justify-content: flex-end; padding-left: 22px; }
+.cb { width: 17px; height: 17px; border-radius: 3px; border: 1.5px solid #0B4AB1; display: inline-block; }
+.cb.on.b { background: #0B4AB1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") center/14px no-repeat; }
 .cb.g { border-color: #3FBF6A; }
-.cb.on.g { background: #3FBF6A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") center/10px no-repeat; }
-.dg-req { margin-top: 118px; background: #fff; border-radius: 4px; font-size: 7.5px; }
-.dg-req .rq { padding: 6px 6px; font-size: 7.5px; color: #555; }
-.dg-req .rq b { color: #111; margin-right: 6px; }
-.dg-req .sep { display: inline-block; width: 1px; height: 8px; border-left: 1px dashed #999; margin: 0 5px -1px; }
-.consent-txt { background: #E9EEF7; border: 1px solid #D6DDEA; border-radius: 4px; padding: 5px 6px 30px; line-height: 1.35; color: #333; font-size: 7.5px; }
-.dg-auth { padding: 6px 12px; }
-.dg-auth label { display: flex; gap: 8px; align-items: flex-start; border: 1px solid #EEE; border-radius: 4px; padding: 10px 8px; font-size: 7.5px; font-weight: 700; line-height: 1.7; color: #333; }
-.dg-auth .cb { width: 14px; height: 14px; flex: none; }
+.cb.on.g { background: #3FBF6A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") center/14px no-repeat; }
+.dg-req { margin-top: 96px; background: #fff; border-radius: 6px; font-size: 14px; }
+.dg-req .rq { padding: 12px 14px; font-size: 14px; color: #555; }
+.dg-req .rq b { color: #111; margin-right: 10px; }
+.dg-req .sep { display: inline-block; width: 1px; height: 15px; border-left: 1px dashed #999; margin: 0 10px -2px; }
+.consent-txt { background: #E9EEF7; border: 1px solid #D6DDEA; border-radius: 6px; padding: 12px 14px 56px; line-height: 1.5; color: #333; font-size: 13.5px; }
+.dg-auth { padding: 14px 22px 0; }
+.dg-auth label { display: flex; gap: 14px; align-items: flex-start; border: 1px solid #E6E6E6; border-radius: 6px; padding: 18px 16px; font-size: 14px; font-weight: 700; line-height: 1.6; color: #333; }
+.dg-auth .cb { width: 21px; height: 21px; flex: none; margin-top: 1px; }
 .dg-auth .blue { color: #0B4AB1; }
-.dg-btns { display: grid; grid-template-columns: 98px 1fr; gap: 6px; padding: 8px 12px 14px; }
-.dg-btns button { height: 28px; border-radius: 16px; font-size: 11px; font-family: Arial, sans-serif; }
+.dg-btns { display: grid; grid-template-columns: 180px 1fr; gap: 14px; padding: 18px 22px 26px; }
+.dg-btns button { height: 52px; border-radius: 26px; font-size: 17px; font-family: inherit; cursor: pointer; }
 .dg-cancel { border: 1px solid #0B4AB1 !important; color: #0B4AB1; background: #fff; }
-.dg-proceed { background: #0B4AB1; color: #fff; font-weight: 700; }
+.dg-proceed { background: #0B4AB1; color: #fff; font-weight: 700; border: 0; }
 .dg-fetch { position: relative; margin-top: -8px; background: linear-gradient(180deg, #EFF3F9, #fff); border-radius: 12px 12px 0 0; height: 262px; text-align: center; padding-top: 18px; }
 .dg-fetch img { width: 104px; height: 104px; margin: 0 auto 14px; mix-blend-mode: multiply; }
 .dg-fetch h4 { font-size: 13px; color: #555; margin: 0 0 8px; }
@@ -1990,7 +1995,8 @@ body.axa-locked { overflow: hidden; }
 .sum-dd-p button[aria-selected="true"] { font-weight: 700; }
 
 /* DISC-616: DigiLocker sign-in through Meri Pehchaan, as the UAT (replaces the old DigiLocker card) */
-.mp-bg { min-height: 100vh; background: #fff; padding: 26px 16px 60px; display: flex; flex-direction: column; align-items: center; }
+.mp-bg { min-height: 100vh; background: #fff; padding: 26px 16px 60px; display: flex; flex-direction: column; align-items: center;
+  font-family: Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif; }   /* DISC-617 */
 .mp-top { margin-bottom: 34px; }
 .mp-card { width: 100%; max-width: 588px; background: #fff; border-radius: 12px; box-shadow: 0 2px 18px rgba(0,0,0,.12);
   border-bottom: 5px solid #6E3BD1; padding: 34px 42px 40px; }
