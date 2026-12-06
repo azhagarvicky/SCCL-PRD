@@ -674,7 +674,7 @@ MODULES = [
                    ('Mobile strip', 'Masked mobile number (e.g. +919XXXX1623), number of securities and total value (e.g. 13 Security • ₹ 12,04,62,749.99)'),
                    ('Fund cards', 'One card per mutual fund: AMC logo, fund name, “Folio No.”, “No. of Units”, “Current Value”'),
                    ('Validation messages', 'Red tag at the top of the product card: “Applicant must be between 18 to 70 years of age.” – when the customer’s age is outside 18 to 70; “Minimum ₹ 10,000 credit limit required” – when the credit limit is below ₹ 10,000'),
-                   ('Success toast', '“Portfolio fetched successfully” – shown at the bottom of the page every time the customer lands on this page; “Portfolio refreshed successfully” after Refresh Portfolio (Sl. No 16.2). Disappears automatically after 3 seconds'),
+                   ('Success toast', '“Portfolio fetched successfully” – shown at the bottom of the page only when the portfolio has just been fetched from MF Central; “Portfolio refreshed successfully” when it has just been refreshed (Sl. No 16.2). Disappears automatically after 3 seconds and is not shown again on a reload or on coming back to this page'),
                ])
                + drop_off([
                    ('When', 'The customer leaves the journey on this page without clicking Start Application'),
@@ -733,7 +733,7 @@ MODULES = [
             Action='Masked mobile number, number of securities and total value – display only.'), OK),
         (states(('f16-toast.png', 'After the portfolio is fetched'), ('f16-toast-refresh.png', 'After Refresh Portfolio')),
          spec(Field_Name='Portfolio success toast', Field_Type='Toast message (green, bottom of the page)',
-            Action='“Portfolio fetched successfully” is shown every time the customer lands on this page – after the portfolio is fetched (Sl. No 12 – 15), on coming back from How is it calculated (Sl. No 16.1), on logging in again, or on reloading the page. Right after Refresh Portfolio (Sl. No 16.2) the toast reads “Portfolio refreshed successfully”.',
+            Action='“Portfolio fetched successfully” is shown only when the customer reaches this page straight after the portfolio has been fetched from MF Central (Sl. No 12 – 15). Right after Refresh Portfolio (Sl. No 16.2) the toast reads “Portfolio refreshed successfully”. It is shown once and then not again – reloading the page, coming back from How is it calculated (Sl. No 16.1) or logging in again shows no toast.',
             Condition='Disappears automatically after 3 seconds.'), OK),
         (img('f16-fund.png'), spec(Field_Name='Fund card', Field_Type='Display card (one per fund)',
             Action='AMC logo, fund name, Folio No., No. of Units and Current Value of each fund – display only.'), OK),
