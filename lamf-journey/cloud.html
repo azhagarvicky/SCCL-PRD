@@ -1948,6 +1948,23 @@ body.axa-locked { overflow: hidden; }
 .lrn-nav.r { margin-left: auto; }
 .lrn-nav:hover { border-color: var(--yellow); background: #FFFDF7; }
 
+/* DISC-612: the loan amount slider is a real range input, styled as the UAT one; the fill follows --p */
+.lb-v { position: relative; }
+.lb-v .pen { background: 0; border: 0; padding: 0; width: 18px; height: 18px; display: block; cursor: pointer; color: inherit; }
+.lb-v .pen svg { width: 18px; height: 18px; display: block; }
+.slider input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0 0 8px; background: transparent; cursor: pointer; display: block; }
+.slider input[type="range"]:focus { outline: none; }
+.slider input[type="range"]::-webkit-slider-runnable-track { height: 7px; border-radius: 4px;
+  background: linear-gradient(to right, var(--yellow) 0 var(--p, 100%), #E5E7EB var(--p, 100%) 100%); }
+.slider input[type="range"]::-moz-range-track { height: 7px; border-radius: 4px; background: #E5E7EB; }
+.slider input[type="range"]::-moz-range-progress { height: 7px; border-radius: 4px; background: var(--yellow); }
+.slider input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -6.5px;
+  background: #fff; border: 2px solid var(--yellow); border-radius: 50%; cursor: grab; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.slider input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; background: #fff; border: 2px solid var(--yellow); border-radius: 50%; cursor: grab; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.slider input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
+.slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(255,194,14,.35); }
+.lb-v[hidden], .lb-edit[hidden] { display: none; }
+
 /* Styles for the generated PRD document (SCCL_LAMF_LOS_PRD.html) */
 body.prd { background: #F4F5F6; color: #111; }
 
@@ -2629,11 +2646,12 @@ body.prd { background: #F4F5F6; color: #111; }
       <a class="back" data-cta="back">${ICON.back}Back</a>
       <div class="loan-box">
         <p class="lb-t">Loan Amount</p>
-        ${o.editLoan
-          ? `<div class="lb-edit"><span class="rs">₹</span><input value="${o.editLoan}"><a class="link-yellow" data-cta="update-loan">Update</a></div>`
-          : `<p class="lb-v">${rs(o.loan || '2,00,00,000')} <span class="pen">${ICON.pencilSolid}</span></p>`}
-        <div class="slider"><div class="track"><span class="fill" style="width:${o.sliderPct ?? 100}%"></span><span class="knob" style="left:${o.sliderPct ?? 100}%"></span></div>
-          <div class="ends"><span>${rs('10,000')}</span><span>${rs('2,00,00,000')}</span></div></div>
+        ${(() => {   // DISC-612: a real slider – drag it and the amount and the Continue CTA follow at once; the pencil opens the edit box
+          const amt = o.editLoan ? num(o.editLoan) : num(o.loan || '2,00,00,000');
+          return `<p class="lb-v" id="lb-show"${o.editLoan ? ' hidden' : ''}><span id="lb-amt">${rs(inr(amt))}</span><button type="button" class="pen" data-cta="edit-loan" aria-label="Edit loan amount">${ICON.pencilSolid}</button></p>
+        <div class="lb-edit" id="lb-edit"${o.editLoan ? '' : ' hidden'}><span class="rs">₹</span><input id="lb-input" inputmode="numeric" value="${o.editLoan || amt}"><a class="link-yellow" data-cta="update-loan">Update</a></div>
+        <div class="slider"><input type="range" id="lb-range" min="${LOAN_MIN}" max="${LOAN_MAX}" step="${LOAN_STEP}" value="${amt}" aria-label="Loan amount">
+          <div class="ends"><span>${rs('10,000')}</span><span>${rs('2,00,00,000')}</span></div></div>`; })()}
       </div>
       <h2 class="fs-t">Funds selected for pledging</h2>
       <p class="fs-s">Current market value of units selected for pledging <b>${rs(o.mv || '2,66,66,667.21')}</b> <span class="gap"></span>No. of funds selected <b>${o.count ?? 3}</b></p>
@@ -2644,6 +2662,41 @@ body.prd { background: #F4F5F6; color: #111; }
     </main>
     <div class="cta-bar"><button class="btn ${o.ctaDisabled ? 'btn-disabled' : 'btn-primary'}" data-cta="continue-to-apply">Continue to apply ${rs(o.cta || '2,00,00,000')}</button></div>`;
   };
+  // DISC-612: the loan amount box on the Mutual Fund Selection page. The amount moves in hundreds – a typed value is
+  // rounded DOWN to the nearest ₹100 (2345489 → 23,45,400) – and it starts at the maximum the product allows.
+  const LOAN_MIN = 10000, LOAN_MAX = 20000000, LOAN_STEP = 100;
+  const num = (v) => Number(String(v).replace(/[^\d]/g, '')) || 0;
+  const toHundreds = (n) => Math.max(LOAN_MIN, Math.min(LOAN_MAX, Math.floor(n / LOAN_STEP) * LOAN_STEP));
+  const wireLoanBox = () => {
+    const range = document.getElementById('lb-range'); if (!range) return;
+    const amtEl = document.getElementById('lb-amt'), show = document.getElementById('lb-show');
+    const box = document.getElementById('lb-edit'), input = document.getElementById('lb-input');
+    const cta = document.querySelector('[data-cta="continue-to-apply"]');
+    const paint = () => { const p = ((range.value - LOAN_MIN) / (LOAN_MAX - LOAN_MIN)) * 100;
+      range.style.setProperty('--p', p + '%'); };
+    const setAmount = (n, moveSlider) => {
+      const v = toHundreds(n);
+      if (moveSlider) range.value = v;
+      if (amtEl) amtEl.innerHTML = rs(inr(v));
+      if (cta) cta.innerHTML = `Continue to apply ${rs(inr(v))}`;   // updates while the slider is being dragged
+      paint();
+      return v;
+    };
+    paint();
+    range.addEventListener('input', () => setAmount(range.value, false));   // 'input' – live, not on release
+    const openEdit = () => { show.hidden = true; box.hidden = false; input.value = num(range.value);
+      if (cta) { cta.classList.add('btn-disabled'); cta.classList.remove('btn-primary'); cta.setAttribute('aria-disabled', 'true'); }
+      input.focus(); input.select(); };
+    const closeEdit = (v) => { setAmount(v, true); box.hidden = true; show.hidden = false;
+      if (cta) { cta.classList.remove('btn-disabled'); cta.classList.add('btn-primary'); cta.removeAttribute('aria-disabled'); } };
+    document.querySelectorAll('[data-cta="edit-loan"]').forEach((b) => { b.onclick = openEdit; });
+    document.querySelectorAll('[data-cta="update-loan"]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); closeEdit(num(input.value)); }; });
+    if (input) {
+      input.addEventListener('input', () => { input.value = input.value.replace(/[^\d]/g, '').slice(0, 9); });
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); closeEdit(num(input.value)); } });
+    }
+  };
+
   const SEL_DEFAULT = { selected: { icici: '1,40,30,794', axis: '53,69,420', kotak: '5,99,786' } };
 
   // DISC-608: the browser's own location prompt, drawn as the browser the reviewer is using shows it (UAT 06-12-2026):
@@ -3986,6 +4039,14 @@ body.prd { background: #F4F5F6; color: #111; }
       });
     };
   });
+  // DISC-612: the loan amount box is wired on every screen that draws the Mutual Fund Selection page
+  ['13.1) Mutual Fund Selection Location access', '13.2) Mutual Fund Selection Page',
+   '13.3) Mutual Fund Selection page if location disabled', '13.4) Mutual Fund Selection page if location disabled & proceed',
+   '13.5) Mutual Fund Selection page loan amount edit', '13.6) Mutual Fund Selection page loan amount edit as fund wise'].forEach((scr) => {
+    const prev = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => { if (prev) prev(); wireLoanBox(); };
+  });
+
   // DISC-609: location permission flow.
   //  13.1 pop up – Allow / Allow this time → granted → 13.2; Never allow / Block → denied → 13.3;
   //               ✕ close → dismissed (still not allowed) → 13.3.
