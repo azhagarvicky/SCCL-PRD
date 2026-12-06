@@ -29,7 +29,7 @@ window.SCREEN_RENDER = {
   "13.1) Mutual Fund Selection Location access": function () { LAMF.render(LAMF.T.selection(LAMF.SEL_DEFAULT) + LAMF.T.locationPopup(), {bodyClass:'scrolled-bottom'}); },
   "13.2) Mutual Fund Selection Page": function () { LAMF.render(LAMF.T.selection(LAMF.SEL_DEFAULT)); },
   "13.3) Mutual Fund Selection page if location disabled": function () { LAMF.render(LAMF.T.selection(Object.assign({ctaDisabled:true}, LAMF.SEL_DEFAULT)) + '<div class="overlay" style="background:rgba(40,40,40,.4)"></div>' + LAMF.T.locationToast(), {bodyClass:'scrolled-bottom'}); },
-  "13.4) Mutual Fund Selection page if location disabled & proceed": function () { LAMF.render(LAMF.withModal(LAMF.T.selection(LAMF.SEL_DEFAULT), LAMF.T.ongoingModal(), true) + LAMF.T.locationPopup(), {bodyClass:'scrolled-bottom'}); },
+  "13.4) Mutual Fund Selection page if location disabled & proceed": function () { LAMF.render(LAMF.withModal(LAMF.T.selection(LAMF.SEL_DEFAULT), LAMF.T.ongoingModal(), true), {bodyClass:'scrolled-bottom'}); },
   "13.5) Mutual Fund Selection page loan amount edit": function () { LAMF.render(LAMF.T.selection({editLoan:'9530700', sliderPct:47.6, mv:'1,27,07,600.09', count:1, selected:{icici:'95,30,700'}, ctaDisabled:true, cta:'95,30,700'})); },
   "13.6) Mutual Fund Selection page loan amount edit as fund wise": function () { LAMF.render(LAMF.T.selection({loan:'95,30,700', sliderPct:47.6, mv:'1,27,07,600.09', count:1, editing:{icici:'100000'}, cta:'95,30,700'}), {bodyClass:'scrolled-sel'}); },
   "14) Loan Application Summary": function () { LAMF.render(LAMF.T.summary()); },

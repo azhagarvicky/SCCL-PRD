@@ -881,8 +881,10 @@ MODULES = [
       'sl': '17.1',
       'shot': img('screen-17-1.png'),
       'func': 'Browser asking the customer for location access',
-      'desc': ('<p>When the customer starts the application, the browser asks for permission to read the location. '
-               'Allowing opens the Mutual Fund Selection page (Sl. No 17); refusing shows the location disabled view (Sl. No 17.2). '
+      'desc': ('<p>Start Application on the Curated Offers page (Sl. No 16) takes the customer to the <b>Mutual Fund Selection page</b> (Sl. No 17). '
+               'The LOS first checks whether location access is already given: if it is, the page opens normally; if it is not, <b>this is the same page with the browser’s location pop up on top of it</b> – not a separate page. '
+               'Allowing opens the Mutual Fund Selection page (Sl. No 17). Refusing shows the location disabled view (Sl. No 17.2), and the customer <b>cannot go further with the application</b> until access is given. '
+               'Closing the pop up with the (X) counts as not allowed and also shows Sl. No 17.2 – the difference is that the browser will ask again, while a refusal is remembered. '
                'The pop up is the <b>browser’s own</b>, so its wording, layout and position follow the browser the customer is using – the LOS cannot change it. '
                'The two the business uses (UAT, 06-12-2026): <b>Chrome</b> stacks three full-width buttons – “Allow while visiting the site”, “Allow this time”, “Never allow”; '
                '<b>Edge</b> puts three buttons in a row – “Block”, “Just this Time”, “Allow”. The prototype shows whichever of the two matches the browser it is opened in.</p>'
@@ -891,7 +893,7 @@ MODULES = [
                    ('Text', '“Know your location”'),
                    ('Buttons – Chrome', '“Allow while visiting the site”, “Allow this time”, “Never allow” (stacked)'),
                    ('Buttons – Edge', '“Block”, “Just this Time”, “Allow” (in a row)'),
-                   ('Close icon', '(X) at the top right – closing it without choosing counts as not allowed'),
+                   ('Close icon', '(X) at the top right – closing it without choosing counts as <b>not allowed</b> (Sl. No 17.2)'),
                ])),
       'data': ('<b>Location Permission:</b><ul><li>Allowed</li><li>Allowed this time</li><li>Blocked</li></ul><br>'
                '<b>Customer Location:</b> latitude, longitude<br><br>'
@@ -899,15 +901,15 @@ MODULES = [
       'status': WIP,
       'fields': [
         (img('f171-perm.png'), spec(Field_Name='Location permission', Field_Type='Browser pop up',
-            Action='Allowing (Chrome “Allow while visiting the site” / “Allow this time”, Edge “Allow” / “Just this Time”): the location is captured and the Mutual Fund Selection page opens (Sl. No 17). Refusing (Chrome “Never allow”, Edge “Block”): the location disabled view opens (Sl. No 17.2).'), OK),
+            Action='Allowing (Chrome “Allow while visiting the site” / “Allow this time”, Edge “Allow” / “Just this Time”): the location is captured and the Mutual Fund Selection page opens (Sl. No 17). Refusing (Chrome “Never allow”, Edge “Block”) or closing with the (X): the location disabled view opens (Sl. No 17.2) and the application cannot go further. Once the customer has refused, Start Application goes straight to Sl. No 17.2 – the browser does not ask again.'), OK),
       ],
     },
     {
       'sl': '17.2',
       'shot': img('screen-17-2.png'),
       'func': 'Mutual Fund Selection page when location access is blocked',
-      'desc': ('<p>When the customer blocks location access, the Mutual Fund Selection page shows a message asking for location access and Continue to apply stays disabled. '
-               'Refresh asks for the location again (Sl. No 17.1).</p>'
+      'desc': ('<p>When location access is not given – refused or the pop up closed – the Mutual Fund Selection page is shown <b>blurred behind a dark overlay</b> with a message asking for location access, and Continue to apply stays disabled. '
+               'Clicking <b>Refresh</b> opens the ongoing application pop up (Sl. No 17.3).</p>'
                + screen_content([
                    ('Message', '“Kindly provide location access in order to proceed with the loan application.” with “Refresh”'),
                    ('CTA', '“Continue to apply ₹ amount” – disabled'),
@@ -916,7 +918,7 @@ MODULES = [
       'status': WIP,
       'fields': [
         (img('f172-toast.png'), spec(Field_Name='Location message', Field_Type='Message with hyperlink',
-            Action='On clicking Refresh, the browser location pop up is shown again (Sl. No 17.1).'), OK),
+            Action='On clicking Refresh, the ongoing application pop up is shown (Sl. No 17.3).'), OK),
         (img('f172-cta.png'), spec(Field_Name='Continue to apply', Field_Type='CTA (Button) – disabled',
             Condition='Stays disabled until location access is given.'), OK),
       ],
@@ -925,8 +927,9 @@ MODULES = [
       'sl': '17.3',
       'shot': img('screen-17-3.png'),
       'func': 'Customer with an ongoing application choosing to continue it',
-      'desc': ('<p>A customer who already has an application in progress is asked whether to continue it. '
-               'Yes, Continue opens the Mutual Fund Selection page (Sl. No 17); No, Take me to the dashboard returns to the Curated Offers page (Sl. No 16). '
+      'desc': ('<p>Shown over the blurred page after Refresh (Sl. No 17.2), and to a customer who already has an application in progress. '
+               '<b>Yes, Continue</b> checks the location again: if access has since been given the Mutual Fund Selection page opens (Sl. No 17); if it is still refused the page stays blurred with the Refresh message (Sl. No 17.2); if the pop up had only been closed, the browser asks again (Sl. No 17.1). '
+               '<b>No, Take me to the dashboard</b> returns to the Curated Offers page (Sl. No 16). '
                'When exactly this pop up is shown is to be confirmed ' + pend('P-24') + '</p>'
                + screen_content([
                    ('Text', '“You have an ongoing loan application, would you like to proceed further with it?”'),
