@@ -436,15 +436,18 @@
   /* 12 Curated offers */
   /* Product card (DISC-175). Processing fee on the sanctioned limit (shown without GST; GST is charged extra):
      up to ₹ 10 lakh – 1% or ₹ 999, whichever is higher; ₹ 10 lakh to ₹ 50 lakh – 0.8%; more than ₹ 50 lakh – 0.5% */
+  // DISC-606: processing fee slabs on the credit limit shown on the card – inclusive of Lien Marking, Lien Removal
+  // and Stamp Duty, exclusive of GST. Below ₹1,50,000 it is a flat ₹1,499 (1% of 1,50,000 is 1,500, so the slabs join).
   const processingFee = (limit) => {
     const n = Number(String(limit).replace(/[^\d]/g, '')) || 0;
-    if (n <= 1000000) return Math.max(n * 0.01, 999);
-    if (n <= 5000000) return n * 0.008;
-    return n * 0.005;
+    if (n < 150000) return 1499;             // below ₹1,50,000 – flat
+    if (n <= 1000000) return n * 0.01;       // ₹1,50,000 – ₹10,00,000
+    if (n <= 5000000) return n * 0.008;      // above ₹10,00,000 – ₹50,00,000
+    return n * 0.005;                        // above ₹50,00,000
   };
   const OFFER_TIPS = {
     rate: 'The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.',
-    fee: 'A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.',
+    fee: 'A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal, inclusive of Lien Marking, Lien Removal and Stamp Duty. Taxes, if applicable, will be charged extra.',
     tenure: 'The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.',
   };
   // Banner ticker (DISC-172): three messages scroll up one after another, 3 seconds each, then repeat
