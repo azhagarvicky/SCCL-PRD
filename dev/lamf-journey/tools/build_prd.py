@@ -882,12 +882,16 @@ MODULES = [
       'shot': img('screen-17-1.png'),
       'func': 'Browser asking the customer for location access',
       'desc': ('<p>When the customer starts the application, the browser asks for permission to read the location. '
-               'Allow or Just this Time opens the Mutual Fund Selection page (Sl. No 17); Block shows the location disabled view (Sl. No 17.2). '
-               'The pop up is the browser’s own; its look depends on the browser.</p>'
+               'Allowing opens the Mutual Fund Selection page (Sl. No 17); refusing shows the location disabled view (Sl. No 17.2). '
+               'The pop up is the <b>browser’s own</b>, so its wording, layout and position follow the browser the customer is using – the LOS cannot change it. '
+               'The two the business uses (UAT, 06-12-2026): <b>Chrome</b> stacks three full-width buttons – “Allow while visiting the site”, “Allow this time”, “Never allow”; '
+               '<b>Edge</b> puts three buttons in a row – “Block”, “Just this Time”, “Allow”. The prototype shows whichever of the two matches the browser it is opened in.</p>'
                + screen_content([
                    ('Title', '“uatlamf.shriramcredit.in wants to”'),
                    ('Text', '“Know your location”'),
-                   ('Buttons', '“Block”, “Just this Time”, “Allow”'),
+                   ('Buttons – Chrome', '“Allow while visiting the site”, “Allow this time”, “Never allow” (stacked)'),
+                   ('Buttons – Edge', '“Block”, “Just this Time”, “Allow” (in a row)'),
+                   ('Close icon', '(X) at the top right – closing it without choosing counts as not allowed'),
                ])),
       'data': ('<b>Location Permission:</b><ul><li>Allowed</li><li>Allowed this time</li><li>Blocked</li></ul><br>'
                '<b>Customer Location:</b> latitude, longitude<br><br>'
@@ -895,7 +899,7 @@ MODULES = [
       'status': WIP,
       'fields': [
         (img('f171-perm.png'), spec(Field_Name='Location permission', Field_Type='Browser pop up',
-            Action='Allow / Just this Time: the location is captured and the Mutual Fund Selection page opens. Block: the location disabled view opens (Sl. No 17.2).'), OK),
+            Action='Allowing (Chrome “Allow while visiting the site” / “Allow this time”, Edge “Allow” / “Just this Time”): the location is captured and the Mutual Fund Selection page opens (Sl. No 17). Refusing (Chrome “Never allow”, Edge “Block”): the location disabled view opens (Sl. No 17.2).'), OK),
       ],
     },
     {
