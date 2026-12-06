@@ -1989,6 +1989,39 @@ body.axa-locked { overflow: hidden; }
 .sum-dd-p button:hover { background: #FFFBEF; }
 .sum-dd-p button[aria-selected="true"] { font-weight: 700; }
 
+/* DISC-616: DigiLocker sign-in through Meri Pehchaan, as the UAT (replaces the old DigiLocker card) */
+.mp-bg { min-height: 100vh; background: #fff; padding: 26px 16px 60px; display: flex; flex-direction: column; align-items: center; }
+.mp-top { margin-bottom: 34px; }
+.mp-card { width: 100%; max-width: 588px; background: #fff; border-radius: 12px; box-shadow: 0 2px 18px rgba(0,0,0,.12);
+  border-bottom: 5px solid #6E3BD1; padding: 34px 42px 40px; }
+.mp-card h3 { margin: 0 0 20px; font-size: 30px; font-weight: 600; color: #111; }
+.mp-card h3.mp-h2 { font-size: 27px; font-weight: 700; line-height: 1.3; margin-bottom: 22px; }
+.mp-p { margin: 0 0 26px; font-size: 16.5px; line-height: 1.55; color: #5c5c5c; text-align: justify; }
+.mp-f { position: relative; display: flex; align-items: center; border: 1.5px solid #cfd6e4; border-radius: 6px; background: #fff; height: 56px; padding: 0 12px 0 16px; }
+.mp-f:focus-within { border-color: #4a90d9; box-shadow: 0 0 0 3px rgba(74,144,217,.18); }
+.mp-f input { flex: 1; border: 0; outline: none; font: inherit; font-size: 17px; letter-spacing: 1px; background: transparent; }
+.mp-f input::placeholder { color: #8b8b8b; letter-spacing: 0; }
+.mp-eye { background: 0; border: 0; padding: 4px; cursor: pointer; color: #555; display: flex; }
+.mp-eye svg { width: 22px; height: 22px; }
+.mp-note { margin: 14px 0 0; font-size: 16px; color: #333; line-height: 1.5; }
+.mp-btn { width: 100%; margin-top: 28px; height: 60px; border: 0; border-radius: 6px; background: #1a9c3c; color: #fff; font: inherit; font-size: 20px; cursor: pointer; }
+.mp-btn:hover { background: #16852f; }
+.mp-link { display: inline-block; margin-top: 18px; color: #1565d8; font-size: 16.5px; text-decoration: none; cursor: pointer; }
+.mp-link:hover { text-decoration: underline; }
+.mp-return { display: block; margin-top: 26px; color: #1565d8; font-size: 17px; text-decoration: none; cursor: pointer; }
+.mp-return:hover { text-decoration: underline; }
+.mp-card .otp-hint { margin-top: 12px; }
+/* DISC-616: Digio consent – Proceed is greyed while the authorisation is not ticked */
+.dg-auth .cb { cursor: pointer; }
+.dg-proceed.off { background: #b9cbe8; cursor: not-allowed; }
+/* DISC-616: Meri Pehchaan wordmark – drawn as text, a stand-in for the real logo image */
+.mp-logo { display: inline-flex; align-items: center; gap: 10px; }
+.mp-logo svg { width: 26px; height: 40px; display: block; }
+.mp-wm { display: grid; line-height: 1; }
+.mp-wm b { font-size: 17px; font-weight: 700; color: #2F6FB5; font-style: italic; }
+.mp-wm em { font-size: 27px; font-weight: 800; color: #1C2E6B; font-style: normal; letter-spacing: -.5px; }
+.mp-wm i { font-size: 8.5px; font-style: normal; letter-spacing: 1.6px; color: #1C2E6B; margin-top: 3px; }
+
 /* Styles for the generated PRD document (SCCL_LAMF_LOS_PRD.html) */
 body.prd { background: #F4F5F6; color: #111; }
 
@@ -2936,39 +2969,42 @@ body.prd { background: #F4F5F6; color: #111; }
           <div class="consent-txt">I provide my consent to share my Aadhaar Number, Date of Birth and Name from my Aadhaar eKYC information with the Income Tax Department, All States for the purpose of fetching my PAN Verification Record into DigiLocker.</div></div>`}
       </div>
       ${fetching ? `<div class="dg-fetch">${img('digio-fetch.png', 'spin-img')}<h4>Securely fetching documents</h4><p>Please do not refresh or close the window</p></div>`
-        : `<div class="dg-auth"><label><i class="cb b on"></i><span>By proceeding further I hereby authorize Digio to pull my documents from Digilocker and share with <b class="blue">SHRIRAM CREDIT COMPANY LIMITED</b></span></label></div>
+        : `<div class="dg-auth"><label><i class="cb b on" id="dg-auth" role="checkbox" aria-checked="true" tabindex="0"></i><span>By proceeding further I hereby authorize Digio to pull my documents from Digilocker and share with <b class="blue">SHRIRAM CREDIT COMPANY LIMITED</b></span></label></div>
            <div class="dg-btns"><button class="dg-cancel" data-cta="cancel">Cancel</button><button class="dg-proceed" data-cta="proceed">Proceed</button></div>`}
     </div></main>`;
 
-  /* 16.5.2 – 16.5.4 DigiLocker (simulated third-party screen) */
+  /* 16.5.2 – 16.5.4 DigiLocker sign-in through Meri Pehchaan (the government's single sign-on, shown inside the
+     Digio gateway). Rebuilt from the UAT screenshots of 06-12-2026 (DISC-616): the Meri Pehchaan logo, a white card
+     with a purple foot, the Digio heading and the green CTA, and “Return to Digio” underneath. */
+  const EYE = `<button type="button" class="mp-eye" aria-label="Show value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></svg></button>`;
   T.digilocker = (step) => {
     let card;
     if (step === 'aadhaar') card = `
-      <h3>Sign up</h3><p class="dlm">It takes just a minute</p>
-      <div class="dl-lbl"><span>Enter your Aadhaar Number</span>${img('aadhaar-logo.png', '', 'height:22px')}</div>
-      <div class="dl-aad"><input placeholder="_ _ _ _" maxlength="4"><input placeholder="_ _ _ _" maxlength="4"><input placeholder="_ _ _ _" maxlength="4"></div>
-      <p class="dlm2">DigiLocker uses Aadhaar to enable authentic document access</p>
-      <button class="dl-btn" data-cta="next">Next</button>`;
+      <h3>Digio</h3>
+      <p class="mp-p">You are about to link your DigiLocker account with Digio application of Digiotech Solutions Pvt. Ltd.. You will be signed up for DigiLocker account if it does not exist.</p>
+      <div class="mp-f"><input id="mp-aadhaar" type="password" inputmode="numeric" maxlength="12" placeholder="Enter Aadhaar or VID Number*" aria-label="Enter Aadhaar or VID Number">${EYE}</div>
+      <button class="mp-btn" data-cta="next">Next</button>`;
     else if (step === 'otp') card = `
-      <h3>Verify Aadhaar OTP</h3>
-      <div class="dl-ok">DigiLocker has sent you an OTP to your registered mobile (xxxxxx1623)</div>
-      <p class="dl-b">Please enter OTP to complete verification</p>
-      <input class="dl-in" maxlength="6" inputmode="numeric">
+      <h3>Digio</h3>
+      <p class="mp-p">DigiLocker has sent you an OTP to your registered mobile (xxxxxx1623)</p>
+      <div class="mp-f"><input id="mp-otp" type="password" inputmode="numeric" maxlength="6" aria-label="OTP">${EYE}</div>
+      <p class="mp-note">Wait few minutes for the OTP,<br><b>do not refresh or close!</b></p>
       <p class="otp-hint">Please use OTP <b>${OTP_RULES.demoOtp}</b> to proceed</p>
       <p class="field-err" id="demo-otp-err"></p>
-      <p class="dlm3">Didn't receive OTP? Wait few minutes for the OTP to arrive. Do not refresh or close!</p>
-      <button class="dl-btn" data-cta="submit">Submit</button>
-      <p class="dl-c">Didn’t get the OTP? <span>Resend OTP</span></p>`;
+      <button class="mp-btn" data-cta="submit">Continue</button>`;
     else card = `
-      <h3 style="margin-bottom:6px">You are already registered with DigiLocker</h3>
-      <p class="dlm3" style="font-size:14px;margin:0 0 14px">6 digit PIN provides extra security to your account with two factor authentication. Don't disclose your Security PIN to anyone.</p>
-      <p class="dl-b">Please enter your 6 digit Security PIN to Signin</p>
-      <div class="dl-pin">${'<input maxlength="1" type="password">'.repeat(6)}<span class="eye">👁</span></div>
-      <a class="dl-link">Forgot my PIN</a>
-      <button class="dl-btn" data-cta="done">Done</button>`;
-    const below = step === 'aadhaar' ? '<a class="dl-under">Try another way</a>' : step === 'otp' ? '<a class="dl-under blue2">Create your account using mobile</a>' : '';
-    return `<main class="dl-bg"><div class="dl-top">${img('digilocker-header.png', '', 'height:36px;mix-blend-mode:multiply')}</div>
-      <div class="dl-card dls-${step}">${card}</div>${below}</main>`;
+      <h3 class="mp-h2">You are already registered with DigiLocker.</h3>
+      <p class="mp-p">Please enter your 6 digit DigiLocker Security PIN</p>
+      <div class="mp-f"><input id="mp-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digit security PIN*" aria-label="6 digit security PIN">${EYE}</div>
+      <a class="mp-link" data-cta="forgot-pin">Forgot security PIN?</a>
+      <button class="mp-btn" data-cta="done">Continue</button>`;
+    // The sign-in runs on Meri Pehchaan (accounts.digitallocker.gov.in). Its wordmark is drawn here as text –
+    // a stand-in until the real logo image is supplied, the same as the UPI app marks (DISC-596).
+    return `<main class="mp-bg">
+      <div class="mp-top"><span class="mp-logo"><svg viewBox="0 0 26 40" aria-hidden="true"><path d="M3 2h7c7 0 12 6 12 18S17 38 10 38H3z" fill="#C0392B"/><path d="M8 2h3v36H8z" fill="#2C3E7B"/></svg>
+        <span class="mp-wm"><b>Meri</b><em>Pehchaan</em><i>NATIONAL SINGLE SIGN-ON</i></span></span></div>
+      <div class="mp-card mp-${step}">${card}</div>
+      <a class="mp-return" data-cta="return-digio">Return to Digio</a></main>`;
   };
 
   /* 16.5.6 Digio exit */
@@ -4222,7 +4258,34 @@ body.prd { background: #F4F5F6; color: #111; }
     list.forEach((d) => { if (d.lan === lan && d.status !== 'Submitted') { d.status = 'Submitted'; d.subDate = z(w.getDate()) + '/' + z(w.getMonth() + 1) + '/' + w.getFullYear(); d.subAt = z(w.getHours()) + ':' + z(w.getMinutes()) + ':' + z(w.getSeconds()); } });
     store.set('lms-los-drafts', list);
   };
-  [S13.sum, S13.sumCl].forEach((scr) => {   // DISC-615: the styled tenure dropdown
+  [S13.sum, S13.sumCl].forEach((scr) => {   // DISC-616: Digio consent – unticking the authorisation greys out Proceed (UAT 06-12-2026)
+  { const prevDg = BEHAVIOUR[S13.dg1];
+    BEHAVIOUR[S13.dg1] = () => {
+      if (prevDg) prevDg();
+      const box = document.getElementById('dg-auth'), btn = document.querySelector('[data-cta="proceed"]');
+      if (!box || !btn) return;
+      const sync = () => { const on = box.classList.contains('on');
+        box.setAttribute('aria-checked', String(on));
+        btn.classList.toggle('off', !on); btn.setAttribute('aria-disabled', String(!on)); };
+      const toggle = () => { box.classList.toggle('on'); sync(); };
+      box.onclick = (e) => { e.preventDefault(); toggle(); };
+      box.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+      sync();
+    }; }
+  // DISC-616: Meri Pehchaan pages – the eye shows / hides the value, Return to Digio goes back to the consent page
+  [S13.dg2, S13.dg3, S13.dg4].forEach((scr) => {
+    const prev = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => {
+      if (prev) prev();
+      document.querySelectorAll('.mp-eye').forEach((b) => { b.onclick = () => {
+        const inp = b.parentElement.querySelector('input'); if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        b.setAttribute('aria-label', inp.type === 'password' ? 'Show value' : 'Hide value'); }; });
+      document.querySelectorAll('[data-cta="return-digio"]').forEach((a2) => { a2.onclick = () => go(S13.dg1); });
+    };
+  });
+
+  // DISC-615: the styled tenure dropdown
     const prevDd = BEHAVIOUR[scr];
     BEHAVIOUR[scr] = () => { if (prevDd) prevDd(); wireDropdowns(); };
   });
