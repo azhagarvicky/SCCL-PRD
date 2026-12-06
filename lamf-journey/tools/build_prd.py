@@ -854,7 +854,16 @@ MODULES = [
                + drop_off([
                    ('When', 'The customer leaves the journey on this page'),
                    ('On return', 'After logging in again, the ongoing application pop up is shown (Sl. No 17.3) ' + pend('P-24')),
-               ])),
+               ])
+               + '<p><b>What each value on a fund card means (owner, 06-12-2026):</b></p>'
+               '<ul><li><b>Fund name</b> and <b>Folio No.</b> – as fetched from MF Central.</li>'
+               '<li><b>No of Units</b> – the units the customer holds that are <b>eligible</b>; the BRE has already left out units that are pledged elsewhere.</li>'
+               '<li><b>Current Value</b> = No of Units × NAV (net asset value).</li>'
+               '<li><b>Max Limit</b> = Current Value × the LTV % of that fund\u2019s category (equity 45%, debt 75%) – the most that can be borrowed against that fund.</li>'
+               '<li><b>Selected Amount</b> – what the customer chooses to borrow against that fund, up to its Max Limit. Editable on each card.</li>'
+               '<li><b>Select All</b> – selects every fund in the list.</li>'
+               '<li><b>No. of funds selected</b> – how many funds have an amount selected.</li>'
+               '<li><b>Current market value of units selected for pledging</b> – the market value of the units that will actually be pledged. The prototype takes it as Selected Amount ÷ LTV % per fund, added up (₹ 65,000 at 75% → ₹ 86,666.67, as the UAT); the exact formula is to be given by the owner ' + pend('P-24') + '</li></ul>'),
       'data': ('<b>Loan Amount Selected:</b> amount<br><br>'
                '<b>Funds Selected:</b> fund name, folio no., selected amount, units – per fund<br><br>'
                '<b>Market Value of Units Selected:</b> amount<br><br>'

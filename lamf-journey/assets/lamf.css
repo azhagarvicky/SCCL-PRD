@@ -1954,3 +1954,13 @@ body.axa-locked { overflow: hidden; }
 .slider input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
 .slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(255,194,14,.35); }
 .lb-v[hidden], .lb-edit[hidden] { display: none; }
+
+/* DISC-614: the fund cards are interactive – tick box, and the Selected Amount edits inline with a tick to confirm */
+.sel-card .cbx, .sel-all .cbx { cursor: pointer; }
+.sel-amt .amt { display: inline-flex; align-items: center; gap: 8px; }
+.sel-amt .pen, .sel-amt .ok { background: 0; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; color: inherit; }
+.sel-amt .pen svg { width: 15px; height: 15px; display: block; }
+.amt-edit { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--yellow); border-radius: 8px; padding: 5px 8px; background: #fff; }
+.amt-edit .amt-in { border: 0; outline: none; width: 118px; font: inherit; font-size: 17px; font-weight: 700; text-align: right; background: transparent; }
+.amt-edit .ok { width: 22px; height: 22px; border-radius: 50%; background: var(--yellow); justify-content: center; }
+.amt-edit .ok svg { width: 13px; height: 13px; display: block; }

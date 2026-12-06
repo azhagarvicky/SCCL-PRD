@@ -215,12 +215,12 @@
   // MF Selection card. opts: {checked, amount, editing}
   const selectCard = (f, o = {}) => {
     const amt = o.editing
-      ? `<span class="amt-edit"><span class="rs">₹</span> ${o.editing}<span class="ok">${ICON.check}</span></span>`
-      : `<span class="amt">${rs(o.amount || '0')}<span class="pen">${ICON.pencil}</span></span>`;
+      ? `<span class="amt-edit"><span class="rs">₹</span> <input class="amt-in" inputmode="numeric" value="${o.editing}"><button type="button" class="ok" data-cta="ok-amount" aria-label="Confirm amount">${ICON.check}</button></span>`
+      : `<span class="amt">${rs(o.amount || '0')}<button type="button" class="pen" data-cta="edit-amount" aria-label="Edit selected amount">${ICON.pencil}</button></span>`;
     return `
-    <div class="fund-card sel-card"><div class="body">
+    <div class="fund-card sel-card" data-fund="${f.id}" data-max="${num(f.cl)}" data-ltv="${f.ltv || 0}"><div class="body">
       <div class="sel-top">
-        <span class="cbx ${o.checked ? 'on' : ''}">${o.checked ? ICON.check : ''}</span>
+        <span class="cbx ${o.checked ? 'on' : ''}" data-cta="pick-fund" role="checkbox" tabindex="0" aria-checked="${!!o.checked}">${o.checked ? ICON.check : ''}</span>
         ${fundHead(f, f.sel)}
         <div class="sel-amt"><div class="lbl">Selected Amount ${i()}</div>${amt}</div>
       </div>
@@ -567,8 +567,8 @@
           <div class="ends"><span>${rs('10,000')}</span><span>${rs('2,00,00,000')}</span></div></div>`; })()}
       </div>
       <h2 class="fs-t">Funds selected for pledging</h2>
-      <p class="fs-s">Current market value of units selected for pledging <b>${rs(o.mv || '2,66,66,667.21')}</b> <span class="gap"></span>No. of funds selected <b>${o.count ?? 3}</b></p>
-      <label class="sel-all"><span class="cbx part"><i></i></span>Select All</label>
+      <p class="fs-s">Current market value of units selected for pledging <b id="fs-mv">${rs(o.mv || '2,66,66,667.21')}</b> <span class="gap"></span>No. of funds selected <b id="fs-n">${o.count ?? 3}</b></p>
+      <label class="sel-all"><span class="cbx part" id="sel-all" data-cta="select-all" role="checkbox" tabindex="0"><i></i></span>Select All</label>
       <div class="mobile-strip"><span>${CUSTOMER.mobileMasked2}</span><span>9 Fund<span class="dotsep">•</span>${rs(PORTFOLIO.eligible)}</span></div>
       ${SEL_ORDER.map((id) => selectCard(F[id], { checked: id in sel || (o.editing && id in o.editing), amount: sel[id], editing: o.editing && o.editing[id] })).join('')}
       <div style="height:30px"></div>
@@ -1952,12 +1952,85 @@
       });
     };
   });
+  // DISC-614: the fund cards are live – Select All picks every fund, each card's Selected Amount can be edited with the
+  // pencil and confirmed with the tick, and the header, the Loan Amount box and the Continue CTA follow.
+  //   No of Units    – the eligible units held (the BRE has already dropped units that are pledged elsewhere)
+  //   Current Value  – No of Units × NAV
+  //   Max Limit      – Current Value × the LTV % of the fund's category (equity 45%, debt 75%)
+  //   Selected Amount– what the customer chooses to borrow against that fund, up to its Max Limit
+  // The market value of the units selected is taken as Selected Amount ÷ LTV % (PROVISIONAL – it reproduces the owner's
+  // UAT figures to within a few paise, e.g. 65,000 ÷ 75% = 86,666.67; the exact formula is still to be given).
+  const wireFundCards = () => {
+    const cards = [].slice.call(document.querySelectorAll('.sel-card')); if (!cards.length) return;
+    const all = document.getElementById('sel-all');
+    const amtOf = (c) => num(c.querySelector('.amt') ? c.querySelector('.amt').textContent : 0);
+    const isOn = (c) => c.querySelector('.cbx').classList.contains('on');
+    const setAmt = (c, v) => { const el = c.querySelector('.amt');
+      if (el) el.innerHTML = `${rs(inr(v))}<button type="button" class="pen" data-cta="edit-amount" aria-label="Edit selected amount">${ICON.pencil}</button>`; };
+    const setOn = (c, on) => { const b = c.querySelector('.cbx');
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.innerHTML = on ? ICON.check : '';
+      if (!on) { setAmt(c, 0); const pen = c.querySelector('[data-cta="edit-amount"]'); if (pen) pen.onclick = () => openAmt(c); } };
+    const refresh = () => {
+      let total = 0, mv = 0, n = 0;
+      cards.forEach((c) => { const v = isOn(c) ? amtOf(c) : 0; if (v > 0) { n += 1; total += v;
+        const ltv = Number(c.dataset.ltv) || 0; if (ltv) mv += v / (ltv / 100); } });
+      const mvEl = document.getElementById('fs-mv'), nEl = document.getElementById('fs-n');
+      if (mvEl) mvEl.innerHTML = rs(mv.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      if (nEl) nEl.textContent = n;
+      const on = cards.filter(isOn).length;
+      if (all) { all.classList.toggle('part', on > 0 && on < cards.length); all.classList.toggle('on', on === cards.length);
+        all.innerHTML = on === cards.length ? ICON.check : '<i></i>'; }
+      const range = document.getElementById('lb-range'), amtEl = document.getElementById('lb-amt');
+      const cta = document.querySelector('[data-cta="continue-to-apply"]');
+      if (range && total > 0) {
+        const t = Math.min(total, LOAN_MAX);
+        // the knob can only sit on a multiple of ₹100, so it is positioned from the floored value while the
+        // Loan Amount and the CTA show the exact total of the selected amounts
+        range.value = Math.floor(t / LOAN_STEP) * LOAN_STEP;
+        range.style.setProperty('--p', ((t - LOAN_MIN) / (LOAN_MAX - LOAN_MIN)) * 100 + '%');
+        if (amtEl) amtEl.innerHTML = rs(inr(t));
+        if (cta) cta.innerHTML = `Continue to apply ${rs(inr(t))}`; }
+    };
+    // the pencil and the tick are bound directly – the Work in progress guard (DISC-552) only lets through
+    // elements that carry their own click handler
+    const bindShow = (c) => { const pen = c.querySelector('[data-cta="edit-amount"]'); if (pen) pen.onclick = () => openAmt(c); };
+    const openAmt = (c) => {
+      const max = Number(c.dataset.max) || 0, box = c.querySelector('.sel-amt');
+      box.querySelector('.amt').outerHTML = `<span class="amt-edit"><span class="rs">₹</span> <input class="amt-in" inputmode="numeric" value="${amtOf(c)}"><button type="button" class="ok" data-cta="ok-amount" aria-label="Confirm amount">${ICON.check}</button></span>`;
+      const inp = box.querySelector('.amt-in'), ok = box.querySelector('[data-cta="ok-amount"]');
+      const commit = () => {
+        const v = Math.max(0, Math.min(max, num(inp.value)));
+        box.querySelector('.amt-edit').outerHTML = `<span class="amt">${rs(inr(v))}<button type="button" class="pen" data-cta="edit-amount" aria-label="Edit selected amount">${ICON.pencil}</button></span>`;
+        bindShow(c);
+        if (v > 0 && !isOn(c)) setOn(c, true);
+        refresh();
+      };
+      ok.onclick = commit;
+      inp.addEventListener('input', () => { inp.value = inp.value.replace(/[^\d]/g, '').slice(0, 11); });
+      inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); commit(); } });
+      inp.focus(); inp.select();
+    };
+    cards.forEach((c) => {
+      const pick = () => { setOn(c, !isOn(c)); bindShow(c); refresh(); };
+      const cb = c.querySelector('[data-cta="pick-fund"]');
+      cb.onclick = pick;
+      cb.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pick(); } });
+      bindShow(c);
+    });
+    if (all) {
+      const toggle = () => { const every = cards.every(isOn); cards.forEach((c) => setOn(c, !every)); refresh(); };
+      all.onclick = toggle;
+      all.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+    }
+    refresh();
+  };
+
   // DISC-612: the loan amount box is wired on every screen that draws the Mutual Fund Selection page
   ['13.1) Mutual Fund Selection Location access', '13.2) Mutual Fund Selection Page',
    '13.3) Mutual Fund Selection page if location disabled', '13.4) Mutual Fund Selection page if location disabled & proceed',
    '13.5) Mutual Fund Selection page loan amount edit', '13.6) Mutual Fund Selection page loan amount edit as fund wise'].forEach((scr) => {
     const prev = BEHAVIOUR[scr];
-    BEHAVIOUR[scr] = () => { if (prev) prev(); wireLoanBox(); };
+    BEHAVIOUR[scr] = () => { if (prev) prev(); wireLoanBox(); wireFundCards(); };
   });
 
   // DISC-609: location permission flow.
