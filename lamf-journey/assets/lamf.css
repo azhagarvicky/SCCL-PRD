@@ -188,7 +188,13 @@ html.modal-open, body.modal-open { overflow: hidden; height: 100%; }
 .perm .x { position: absolute; right: 18px; top: 20px; font-size: 18px; }
 .perm .row { display: flex; gap: 10px; align-items: center; margin: 16px 0 14px 8px; font-size: 13.5px; }
 .perm .btns { display: flex; gap: 6px; justify-content: flex-end; }
-.perm .btns button { border: 1px solid #ddd; border-radius: 4px; padding: 6px 10px; font-size: 13.5px; }
+.perm .btns button { border: 1px solid #ddd; border-radius: 4px; padding: 6px 10px; font-size: 13.5px; cursor: pointer; background: #fff; }
+/* DISC-608: Chrome shows the three choices stacked as full-width pills; Edge keeps them in a row */
+.perm-chrome { width: 310px; padding: 20px 20px 20px; }
+.perm-chrome .btns { flex-direction: column; gap: 10px; justify-content: stretch; margin-top: 18px; }
+.perm-chrome .btns button { width: 100%; border: 0; border-radius: 999px; background: #BFE9F5; color: #10323c; font-size: 14.5px; font-weight: 600; padding: 11px 12px; }
+.perm-chrome .btns button:hover { background: #AADFEE; }
+.perm-edge .btns button:hover { background: #f4f4f4; }
 
 /* ---------- Info icon ---------- */
 .i { display: inline-grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: #D5D7DA; color: #fff; font-size: 9px; font-weight: 700; vertical-align: 1px; margin-left: 3px; }

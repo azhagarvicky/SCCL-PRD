@@ -576,10 +576,22 @@
   };
   const SEL_DEFAULT = { selected: { icici: '1,40,30,794', axis: '53,69,420', kotak: '5,99,786' } };
 
-  T.locationPopup = () => `
-    <div class="perm"><span class="x">✕</span><div class="t">uatlamf.shriramcredit.in wants to</div>
-      <div class="row"><span style="width:16px;height:16px;display:block">${ICON.pin}</span>Know your location</div>
-      <div class="btns"><button data-cta="loc-block">Block</button><button data-cta="loc-once">Just this Time</button><button data-cta="loc-allow">Allow</button></div></div>`;
+  // DISC-608: the browser's own location prompt, drawn as the browser the reviewer is using shows it (UAT 06-12-2026):
+  // Chrome stacks three full-width buttons, Edge puts Block / Just this Time / Allow in a row. Everything else gets the
+  // Chrome layout. The three choices map to the same CTAs either way – allow, allow once, block.
+  const isEdge = () => /\bEdg\//.test(navigator.userAgent);
+  T.locationPopup = () => {
+    const head = `<span class="x">✕</span><div class="t">uatlamf.shriramcredit.in wants to</div>
+      <div class="row"><span style="width:16px;height:16px;display:block">${ICON.pin}</span>Know your location</div>`;
+    if (isEdge()) {
+      return `<div class="perm perm-edge">${head}
+        <div class="btns"><button data-cta="loc-block">Block</button><button data-cta="loc-once">Just this Time</button><button data-cta="loc-allow">Allow</button></div></div>`;
+    }
+    return `<div class="perm perm-chrome">${head}
+      <div class="btns"><button data-cta="loc-allow">Allow while visiting the site</button>
+        <button data-cta="loc-once">Allow this time</button>
+        <button data-cta="loc-block">Never allow</button></div></div>`;
+  };
 
   T.locationToast = () => `<div class="toast"><span class="ico">i</span>Kindly provide location access in order to proceed with the loan application. <a class="link-yellow" data-cta="refresh">Refresh</a></div>`;
 
