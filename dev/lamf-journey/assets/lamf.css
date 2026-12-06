@@ -1937,3 +1937,20 @@ body.axa-locked { overflow: hidden; }
 .lrn-nav { color: var(--ink); text-decoration: none; font-size: 14.5px; font-weight: 600; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 16px; cursor: pointer; }
 .lrn-nav.r { margin-left: auto; }
 .lrn-nav:hover { border-color: var(--yellow); background: #FFFDF7; }
+
+/* DISC-612: the loan amount slider is a real range input, styled as the UAT one; the fill follows --p */
+.lb-v { position: relative; }
+.lb-v .pen { background: 0; border: 0; padding: 0; width: 18px; height: 18px; display: block; cursor: pointer; color: inherit; }
+.lb-v .pen svg { width: 18px; height: 18px; display: block; }
+.slider input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0 0 8px; background: transparent; cursor: pointer; display: block; }
+.slider input[type="range"]:focus { outline: none; }
+.slider input[type="range"]::-webkit-slider-runnable-track { height: 7px; border-radius: 4px;
+  background: linear-gradient(to right, var(--yellow) 0 var(--p, 100%), #E5E7EB var(--p, 100%) 100%); }
+.slider input[type="range"]::-moz-range-track { height: 7px; border-radius: 4px; background: #E5E7EB; }
+.slider input[type="range"]::-moz-range-progress { height: 7px; border-radius: 4px; background: var(--yellow); }
+.slider input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -6.5px;
+  background: #fff; border: 2px solid var(--yellow); border-radius: 50%; cursor: grab; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.slider input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; background: #fff; border: 2px solid var(--yellow); border-radius: 50%; cursor: grab; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.slider input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
+.slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(255,194,14,.35); }
+.lb-v[hidden], .lb-edit[hidden] { display: none; }
