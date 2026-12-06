@@ -678,24 +678,53 @@
     </main>
     <div class="cta-bar"><button class="btn btn-primary" style="width:178px" data-cta="continue">Continue</button></div>`;
 
+  // DISC-615: the tenure control is a styled dropdown as the UAT, not the browser's own select – a box with a
+  // chevron that flips when open, and a white panel listing the months.
+  const tenureSelect = (months, sel) => `<span class="sum-dd" data-dd>
+      <button type="button" class="sum-dd-b" data-dd-b aria-haspopup="listbox" aria-expanded="false"><span data-dd-v>${sel}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="sum-dd-p" data-dd-p role="listbox" hidden>${months.map((m) => `<button type="button" role="option" data-dd-o="${m}" aria-selected="${m === sel}">${m}</button>`).join('')}</span></span>`;
+  const wireDropdowns = () => {
+    document.querySelectorAll('[data-dd]').forEach((dd) => {
+      const btn = dd.querySelector('[data-dd-b]'), panel = dd.querySelector('[data-dd-p]'), val = dd.querySelector('[data-dd-v]');
+      const open = (on) => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); dd.classList.toggle('open', on); };
+      btn.onclick = (e) => { e.stopPropagation(); open(panel.hidden); };
+      panel.querySelectorAll('[data-dd-o]').forEach((o) => { o.onclick = (e) => { e.stopPropagation();
+        val.textContent = o.dataset.ddO;
+        panel.querySelectorAll('[data-dd-o]').forEach((x) => x.setAttribute('aria-selected', String(x === o)));
+        open(false); dd.dispatchEvent(new CustomEvent('dd-change', { detail: o.dataset.ddO, bubbles: true })); }; });
+      document.addEventListener('click', () => open(false));
+      dd.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+    });
+  };
+
   /* 14.1 Summary – Credit line product (DISC-594, UAT 01-12-2026).
      Differences from 14: Disbursement Type “Line of Credit”; Tenure drop-down 12 – 72; one “Processing Fee*” row
      (₹ 4,000 + GST) with the note that it already covers Lien Marking, Lien Removal and Stamp Duty – so no separate
      “Charges” block; and a “Due Date” row instead of the “Repayment details” block. Values are the UAT ones. */
-  const CL_SUM = { loan: '4,00,000', pledge: '5,33,333.33', rate: '11% p.a', mi: '3,666.8', pf: '4,000',
-    months: [12, 24, 36, 48, 60, 72], tenure: 36, due: '5th of every month' };
+  // DISC-615: the amount and the pledge value come from what the customer selected on the Mutual Fund Selection
+  // page (stored there); the monthly interest and the processing fee are worked out from that amount.
+  const CL_SUM = { rate: 11, months: [12, 24, 36, 48, 60, 72], tenure: 36, due: '5th of every month' };
+  const SUM_LOAN = 'lamf.sumLoan', SUM_PLEDGE = 'lamf.sumPledge';
+  const dec2 = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const clSummary = () => {
+    const loan = store.get(SUM_LOAN) || 20000000;
+    const pledge = store.get(SUM_PLEDGE) || loan / 0.75;
+    return { loan, pledge, monthly: (loan * CL_SUM.rate / 100) / 12, fee: processingFee(loan) };
+  };
   T.summaryCl = () => `
     <div class="sticky-top">${header('app')}${stepper(1)}</div>
     <main class="wrap sum-page">
       <a class="back" data-cta="back">${ICON.back}Back</a>
       <div class="wrap-840 sum">
         <h3>Application details</h3>
-        <div class="sum-box"><div><span>Loan amount</span><b>${rs(CL_SUM.loan)}</b></div><div style="text-align:right"><span>Pledge Value</span><b>${rs(CL_SUM.pledge)}</b></div></div>
-        <div class="kv big"><b>Tenure (in months)</b><span class="sum-sel"><select aria-label="Tenure in months">${CL_SUM.months.map((m) => `<option${m === CL_SUM.tenure ? ' selected' : ''}>${m}</option>`).join('')}</select></span></div>
+        ${(() => { const c = clSummary(); return `
+        <div class="sum-box"><div><span>Loan amount</span><b>${rs(inr(c.loan))}</b></div><div style="text-align:right"><span>Pledge Value</span><b>${rs(dec2(c.pledge))}</b></div></div>
+        <div class="kv big"><b>Tenure (in months)</b>${tenureSelect(CL_SUM.months, CL_SUM.tenure)}</div>
         <div class="kv big"><b>Disbursement Type</b><span>Line of Credit</span></div>
         <div class="kv big"><b>Repayment Type</b><span>Interest Only</span></div>
-        <div class="sum-2"><div><span>Interest Rate ${i()}</span><em>${CL_SUM.rate}</em></div><div><span>Monthly Interest ${i()}</span><em>${rs(CL_SUM.mi)}</em></div></div>
-        <div class="kv big"><b>Processing Fee*</b><em>${rs(CL_SUM.pf)} + GST</em></div>
+        <div class="sum-2"><div><span>Interest Rate ${i()}</span><em>${CL_SUM.rate}% p.a</em></div><div><span>Monthly Interest ${i()}</span><em>${rs(dec2(c.monthly))}</em></div></div>
+        <div class="kv big"><b>Processing Fee*</b><span>${rs(inr(c.fee))} + GST</span></div>`; })()}
         <p class="sum-pf-note">*One-time processing fee, inclusive of Lien Marking, Lien Removal, Stamp Duty</p>
         <div class="kv big"><b>Due Date</b><span>${CL_SUM.due}</span></div>
       </div>
@@ -1990,6 +2019,8 @@
         range.style.setProperty('--p', ((t - LOAN_MIN) / (LOAN_MAX - LOAN_MIN)) * 100 + '%');
         if (amtEl) amtEl.innerHTML = rs(inr(t));
         if (cta) cta.innerHTML = `Continue to apply ${rs(inr(t))}`; }
+      store.set(SUM_LOAN, Math.round(total) || null);   // DISC-615: carried to the Application summary
+      store.set(SUM_PLEDGE, mv || null);
     };
     // the pencil and the tick are bound directly – the Work in progress guard (DISC-552) only lets through
     // elements that carry their own click handler
@@ -2080,6 +2111,10 @@
     list.forEach((d) => { if (d.lan === lan && d.status !== 'Submitted') { d.status = 'Submitted'; d.subDate = z(w.getDate()) + '/' + z(w.getMonth() + 1) + '/' + w.getFullYear(); d.subAt = z(w.getHours()) + ':' + z(w.getMinutes()) + ':' + z(w.getSeconds()); } });
     store.set('lms-los-drafts', list);
   };
+  [S13.sum, S13.sumCl].forEach((scr) => {   // DISC-615: the styled tenure dropdown
+    const prevDd = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => { if (prevDd) prevDd(); wireDropdowns(); };
+  });
   [S13.sum, S13.sumCl].forEach((scr) => {   // DISC-574: Continue on the Application Summary pushes the LAN to the LMS as a DRAFT (DISC-594: also 14.1)
     const prevSum = BEHAVIOUR[scr];
     BEHAVIOUR[scr] = () => { if (prevSum) prevSum(); document.querySelectorAll('[data-cta="continue"]').forEach((el) => el.addEventListener('click', pushDraftToLms, true)); };
