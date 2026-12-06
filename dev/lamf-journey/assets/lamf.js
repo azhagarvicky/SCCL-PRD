@@ -581,7 +581,7 @@
   // Chrome layout. The three choices map to the same CTAs either way – allow, allow once, block.
   const isEdge = () => /\bEdg\//.test(navigator.userAgent);
   T.locationPopup = () => {
-    const head = `<span class="x">✕</span><div class="t">uatlamf.shriramcredit.in wants to</div>
+    const head = `<button class="x" data-cta="loc-close" aria-label="Close">✕</button><div class="t">uatlamf.shriramcredit.in wants to</div>
       <div class="row"><span style="width:16px;height:16px;display:block">${ICON.pin}</span>Know your location</div>`;
     if (isEdge()) {
       return `<div class="perm perm-edge">${head}
@@ -1595,12 +1595,12 @@
     const on = (cta, to) => document.querySelectorAll(`[data-cta="${cta}"]`).forEach((el) => { if (!el.classList.contains('is-off')) el.onclick = () => go(to); });
     on('how-calculated', '12.1.1) How is it calculated_All Portfolio');
     on('refresh-portfolio', '12.2) Refresh portfolio');
-    on('start-application', SEL);
+    on('start-application', selStart());   // DISC-609: skip the location pop up when it is already allowed
     // DISC-534: remember which offer was started (an LMS product, or the standard offer) for the Application summary
     document.querySelectorAll('[data-cta="start-application"]').forEach((b) => b.addEventListener('click', () => {
       try { if (b.dataset.lms) sessionStorage.setItem('lamf.lmsOffer', b.dataset.lms); else sessionStorage.removeItem('lamf.lmsOffer'); } catch (e) {}
       newLan(); }, true));   // DISC-574: the LAN is created here, kept in the LOS
-    on('continue', SEL);
+    on('continue', selStart());   // DISC-609
   };
   // Success toast (DISC-172, DISC-174): every time the customer lands on the Curated Offers page it shows
   // “Portfolio fetched successfully” (after Refresh Portfolio: “Portfolio refreshed successfully”) for 3 seconds.
@@ -1608,6 +1608,18 @@
   const REFRESH_KEY = 'lamf.refreshing';   // DISC-597: set while the customer is back at MF Central from Refresh Portfolio
   const CURATED_KEY = 'lamf.curated';   // DISC-598: the Curated Offers page of the product the customer is on
   const curatedFor = () => store.get(CURATED_KEY) || CO;
+  // DISC-609: the browser's location permission, as the prototype remembers the reviewer's choice.
+  // 'granted'  – Allow / Allow this time / Just this Time → the journey continues
+  // 'denied'   – Never allow / Block → the customer cannot proceed; the page stays blurred with Refresh
+  // 'prompt'   – the pop up was closed with ✕ (dismissed, not refused), so the browser would ask again
+  const LOC_KEY = 'lamf.location';
+  const locState = () => store.get(LOC_KEY) || 'prompt';
+  const setLoc = (v) => store.set(LOC_KEY, v);
+  // Where the Mutual Fund Selection step starts. Allowed → straight to the page. Refused → the blurred page with
+  // Refresh, because a browser does not ask again once the customer has chosen Never allow / Block. Not yet
+  // answered (or dismissed) → the same page with the browser's location pop up on top.
+  const selStart = () => ({ granted: '13.2) Mutual Fund Selection Page',
+    denied: '13.3) Mutual Fund Selection page if location disabled' }[locState()] || SEL);
   // white “verified” badge with a green tick, as in the UAT toast
   const BADGE = (() => { const pts = []; for (let k = 0; k < 24; k += 1) { const r = k % 2 ? 9.2 : 11, a = (Math.PI * k) / 12; pts.push(`${(12 + r * Math.sin(a)).toFixed(2)},${(12 - r * Math.cos(a)).toFixed(2)}`); }
     return `<svg viewBox="0 0 24 24"><polygon points="${pts.join(' ')}" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.3l3 3 5.8-6.2" fill="none" stroke="#12753B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; })();
@@ -1879,9 +1891,7 @@
     dg6: '16.5.6) KYC Verification Page Aadhar verification process done in digilocker yet to redirect to los', dg7: '16.5.7) KYC Verification Page Aadhar verification process done in digilocker  to los auto redirection',
     dg8: '16.5.8) KYC Verification Page Aadhar verification process done in digilocker  redirected to los but status getting updated', dg9: '16.5.9) KYC Verification Page Aadhar verification completed' };
   const NAV = {
-    [S13.loc]: { 'loc-allow': S13.sel, 'loc-once': S13.sel, 'loc-block': S13.off },
-    [S13.off]: { refresh: S13.loc },
-    ['13.4) Mutual Fund Selection page if location disabled & proceed']: { 'yes-continue': S13.sel, 'go-dashboard': CO },
+    // DISC-609: the location screens are wired below – the choice is remembered and decides where each CTA goes
     [S13.sel]: { 'continue-to-apply': S13.sum, back: CO },
     ['13.5) Mutual Fund Selection page loan amount edit']: { 'update-loan': S13.sel, 'continue-to-apply': S13.sum, back: CO },
     ['13.6) Mutual Fund Selection page loan amount edit as fund wise']: { 'continue-to-apply': S13.sum, back: CO },
@@ -1906,6 +1916,31 @@
       });
     };
   });
+  // DISC-609: location permission flow.
+  //  13.1 pop up – Allow / Allow this time → granted → 13.2; Never allow / Block → denied → 13.3;
+  //               ✕ close → dismissed (still not allowed) → 13.3.
+  //  13.3 blurred page – Refresh → the ongoing application pop up (13.4).
+  //  13.4 pop up – Yes, Continue → checks the permission again: granted → 13.2, denied → stays blurred (13.3),
+  //               dismissed → the browser asks again (13.1). No, Take me to the dashboard → the Curated Offers page.
+  const S13_4 = '13.4) Mutual Fund Selection page if location disabled & proceed';
+  {
+    const wire = (scr, map) => { const prev = BEHAVIOUR[scr];
+      BEHAVIOUR[scr] = () => { if (prev) prev();
+        Object.entries(map).forEach(([cta, fn]) => {
+          const els = cta === 'close' ? document.querySelectorAll('.overlay .close') : document.querySelectorAll(`[data-cta="${cta}"]`);
+          els.forEach((el) => { el.style.cursor = 'pointer'; el.onclick = (e) => { e.preventDefault(); fn(); }; });
+        }); }; };
+    const allow = () => { setLoc('granted'); go(S13.sel); };
+    const refuse = () => { setLoc('denied'); go(S13.off); };
+    const dismiss = () => { setLoc('prompt'); go(S13.off); };
+    wire(S13.loc, { 'loc-allow': allow, 'loc-once': allow, 'loc-block': refuse, 'loc-close': dismiss });
+    wire(S13.off, { refresh: () => go(S13_4) });
+    wire(S13_4, {
+      'yes-continue': () => { const v = locState(); go(v === 'granted' ? S13.sel : v === 'denied' ? S13.off : S13.loc); },
+      'go-dashboard': () => go(curatedFor()),
+    });
+  }
+
   // DISC-594: on the Credit line journey (product chosen in the scenario pop-up after 11) the Mutual Fund Selection screens
   // continue to 14.1) Loan Application Summary Credit line instead of 14. Wrapped after the NAV wiring above, so this binding wins.
   [S13.sel, '13.5) Mutual Fund Selection page loan amount edit', '13.6) Mutual Fund Selection page loan amount edit as fund wise'].forEach((scr) => {
