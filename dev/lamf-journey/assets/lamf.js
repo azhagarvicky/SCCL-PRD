@@ -2322,8 +2322,10 @@
     document.querySelectorAll('[data-credit]').forEach((a) => { a.onclick = creditPopup; });
     document.querySelectorAll('[data-profile]').forEach((a) => { a.onclick = profilePopup; });
     if (opts.scrollTo) requestAnimationFrame(() => { const t = document.querySelector(opts.scrollTo); if (t) window.scrollTo(0, t.getBoundingClientRect().top + scrollY - (opts.offset || 0)); });
-    // Popup open → freeze the page behind it (only the popup scrolls)
-    const hasPopup = !!document.querySelector('.overlay');
+    // Popup open → freeze the page behind it (only the popup scrolls).
+    // DISC-611: a dim-only overlay (.overlay.dim – the location message) is the exception: it just greys the page
+    // out and blocks clicks, the page behind it still scrolls.
+    const hasPopup = !!document.querySelector('.overlay:not(.dim)');
     document.body.classList.toggle('modal-open', hasPopup);
     document.documentElement.classList.toggle('modal-open', hasPopup);
     simulationNotice();

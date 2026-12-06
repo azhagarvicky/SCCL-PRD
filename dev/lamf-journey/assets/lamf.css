@@ -155,6 +155,12 @@ img { display: block; }
 .overlay > .modal { margin: auto; flex: 0 0 auto; }
 html.modal-open, body.modal-open { overflow: hidden; height: 100%; }
 .overlay.dark { background: rgba(0,0,0,.78); }
+/* DISC-611: a dim-only overlay (location not given) must not trap the scroll – the page behind it still scrolls,
+   it just cannot be used. The overlay stops being a scroll container and lets the wheel through, and the page
+   content is made non-clickable instead, so nothing can be selected while the message is shown. */
+.overlay.dim { overflow: visible; overscroll-behavior: auto; pointer-events: none; }
+body.loc-blocked main, body.loc-blocked .sticky-top, body.loc-blocked .cta-bar { pointer-events: none; }
+body.loc-blocked .toast { pointer-events: auto; }
 .blur-bg { filter: blur(3px); pointer-events: none; user-select: none; }
 .modal { background: #fff; border-radius: 22px; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
 .modal .close { position: absolute; top: 18px; right: 18px; width: 20px; height: 20px; }
