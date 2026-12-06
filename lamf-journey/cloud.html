@@ -165,6 +165,12 @@ img { display: block; }
 .overlay > .modal { margin: auto; flex: 0 0 auto; }
 html.modal-open, body.modal-open { overflow: hidden; height: 100%; }
 .overlay.dark { background: rgba(0,0,0,.78); }
+/* DISC-611: a dim-only overlay (location not given) must not trap the scroll – the page behind it still scrolls,
+   it just cannot be used. The overlay stops being a scroll container and lets the wheel through, and the page
+   content is made non-clickable instead, so nothing can be selected while the message is shown. */
+.overlay.dim { overflow: visible; overscroll-behavior: auto; pointer-events: none; }
+body.loc-blocked main, body.loc-blocked .sticky-top, body.loc-blocked .cta-bar { pointer-events: none; }
+body.loc-blocked .toast { pointer-events: auto; }
 .blur-bg { filter: blur(3px); pointer-events: none; user-select: none; }
 .modal { background: #fff; border-radius: 22px; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
 .modal .close { position: absolute; top: 18px; right: 18px; width: 20px; height: 20px; }
@@ -4386,8 +4392,10 @@ body.prd { background: #F4F5F6; color: #111; }
     document.querySelectorAll('[data-credit]').forEach((a) => { a.onclick = creditPopup; });
     document.querySelectorAll('[data-profile]').forEach((a) => { a.onclick = profilePopup; });
     if (opts.scrollTo) requestAnimationFrame(() => { const t = document.querySelector(opts.scrollTo); if (t) window.scrollTo(0, t.getBoundingClientRect().top + scrollY - (opts.offset || 0)); });
-    // Popup open → freeze the page behind it (only the popup scrolls)
-    const hasPopup = !!document.querySelector('.overlay');
+    // Popup open → freeze the page behind it (only the popup scrolls).
+    // DISC-611: a dim-only overlay (.overlay.dim – the location message) is the exception: it just greys the page
+    // out and blocks clicks, the page behind it still scrolls.
+    const hasPopup = !!document.querySelector('.overlay:not(.dim)');
     document.body.classList.toggle('modal-open', hasPopup);
     document.documentElement.classList.toggle('modal-open', hasPopup);
     simulationNotice();
@@ -4652,7 +4660,7 @@ window.SCREEN_RENDER = {
   "12.6) Curated Offers Page No product": function () { LAMF.render(LAMF.T.curated({noProduct:true})); },
   "13.1) Mutual Fund Selection Location access": function () { LAMF.render(LAMF.T.selection(LAMF.SEL_DEFAULT) + LAMF.T.locationPopup()); },
   "13.2) Mutual Fund Selection Page": function () { LAMF.render(LAMF.T.selection(LAMF.SEL_DEFAULT)); },
-  "13.3) Mutual Fund Selection page if location disabled": function () { LAMF.render(LAMF.T.selection(Object.assign({ctaDisabled:true}, LAMF.SEL_DEFAULT)) + '<div class="overlay" style="background:rgba(40,40,40,.4)"></div>' + LAMF.T.locationToast()); },
+  "13.3) Mutual Fund Selection page if location disabled": function () { LAMF.render(LAMF.T.selection(Object.assign({ctaDisabled:true}, LAMF.SEL_DEFAULT)) + '<div class="overlay dim" style="background:rgba(40,40,40,.4)"></div>' + LAMF.T.locationToast(), {bodyClass:'loc-blocked'}); },
   "13.4) Mutual Fund Selection page if location disabled & proceed": function () { LAMF.render(LAMF.withModal(LAMF.T.selection(LAMF.SEL_DEFAULT), LAMF.T.ongoingModal(), true)); },
   "13.5) Mutual Fund Selection page loan amount edit": function () { LAMF.render(LAMF.T.selection({editLoan:'9530700', sliderPct:47.6, mv:'1,27,07,600.09', count:1, selected:{icici:'95,30,700'}, ctaDisabled:true, cta:'95,30,700'})); },
   "13.6) Mutual Fund Selection page loan amount edit as fund wise": function () { LAMF.render(LAMF.T.selection({loan:'95,30,700', sliderPct:47.6, mv:'1,27,07,600.09', count:1, editing:{icici:'100000'}, cta:'95,30,700'}), {bodyClass:'scrolled-sel'}); },
