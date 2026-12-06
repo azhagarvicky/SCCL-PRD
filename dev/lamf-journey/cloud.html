@@ -3655,8 +3655,11 @@ body.prd { background: #F4F5F6; color: #111; }
   const curatedToast = () => {
     const lu = store.get(LU_KEY), luEl = document.querySelector('.curated .lu');
     if (lu && luEl && luEl.firstChild) luEl.firstChild.textContent = `Last updated: ${lu} `;   // time of the last refresh
-    // Shown every time the customer lands on the page (DISC-174); right after Refresh Portfolio it reads “refreshed”
-    const t = store.get(TOAST_KEY); store.set(TOAST_KEY, null);
+    // DISC-605 (replaces DISC-174): shown ONLY when the portfolio has just been fetched from MF Central – the flag is set
+    // on the way back (08 Redirecting) and cleared here, so reloading the page or coming back from another screen shows nothing.
+    const t = store.get(TOAST_KEY);
+    if (!t) return;
+    store.set(TOAST_KEY, null);
     successToast(t === 'refreshed' ? 'Portfolio refreshed successfully' : 'Portfolio fetched successfully');
   };
   // DISC-555 / DISC-574: LOS → LMS. When the customer's mutual fund portfolio is fetched from MF Central (09 Fetching), the
