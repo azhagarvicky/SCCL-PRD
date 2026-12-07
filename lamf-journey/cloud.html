@@ -4390,7 +4390,7 @@ window.SCREENS_HTML = "<a class=\"logo\" href=\"#\" title=\"Home\"><img src=\"as
 <script>
   function route() {
     var name = decodeURIComponent(location.hash.replace(/^#/, ''));
-    var OPEN = [];   // DISC-582: modules open without the access check (production build)
+    var OPEN = ["home", "journey"];   // DISC-582: modules open without the access check (production build)
     var A = window.LAMF_ACCESS, need = function (m) { return !A || OPEN.indexOf(m) >= 0 || A.guard(m); };   // DISC-528 module-wise access per part
     var top = name.split('/')[0], mm = top === 'PRD' ? 'prd' : top === 'BRD' ? 'brd' : (top === 'INTERNAL' || top === 'COMMS') ? 'comms' : top === 'CALC' ? 'calc' : (top === 'SCREENS' || window.SCREEN_RENDER[name]) ? 'journey' : '';
     if (mm && !need(mm)) return;
