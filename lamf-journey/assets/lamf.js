@@ -1620,7 +1620,7 @@
           <p>For review only: choose a result to see how it is shown on the PAN Details page.</p>
           <div class="pan-mock-btns">
             <button class="btn btn-primary bold" data-r="ok">Success</button>
-            <button class="btn btn-outline" data-r="pan">Failure 1 – PAN Number mis-matching</button>
+            <button class="btn btn-outline" data-r="pan">Failure 1 – Invalid PAN Number</button>
             <button class="btn btn-outline" data-r="dob">Failure 2 – PAN DOB mis-matching</button>
             <button class="btn btn-outline" data-r="name">Failure 3 – PAN Name mis-matching</button>
           </div></div></div>`);
