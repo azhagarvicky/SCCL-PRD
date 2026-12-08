@@ -1053,7 +1053,7 @@ MODULES = [
  },
  {
   'title': 'Module 10 – KYC Verification',
-  'screens': 'Screen 16.1) KYC Verification Page · 16.2) View details pop up · 16.3) Email OTP pop up · 16.4) Email verified · 16.5.1 – 16.5.7) Aadhaar verification with DigiLocker (Digio) · 16.5.8) Getting status · 16.5.9) Aadhaar verified',
+  'screens': 'Screen 16.1) KYC Verification Page · 16.2) View details pop up · 16.3) Email OTP pop up · 16.4) Email verified · 16.5.1 – 16.5.4) Aadhaar verification with DigiLocker (Digio / Meri Pehchaan) · 16.5.4.1 – 16.5.4.4) DigiLocker consent and the hand back to Digio · 16.5.5 – 16.5.7) Documents fetched and back to the LOS · 16.5.8) Getting status · 16.5.9) Aadhaar verified',
   'rows': [
     {
       'sl': '19',
@@ -1165,13 +1165,15 @@ MODULES = [
     {
       'sl': '19.5',
       'shot': img('screen-19-5.png'),
-      'func': 'DigiLocker – customer entering the Aadhaar number',
-      'desc': ('<p>DigiLocker page (third party). The customer enters the 12 digit Aadhaar number and clicks Next.</p>'
+      'func': 'DigiLocker sign in (Meri Pehchaan) – customer entering the Aadhaar number',
+      'desc': ('<p>The DigiLocker sign in runs on the government’s <b>Meri Pehchaan</b> single sign-on, shown inside the Digio gateway (third party). '
+               'The customer enters the Aadhaar or VID number and clicks Next.</p>'
                + screen_content([
-                   ('Title', '“Sign up” – “It takes just a minute”'),
-                   ('Field', '“Enter your Aadhaar Number” – 3 boxes of 4 digits'),
-                   ('Text', '“DigiLocker uses Aadhaar to enable authentic document access”'),
-                   ('CTA', '“Next”; link “Try another way”'),
+                   ('Logo', 'Meri Pehchaan – National Single Sign-On'),
+                   ('Title', '“Digio”'),
+                   ('Text', '“You are about to link your DigiLocker account with Digio application of Digiotech Solutions Pvt. Ltd.. You will be signed up for DigiLocker account if it does not exist.”'),
+                   ('Field', '“Enter Aadhaar or VID Number*” – one masked field with an eye icon to show or hide it'),
+                   ('CTA', '“Next”; link “Return to Digio” below the card'),
                ])),
       'data': 'Not captured by the LOS (entered on DigiLocker)',
       'status': WIP,
@@ -1179,12 +1181,15 @@ MODULES = [
     {
       'sl': '19.6',
       'shot': img('screen-19-6.png'),
-      'func': 'DigiLocker – customer entering the Aadhaar OTP',
-      'desc': ('<p>DigiLocker page (third party). An OTP is sent to the mobile number linked to the Aadhaar; the customer enters it and clicks Submit.</p>'
+      'func': 'DigiLocker sign in (Meri Pehchaan) – customer entering the Aadhaar OTP',
+      'desc': ('<p>An OTP is sent to the mobile number linked to the Aadhaar; the customer enters it and clicks Continue. '
+               'Continue stays disabled until six digits are entered.</p>'
                + screen_content([
-                   ('Title', '“Verify Aadhaar OTP”'),
-                   ('Text', '“DigiLocker has sent you an OTP to your registered mobile (xxxxxx1623)”; “Please enter OTP to complete verification”'),
-                   ('CTA', '“Submit”; “Didn’t get the OTP? Resend OTP”'),
+                   ('Title', '“Digio”'),
+                   ('Text', '“DigiLocker has sent you an OTP to your registered mobile (xxxxxx1623)”'),
+                   ('Field', 'One masked OTP field with an eye icon to show or hide it'),
+                   ('Note', '“Wait few minutes for the OTP, do not refresh or close!”'),
+                   ('CTA', '“Continue”; link “Return to Digio” below the card'),
                ])),
       'data': 'Not captured by the LOS (entered on DigiLocker)',
       'status': WIP,
@@ -1192,14 +1197,84 @@ MODULES = [
     {
       'sl': '19.7',
       'shot': img('screen-19-7.png'),
-      'func': 'DigiLocker – customer entering the Security PIN',
-      'desc': ('<p>DigiLocker page (third party), shown when the customer is already registered with DigiLocker. The customer enters the 6 digit Security PIN and clicks Done.</p>'
+      'func': 'DigiLocker sign in (Meri Pehchaan) – customer entering the Security PIN',
+      'desc': ('<p>Shown when the customer is already registered with DigiLocker. The customer enters the 6 digit DigiLocker Security PIN and clicks Continue, '
+               'which opens the DigiLocker consent form (Sl. No 19.7.1).</p>'
                + screen_content([
-                   ('Title', '“You are already registered with DigiLocker”'),
-                   ('Field', '“Please enter your 6 digit Security PIN to Signin” – 6 boxes; “Forgot my PIN”'),
-                   ('CTA', '“Done”'),
+                   ('Title', '“You are already registered with DigiLocker.”'),
+                   ('Text', '“Please enter your 6 digit DigiLocker Security PIN”'),
+                   ('Field', 'One masked field with an eye icon to show or hide it'),
+                   ('Link', '“Forgot security PIN?”'),
+                   ('CTA', '“Continue”; link “Return to Digio” below the card'),
                ])),
       'data': 'Not captured by the LOS (entered on DigiLocker)',
+      'status': WIP,
+    },
+    {
+      'sl': '19.7.1',
+      'shot': img('screen-19-7-1.png'),
+      'func': 'DigiLocker consent form – customer allowing the documents to be shared',
+      'desc': ('<p>DigiLocker’s own consent form (consent.digilocker.gov.in, third party), opened after the Security PIN. '
+               'The customer <b>ticks the two issued documents</b> – the Aadhaar Card and the PAN Verification Record – and clicks <b>Allow</b>; '
+               'DigiLocker then processes the request (Sl. No 19.7.2). <b>Deny</b> ends the consent and returns to the Digio gateway (Sl. No 19.4). '
+               'Select all ticks or unticks both documents. The consent validity date is <b>today + 30 days</b>, worked out at the time, '
+               'and can be changed with Edit ' + pend('P-26') + '</p>'
+               + screen_content([
+                   ('Header', 'DigiLocker logo and a green shield tick'),
+                   ('Lead', '“Please provide your consent to share the following with Shriram Credit:”'),
+                   ('Documents', '“Issued Documents (2)” with “Select all”; “Aadhaar Card ( XX0326 )” and “PAN Verification Record ( XXA8195B )”, each with a tick box'),
+                   ('Profile information', '“Name, Date of Birth, Gender”'),
+                   ('Consent validity date', '“(Today + 30 days)” with the date and “Edit”'),
+                   ('Purpose', '“Mutual fund account opening”'),
+                   ('Text', '“Consent validity is subject to applicable laws.”; “By clicking \'Allow\', you are giving consent to share with Shriram Credit .”'),
+                   ('CTAs', '“Deny” and “Allow”'),
+               ])),
+      'data': 'Not captured by the LOS (given on DigiLocker)',
+      'status': WIP,
+      'fields': [
+        (img('f1971-docs.png'), spec(Field_Name='Issued Documents', Field_Type='Tick boxes',
+            Action='The customer ticks the Aadhaar Card and the PAN Verification Record; “Select all” ticks or unticks both and shows the part-selected dash when only one is ticked.',
+            Condition='Both documents have to be ticked before Allow can be clicked – until then Allow is pale and the cursor is not-allowed ' + pend('P-26')), OK),
+        (img('f1971-btns.png'), spec(Field_Name='Deny / Allow', Field_Type='CTA (Buttons)',
+            Action='Allow sends the consent and DigiLocker processes the request (Sl. No 19.7.2). Deny ends the consent and the customer is taken back to the Digio gateway (Sl. No 19.4) ' + pend('P-26')), OK),
+      ],
+    },
+    {
+      'sl': '19.7.2',
+      'shot': img('screen-19-7-2.png'),
+      'func': 'DigiLocker processing the consent',
+      'desc': ('<p>DigiLocker page (third party). No action is needed from the customer; the page moves on by itself.</p>'
+               + screen_content([
+                   ('Logo', 'DigiLocker'),
+                   ('Message', '“Processing your Request” – “please wait....”'),
+               ])),
+      'data': 'No data captured',
+      'status': WIP,
+    },
+    {
+      'sl': '19.7.3',
+      'shot': img('screen-19-7-3.png'),
+      'func': 'DigiLocker handing back to the requester',
+      'desc': ('<p>DigiLocker page (third party). The customer is sent back to Digio automatically; the Continue button is there only if the redirection does not happen.</p>'
+               + screen_content([
+                   ('Logo', 'DigiLocker'),
+                   ('Message', '“Redirecting back to Requester...”'),
+                   ('CTA', '“Continue”'),
+                   ('Note', '“Please click continue if you are not automatically redirected.”'),
+               ])),
+      'data': 'No data captured',
+      'status': WIP,
+    },
+    {
+      'sl': '19.7.4',
+      'shot': img('screen-19-7-4.png'),
+      'func': 'Digio taking the customer back from DigiLocker',
+      'desc': ('<p>Digio page (third party). A loader while Digio picks the journey back up; it then fetches the documents (Sl. No 19.8).</p>'
+               + screen_content([
+                   ('Loader', 'Four blue dots'),
+                   ('Message', '“Redirecting from Digilocker...”'),
+               ])),
+      'data': 'No data captured',
       'status': WIP,
     },
     {
@@ -1433,6 +1508,7 @@ COMPLETED_COLUMNS = [
 ]
 
 PENDING = [
+ ('P-26', 'Module 10', 'Sl. No 19.7.1 – the DigiLocker consent form, built from the UAT screenshots of 08-12-2026. Three points to confirm. (a) <b>Purpose</b>: two of the three screenshots show “Mutual fund account opening” and the third shows “Know Your Customer” – which one does the live LAMF journey send, and does the customer ever see the other? (b) <b>Consent validity date</b>: the same two screenshots show “(Today + 30 days)” while the third shows “(Today)”; the prototype works out today + 30 days. What does Edit let the customer change it to, and is there a maximum? (c) <b>Allow and Deny</b>: the prototype keeps Allow disabled until both documents are ticked (the owner described the journey as selecting Aadhaar and PAN and then clicking Allow) – please confirm, or say what the live form does when only one or neither is ticked. And where does <b>Deny</b> take the customer: back to the Digio gateway as in the prototype, back to the LOS KYC page, or to a failure screen?'),
  ('P-25', 'Curated Offers', 'Sl. No 16 – product card. Answered by the owner on 06-12-2026: the card is built from the LMS product mapped to the SCCL LOS – Interest Rate from its Rate of Interest, Tenure in Months from the minimum and maximum of its tenure list, and the Credit Limit from the SCCL BRE (eligible funds × the LTV % of their category). The Processing Fee slabs are confirmed as below ₹ 1,50,000 → ₹ 1,499 flat, ₹ 1,50,000 – ₹ 10,00,000 → 1%, above ₹ 10,00,000 – ₹ 50,00,000 → 0.8%, above ₹ 50,00,000 → 0.5%, on the credit limit shown on the card, inclusive of Lien Marking, Lien Removal and Stamp Duty and exclusive of GST. The LTV % is confirmed as equity 45% and debt 75%, and the category of each fund in the UAT portfolio was confirmed from the Mutual Fund Selection screenshots of 06-12-2026 (Axis Quant and the ICICI global FOF are at 75%, not 45%). The MF Central mock fund list shared on 08-12-2026 carries, per holding, ISIN, Scheme Name, AMC, Fund Type, Eligible, NAV, LTV % and No of Units – and every NAV in it matches the prototype exactly. Still open: (a) where the list of approved funds and each fund’s category are maintained (LMS or the BRE) – the mock file carries Fund Type, Eligible and LTV % alongside the MF Central fields, so it needs confirming which of those three come from MF Central and which the SCCL BRE adds; (b) whether each fund’s credit limit is rounded down to the rupee – the prototype does, which is what the UAT Credit Limit figures show (e.g. ₹ 71,59,227.04 × 75% = ₹ 53,69,420.28, shown as ₹ 53,69,420) – and how the processing fee is rounded. The <b>total</b> is settled: the owner confirmed on 08-12-2026 that Credit Limit Available is the plain sum of the fund credit limits, with no further rounding.'),
  ('P-24', 'Modules 8 – 10', 'Sl. No 17 – 19.12 (Mutual Fund Selection, Loan Application Summary, KYC Verification) are written from the prototype screens. Please share the UAT screenshots and confirm: (a) when the ongoing application pop up (17.3) is shown; (b) messages for a loan amount or fund amount outside the limits (17.4, 17.5) and for an invalid email (19); (c) email OTP resend timer, attempts and wrong OTP message (19.2); (d) what is shown if the Aadhaar status is not received in time (19.11); (e) the Photo Verification and Bank Details steps (19.12 onwards).'),
  ('P-23', 'Curated Offers', 'Sl. No 16 – 16.3 are written from the prototype screens. Please share the UAT screenshots of the Curated Offers page, How is it calculated, the Refresh portfolio pop up and the drop off view, and confirm: (a) when the Refresh pop up is shown automatically (confirmed 01-12-2026: Refresh Portfolio goes back through the MF Central redirection pop up and the MF Central OTP and AMC selection are asked again, for every product); (b) what Discard does in the drop off view; (c) whether a returning customer always lands on the drop off view; (d) what the KFS document link on the product card opens; (e) how long each banner ticker message stays before the next one scrolls up (prototype: 3 seconds).'),

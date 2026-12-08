@@ -60,6 +60,10 @@
     '16.5.2) KYC Verification Page Aadhar verification Enter aadhar',
     '16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP',
     '16.5.4) KYC Verification Page Aadhar verification Enter PIN',
+    '16.5.4.1) KYC Verification Page Aadhar verification DigiLocker consent',
+    '16.5.4.2) KYC Verification Page Aadhar verification DigiLocker processing',
+    '16.5.4.3) KYC Verification Page Aadhar verification DigiLocker redirecting to requester',
+    '16.5.4.4) KYC Verification Page Aadhar verification redirecting from DigiLocker to Digio',
     '16.5.5) KYC Verification Page Aadhar verification Fetching',
     '16.5.6) KYC Verification Page Aadhar verification process done in digilocker yet to redirect to los',
     '16.5.7) KYC Verification Page Aadhar verification process done in digilocker  to los auto redirection',
@@ -985,6 +989,64 @@
       <div class="mp-card mp-${step}">${card}</div>
       <a class="mp-return" data-cta="return-digio">Return to Digio</a></main>`;
   };
+
+
+  /* 16.5.4.1 – 16.5.4.4 DigiLocker consent form and the hand back to Digio (DISC-624).
+     After the Security PIN the customer lands on DigiLocker's own consent form (consent.digilocker.gov.in),
+     ticks the two issued documents and clicks Allow. DigiLocker then processes the request, hands back to the
+     requester (api.digitallocker.gov.in) and Digio takes over (ext.digio.in) before fetching the documents
+     (16.5.5). Built from the UAT screenshots of 08-12-2026. Simulated third-party screens – see SIMULATED. */
+  const DLI = {
+    shield: `<svg viewBox="0 0 44 50" class="dlc-shield" aria-hidden="true"><path d="M22 1 2 8v18c0 12 8.5 19.5 20 23 11.5-3.5 20-11 20-23V8z" fill="#17A34A"/><path d="M13 25l6.5 6.5L31 19" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    user: `<svg viewBox="0 0 24 24" fill="none" stroke="#3c3c3c" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg>`,
+    cal: `<svg viewBox="0 0 24 24" fill="none" stroke="#3c3c3c" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+    help: `<svg viewBox="0 0 24 24" fill="none" stroke="#3c3c3c" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.2 3.1v1.4" stroke-linecap="round"/><circle cx="12.4" cy="16.6" r="0.9" fill="#3c3c3c" stroke="none"/></svg>`,
+    pen: `<svg viewBox="0 0 24 24" fill="none" stroke="#1668dc" stroke-width="1.6" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg>`,
+    chev: `<svg viewBox="0 0 24 24" fill="none" stroke="#3c3c3c" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  };
+  // the consent form asks for the two issued documents, masked as DigiLocker shows them
+  const panMask = () => 'XX' + String(CUSTOMER.pan).replace(/\s/g, '').slice(-6);
+  const plus30 = () => {   // “Consent validity date (Today + 30 days)” – worked out, never a fixed date
+    const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const d = new Date(); d.setDate(d.getDate() + 30);
+    return ('0' + d.getDate()).slice(-2) + '-' + M[d.getMonth()] + '-' + d.getFullYear();
+  };
+  T.dlConsent = () => `
+    <main class="dlc-bg">
+      <div class="dlc-head">${img('digio-digilocker.png', 'dlc-logo')}${DLI.shield}</div>
+      <div class="dlc-card">
+        <p class="dlc-lead">Please provide your consent to share the following with <b>Shriram Credit</b>:</p>
+        <div class="dlc-docs">
+          <div class="dlc-dh"><span class="dlc-cv">${DLI.chev}</span><span>Issued Documents (2)</span>
+            <span class="dlc-sa">Select all <i class="dlc-cb" id="dlc-all" role="checkbox" aria-checked="false" tabindex="0"></i></span></div>
+          <div class="dlc-d"><span>Aadhaar Card ( XX0326 )</span><i class="dlc-cb" data-doc="aadhaar" role="checkbox" aria-checked="false" tabindex="0"></i></div>
+          <div class="dlc-d"><span>PAN Verification Record ( ${panMask()} )</span><i class="dlc-cb" data-doc="pan" role="checkbox" aria-checked="false" tabindex="0"></i></div>
+        </div>
+        <div class="dlc-row"><span class="dlc-ico">${DLI.user}</span><div><b>Profile information</b><p>Name, Date of Birth, Gender</p></div></div>
+        <div class="dlc-row"><span class="dlc-ico">${DLI.cal}</span><div><b>Consent validity date <em>(Today + 30 days)</em></b><p>${plus30()}</p></div>
+          <a class="dlc-edit" data-cta="edit-validity">Edit ${DLI.pen}</a></div>
+        <div class="dlc-row"><span class="dlc-ico">${DLI.help}</span><div><b>Purpose</b><p>Mutual fund account opening</p></div>
+          <span class="dlc-cv dlc-pc">${DLI.chev}</span></div>
+        <p class="dlc-law">Consent validity is subject to applicable laws.</p>
+        <p class="dlc-law">By clicking 'Allow', you are giving consent to share with <b>Shriram Credit</b> .</p>
+        <div class="dlc-btns"><button class="dlc-deny" data-cta="deny">Deny</button><button class="dlc-allow off" data-cta="allow">Allow</button></div>
+      </div>
+    </main>`;
+  T.dlProcessing = () => `
+    <main class="dlx-bg"><div class="dlx-card">${img('digio-digilocker.png', 'dlx-logo')}
+      <div class="dlx-flow">
+        <span class="dlx-b"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5z" stroke-linejoin="round"/><path d="M14 3v4.5h4.5" stroke-linejoin="round"/><path d="M8.5 12.5h7M8.5 16h4.5" stroke-linecap="round"/></svg></span>
+        <span class="dlx-dash"></span>
+        <span class="dlx-b"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5" stroke-linejoin="round"/><path d="M5.5 10v7M9.8 10v7M14.2 10v7M18.5 10v7M3 20h18" stroke-linecap="round"/></svg></span>
+      </div>
+      <p>Processing your Request</p><p>please wait....</p></div></main>`;
+  T.dlHandback = () => `
+    <main class="dlx-bg"><div class="dlx-card">${img('digio-digilocker.png', 'dlx-logo')}
+      <p class="dlx-h">Redirecting back to Requester...</p>
+      <button class="dlx-btn" data-cta="continue">Continue</button>
+      <small>Please click continue if you are not automatically redirected.</small></div></main>`;
+  T.dlReturn = () => `
+    <main class="dlr-bg"><div class="dlr"><span class="dlr-dots"><i></i><i></i><i></i><i></i></span><p>Redirecting from Digilocker...</p></div></main>`;
 
   /* 16.5.6 Digio exit */
   T.digioExit = () => `<main class="exit-bg"><div class="exit"><span class="ok-c">${ICON.check}</span><p>KYC process completed</p><small>Do not close the window. You will be redirected.</small></div></main>`;
@@ -2082,7 +2144,10 @@
   const S13 = { loc: '13.1) Mutual Fund Selection Location access', sel: '13.2) Mutual Fund Selection Page', off: '13.3) Mutual Fund Selection page if location disabled',
     sum: '14) Loan Application Summary', sumCl: '14.1) Loan Application Summary Credit line', kyc: '16.1) KYC Verification Page', det: '16.2) KYC Verification Page view details popup', em: '16.3) KYC Verification Page Email verification popup',
     emOk: '16.4) KYC Verification Page email verification completed', dg1: '16.5.1) KYC Verification Page Aadhar verification', dg2: '16.5.2) KYC Verification Page Aadhar verification Enter aadhar',
-    dg3: '16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP', dg4: '16.5.4) KYC Verification Page Aadhar verification Enter PIN', dg5: '16.5.5) KYC Verification Page Aadhar verification Fetching',
+    dg3: '16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP', dg4: '16.5.4) KYC Verification Page Aadhar verification Enter PIN',
+    dlc: '16.5.4.1) KYC Verification Page Aadhar verification DigiLocker consent', dlp: '16.5.4.2) KYC Verification Page Aadhar verification DigiLocker processing',
+    dlb: '16.5.4.3) KYC Verification Page Aadhar verification DigiLocker redirecting to requester', dlr: '16.5.4.4) KYC Verification Page Aadhar verification redirecting from DigiLocker to Digio',
+    dg5: '16.5.5) KYC Verification Page Aadhar verification Fetching',
     dg6: '16.5.6) KYC Verification Page Aadhar verification process done in digilocker yet to redirect to los', dg7: '16.5.7) KYC Verification Page Aadhar verification process done in digilocker  to los auto redirection',
     dg8: '16.5.8) KYC Verification Page Aadhar verification process done in digilocker  redirected to los but status getting updated', dg9: '16.5.9) KYC Verification Page Aadhar verification completed' };
   const NAV = {
@@ -2097,10 +2162,13 @@
     [S13.emOk]: { 'start-kyc': S13.dg1, 'view-details': S13.det, back: S13.sum },
     [S13.dg1]: { proceed: S13.dg2, cancel: S13.emOk },
     [S13.dg2]: { next: S13.dg3 },
-    [S13.dg4]: { done: S13.dg5 },
+    [S13.dg4]: { done: S13.dlc },   // DISC-624: the PIN hands over to the DigiLocker consent form
+    [S13.dlc]: { deny: S13.dg1 },   // Allow is wired in the behaviour below – it needs both documents ticked
+    [S13.dlb]: { continue: S13.dlr },
     [S13.dg9]: { 'view-details': S13.det, back: S13.sum },
   };
-  const AUTO = [[S13.dg5, S13.dg6, 2500], [S13.dg6, S13.dg7, 1500], [S13.dg7, S13.dg8, 1500], [S13.dg8, S13.dg9, 3000]];
+  const AUTO = [[S13.dlp, S13.dlb, 2200], [S13.dlb, S13.dlr, 2500], [S13.dlr, S13.dg5, 1800],
+    [S13.dg5, S13.dg6, 2500], [S13.dg6, S13.dg7, 1500], [S13.dg7, S13.dg8, 1500], [S13.dg8, S13.dg9, 3000]];
   Object.entries(NAV).forEach(([scr, map]) => {
     const prev = BEHAVIOUR[scr];
     BEHAVIOUR[scr] = () => {
@@ -2256,6 +2324,26 @@
       sync();
     }; }
   // DISC-616: Meri Pehchaan pages – the eye shows / hides the value, Return to Digio goes back to the consent page
+  // 16.5.4.1 DigiLocker consent form (DISC-624): the customer ticks the two issued documents – Allow stays
+  // disabled until both are selected, as the owner described the journey.
+  BEHAVIOUR[S13.dlc] = () => {
+    const all = document.getElementById('dlc-all'), boxes = [...document.querySelectorAll('[data-doc]')];
+    const allow = document.querySelector('[data-cta="allow"]');
+    if (!all || !allow) return;
+    const set = (el, on) => { el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); };
+    const sync = () => {
+      const n = boxes.filter((b) => b.classList.contains('on')).length;
+      set(all, n === boxes.length); all.classList.toggle('part', n > 0 && n < boxes.length);
+      allow.classList.toggle('off', n !== boxes.length);
+    };
+    const key = (el) => (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); el.onclick(); } };
+    boxes.forEach((b) => { b.onclick = () => { set(b, !b.classList.contains('on')); sync(); }; b.onkeydown = key(b); });
+    all.onclick = () => { const on = !boxes.every((b) => b.classList.contains('on')); boxes.forEach((b) => set(b, on)); sync(); };
+    all.onkeydown = key(all);
+    allow.onclick = () => { if (!allow.classList.contains('off')) go(S13.dlp); };
+    sync();
+  };
+
   [S13.dg2, S13.dg3, S13.dg4].forEach((scr) => {
     const prev = BEHAVIOUR[scr];
     BEHAVIOUR[scr] = () => {
@@ -2541,6 +2629,10 @@
     '16.5.2) KYC Verification Page Aadhar verification Enter aadhar',
     '16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP',
     '16.5.4) KYC Verification Page Aadhar verification Enter PIN',
+    '16.5.4.1) KYC Verification Page Aadhar verification DigiLocker consent',
+    '16.5.4.2) KYC Verification Page Aadhar verification DigiLocker processing',
+    '16.5.4.3) KYC Verification Page Aadhar verification DigiLocker redirecting to requester',
+    '16.5.4.4) KYC Verification Page Aadhar verification redirecting from DigiLocker to Digio',
     '16.5.5) KYC Verification Page Aadhar verification Fetching',
     '16.5.6) KYC Verification Page Aadhar verification process done in digilocker yet to redirect to los',
   ];
