@@ -2049,3 +2049,72 @@ body.axa-locked { overflow: hidden; }
    hand-cursor button that does nothing reads as a broken screen. Standing rule: disabled CTA = not-allowed. */
 .mp-btn.btn-disabled { background: #cfe6d5; color: #fff; cursor: not-allowed; }
 .mp-btn.btn-disabled:hover { background: #cfe6d5; }
+
+/* ---- 16.5.4.1 – 16.5.4.4 DigiLocker consent form and the hand back to Digio (DISC-624) ------------------
+   Third-party screens, so they use a plain system sans rather than the LOS typeface (as DISC-617). */
+.dlc-bg, .dlx-bg, .dlr-bg { min-height: 100vh; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
+.dlc-bg { background: #fff; padding: 22px 16px 60px; }
+.dlc-head, .dlc-card { width: 800px; max-width: 100%; margin: 0 auto; background: #fff; border-radius: 12px;
+  box-shadow: 0 1px 10px rgba(0,0,0,.10); }
+.dlc-head { display: flex; align-items: center; justify-content: space-between; padding: 24px 32px; }
+.dlc-logo { height: 46px; }
+.dlc-shield { width: 46px; height: 52px; }
+.dlc-card { margin-top: 24px; padding: 30px 32px 34px; }
+.dlc-lead { margin: 0 0 14px; font-size: 17px; color: #1f1f1f; }
+.dlc-dh, .dlc-d { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 16px; color: #1f1f1f; }
+.dlc-dh > span:nth-child(2) { font-weight: 400; }
+.dlc-cv { display: inline-flex; width: 20px; height: 20px; }
+.dlc-cv svg { width: 20px; height: 20px; }
+.dlc-sa { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; color: #1668dc; font-size: 16px; }
+.dlc-d > span:first-child { padding-left: 30px; }
+.dlc-d > .dlc-cb { margin-left: auto; }
+.dlc-cb { width: 19px; height: 19px; border: 1.5px solid #9a9a9a; border-radius: 3px; background: #fff;
+  cursor: pointer; flex: none; position: relative; }
+.dlc-cb.on { background: #2fb344; border-color: #2fb344; }
+.dlc-cb.on::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#dlc-all.part { background: #1668dc; border-color: #1668dc; }
+#dlc-all.part::after { content: ""; position: absolute; left: 3px; top: 8px; width: 11px; height: 0;
+  border: solid #fff; border-width: 0 0 2px 0; transform: none; }
+.dlc-row { display: flex; align-items: flex-start; gap: 16px; padding: 15px 0; border-top: 1px solid #e8e8e8; }
+.dlc-docs { padding-bottom: 10px; }
+.dlc-ico { width: 24px; height: 24px; flex: none; margin-top: 2px; }
+.dlc-ico svg { width: 24px; height: 24px; display: block; }
+.dlc-row b { display: block; font-size: 16px; font-weight: 400; color: #1f1f1f; }
+.dlc-row b em { color: #8a8a8a; font-style: normal; }
+.dlc-row p { margin: 4px 0 0; font-size: 15px; color: #8a8a8a; }
+.dlc-edit { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; color: #1668dc; font-size: 16px; cursor: pointer; }
+.dlc-edit svg { width: 18px; height: 18px; }
+.dlc-pc { margin-left: auto; align-self: center; }
+.dlc-law { margin: 12px 0 0; font-size: 15px; color: #1f1f1f; }
+.dlc-law + .dlc-law { margin-top: 10px; }
+.dlc-btns { display: flex; justify-content: space-between; gap: 18px; margin-top: 26px; }
+.dlc-deny, .dlc-allow { width: 244px; height: 50px; border-radius: 25px; font: inherit; font-size: 17px; cursor: pointer; }
+.dlc-deny { border: 1px solid #1668dc; background: #fff; color: #1668dc; }
+.dlc-allow { border: 0; background: #1668dc; color: #fff; }
+.dlc-allow.off { background: #b9d3f5; cursor: not-allowed; }
+
+/* the two DigiLocker hand-back screens sit on a dark page */
+.dlx-bg { background: #3b3b3b; display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+.dlx-card { width: 392px; max-width: 100%; background: #fff; border-radius: 12px; padding: 30px 26px 34px; text-align: center; }
+.dlx-logo { height: 42px; }
+.dlx-flow { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 22px 0 20px; }
+.dlx-b { width: 58px; height: 58px; border-radius: 50%; background: #5b2be0; display: inline-flex; align-items: center; justify-content: center; }
+.dlx-b svg { width: 30px; height: 30px; display: block; }
+.dlx-dash { flex: none; width: 92px; height: 7px; background: repeating-linear-gradient(90deg, #5b2be0 0 11px, transparent 11px 18px); }
+.dlx-card p { margin: 6px 0; font-size: 17px; color: #1f1f1f; }
+.dlx-h { margin: 22px 0 20px !important; font-size: 18px; font-weight: 600; }
+.dlx-btn { width: 100%; height: 48px; border: 0; border-radius: 6px; background: #6ea8f0; color: #fff; font: inherit; font-size: 17px; cursor: pointer; }
+.dlx-card small { display: block; margin-top: 14px; font-size: 14px; color: #3b3b3b; line-height: 1.45; }
+
+/* back on Digio: a white page with the four-dot spinner */
+.dlr-bg { background: #fff; display: flex; align-items: center; justify-content: center; }
+.dlr { text-align: center; }
+.dlr-dots { position: relative; display: block; width: 74px; height: 74px; margin: 0 auto 26px; animation: dlr-spin 1.1s linear infinite; }
+.dlr-dots i { position: absolute; width: 15px; height: 15px; border-radius: 50%; background: #1668dc; }
+.dlr-dots i:nth-child(1) { top: 0; left: 30px }
+.dlr-dots i:nth-child(2) { top: 30px; right: 0 }
+.dlr-dots i:nth-child(3) { bottom: 0; left: 30px }
+.dlr-dots i:nth-child(4) { top: 30px; left: 0 }
+@keyframes dlr-spin { to { transform: rotate(360deg) } }
+.dlr p { margin: 0; font-size: 17px; color: #1f1f1f; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
