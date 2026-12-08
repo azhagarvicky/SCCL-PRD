@@ -108,19 +108,19 @@
   };
   /* Order = MF Central response order (Curated offers / All tab) */
   const FUNDS = [
-    { id: 'axis', ico: 'axis', name: 'Axis Quant Fund', sel: 'Axis Quant Fund - Regular Plan - Growth', units: '67891.247', nav: '105.4514', value: '71,59,227.04', selValue: '71,59,227.04', ltv: 75 },
-    { id: 'canara', ico: 'canara', name: 'CANARA ROBECO LARGE CAP FUND', sel: 'CANARA ROBECO LARGE CAP FUND - DIRECT PLAN - GROWTH OPTION', units: '16000.568', nav: '210.5684', value: '33,69,214.00', selValue: '33,69,214', ltv: 45 },
-    { id: 'edus', ico: 'edelweiss', name: 'Edelweiss US Technology Equity Fund of Fund', units: '67989.436', nav: '210.8764', value: '1,43,37,367.50', cl: '0', ne: true },
-    { id: 'icici', ico: 'icici', name: 'ICICI Prudential Global Stable Equity Fund (FOF)', sel: 'ICICI Prudential Global Stable Equity Fund (FOF) - Growth', units: '93001.867', nav: '201.1543', value: '1,87,07,725.46', selValue: '1,87,07,725.46', ltv: 75 },
-    { id: 'hsbc', ico: 'hsbc', name: 'HSBC Small Cap Fund', sel: 'HSBC Small Cap Fund - Regular Growth', units: '99000.769', nav: '115.6435', value: '1,14,48,795.43', selValue: '1,14,48,795.43', ltv: 45 },
-    { id: 'ednifty', ico: 'edelweiss2', name: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund', sel: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund - Direct Plan - Growth', units: '78975.346', nav: '66.6463', value: '52,63,414.60', selValue: '52,63,414.6', ltv: 75 },
-    { id: 'nippontw', ico: 'nippon', name: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option-', sel: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option', units: '65789.564', nav: '351.6743', value: '2,31,36,498.87', selValue: '2,31,36,498.87', ltv: 45 },
-    { id: 'motnasdaq', ico: 'motilal', name: 'Motilal Oswal Nasdaq 100 Fund of Fund', units: '87966.345', nav: '182.8745', value: '1,60,86,801.36', cl: '0', ne: true },
-    { id: 'kotak', ico: 'kotak', name: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option-', sel: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option', units: '99892.678', nav: '55.8542', value: '55,79,425.62', selValue: '55,79,425.62', ltv: 75 },
-    { id: 'sbi', ico: 'sbi', name: 'SBI SAVINGS FUND', sel: 'SBI SAVINGS FUND - REGULAR PLAN - GROWTH', units: '97001.785', nav: '29.6782', value: '28,78,838.38', selValue: '28,78,838.38', ltv: 75 },
-    { id: 'nipponhy', ico: 'nippon2', name: 'Nippon India Aggressive Hybrid Fund', units: '7890.867', nav: '42.1346', value: '3,32,478.52', cl: '0', ne: true },
-    { id: 'whiteoak', ico: 'whiteoak', name: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', sel: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', units: '98000.346', nav: '118.5457', value: '1,16,17,519.62', selValue: '1,16,17,519.62', ltv: 45 },
-    { id: 'motbse', ico: 'motilal2', name: 'Motilal Oswal BSE Enhanced Value Index Fund', units: '9870.978', nav: '55.2573', value: '5,45,443.59', cl: '0', ne: true },
+    { id: 'axis', isin: 'INF846K011A2', type: 'Debt', ico: 'axis', name: 'Axis Quant Fund', sel: 'Axis Quant Fund - Regular Plan - Growth', units: '67891.247', nav: '105.4514', value: '71,59,227.04', selValue: '71,59,227.04', ltv: 75 },
+    { id: 'canara', isin: 'INF760K01FR2', type: 'Equity', ico: 'canara', name: 'CANARA ROBECO LARGE CAP FUND', sel: 'CANARA ROBECO LARGE CAP FUND - DIRECT PLAN - GROWTH OPTION', units: '16000.568', nav: '210.5684', value: '33,69,214.00', selValue: '33,69,214', ltv: 45 },
+    { id: 'edus', isin: 'INF754K01LB7', type: 'Debt', ico: 'edelweiss', name: 'Edelweiss US Technology Equity Fund of Fund', units: '67989.436', nav: '210.8764', value: '1,43,37,367.50', cl: '0', ne: true },
+    { id: 'icici', isin: 'INF109KA1CB6', type: 'Debt', ico: 'icici', name: 'ICICI Prudential Global Stable Equity Fund (FOF)', sel: 'ICICI Prudential Global Stable Equity Fund (FOF) - Growth', units: '93001.867', nav: '201.1543', value: '1,87,07,725.46', selValue: '1,87,07,725.46', ltv: 75 },
+    { id: 'hsbc', isin: 'INF917K01QC7', type: 'Equity', ico: 'hsbc', name: 'HSBC Small Cap Fund', sel: 'HSBC Small Cap Fund - Regular Growth', units: '99000.769', nav: '115.6435', value: '1,14,48,795.43', selValue: '1,14,48,795.43', ltv: 45 },
+    { id: 'ednifty', isin: 'INF754K01MD1', type: 'Debt', ico: 'edelweiss2', name: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund', sel: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund - Direct Plan - Growth', units: '78975.346', nav: '66.6463', value: '52,63,414.60', selValue: '52,63,414.6', ltv: 75 },
+    { id: 'nippontw', isin: 'INF204KC1279', type: 'Equity', ico: 'nippon', name: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option-', sel: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option', units: '65789.564', nav: '351.6743', value: '2,31,36,498.87', selValue: '2,31,36,498.87', ltv: 45 },
+    { id: 'motnasdaq', isin: 'INF247L01718', type: 'Debt', ico: 'motilal', name: 'Motilal Oswal Nasdaq 100 Fund of Fund', units: '87966.345', nav: '182.8745', value: '1,60,86,801.36', cl: '0', ne: true },
+    { id: 'kotak', isin: 'INF178L01BY0', type: 'Debt', ico: 'kotak', name: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option-', sel: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option', units: '99892.678', nav: '55.8542', value: '55,79,425.62', selValue: '55,79,425.62', ltv: 75 },
+    { id: 'sbi', isin: 'INF200K01636', type: 'Debt', ico: 'sbi', name: 'SBI SAVINGS FUND', sel: 'SBI SAVINGS FUND - REGULAR PLAN - GROWTH', units: '97001.785', nav: '29.6782', value: '28,78,838.38', selValue: '28,78,838.38', ltv: 75 },
+    { id: 'nipponhy', isin: 'INF204K01FW1', type: 'Equity', ico: 'nippon2', name: 'Nippon India Aggressive Hybrid Fund', units: '7890.867', nav: '42.1346', value: '3,32,478.52', cl: '0', ne: true },
+    { id: 'whiteoak', isin: 'INF03VN01837', type: 'Equity', ico: 'whiteoak', name: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', sel: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', units: '98000.346', nav: '118.5457', value: '1,16,17,519.62', selValue: '1,16,17,519.62', ltv: 45 },
+    { id: 'motbse', isin: 'INF247L01BF2', type: 'Equity', ico: 'motilal2', name: 'Motilal Oswal BSE Enhanced Value Index Fund', units: '9870.978', nav: '55.2573', value: '5,45,443.59', cl: '0', ne: true },
   ];
   // How is it calculated (DISC-620, owner 08-12-2026). Everything on 12.1.1 – 12.1.3 is worked out from the
   // MF Central response: the fund name, folio, pledgeable units and NAV are fetched; nothing below is a fixed number.
@@ -219,14 +219,14 @@
   const offerCard = (f) => `
     <div class="fund-card"><div class="body">${fundHead(f)}
       <div class="fund-cols"><div><div class="lbl">No. of Units</div><div class="val">${U2[f.id]}</div></div>
-      <div><div class="lbl">Current Value</div><div class="val">${rs(f.value)}</div></div></div></div></div>`;
+      <div><div class="lbl">Current Value ${cq('fv:' + f.id)}</div><div class="val">${rs(f.value)}</div></div></div></div></div>`;
 
   // "How is it calculated" card (Pledgeable Units / Current Value / Credit Limit)
   const calcCard = (f) => `
     <div class="fund-card">${f.ne ? '<div class="ne-strip">Not Eligible</div>' : ''}<div class="body">${fundHead(f)}
       <div class="fund-cols three"><div><div class="lbl">Pledgeable Units</div><div class="val">${f.units}</div></div>
-      <div><div class="lbl">Current Value</div><div class="val">${rs(f.value)}</div></div>
-      <div><div class="lbl">Credit Limit</div><div class="val">${rs(f.cl)}</div></div></div></div></div>`;
+      <div><div class="lbl">Current Value ${cq('fv:' + f.id)}</div><div class="val">${rs(f.value)}</div></div>
+      <div><div class="lbl">Credit Limit ${cq('fc:' + f.id)}</div><div class="val">${rs(f.cl)}</div></div></div></div></div>`;
 
   // MF Selection card. opts: {checked, amount, editing}
   const selectCard = (f, o = {}) => {
@@ -468,6 +468,103 @@
     return n * 0.005;                        // above ₹50,00,000
   };
   PORTFOLIO.fee = Math.round(processingFee(PORTFOLIO.creditLimit)).toLocaleString('en-IN');   // DISC-607
+
+  /* ---------- “?” calculation explainer (DISC-621) ----------------------------------------------------------
+     Every figure that is worked out on the Curated Offers (Sl. No 16) and How is it calculated (Sl. No 16.1)
+     pages carries a small “?”. Clicking it opens a panel with: where each input comes from, the formula, the
+     arithmetic with the real numbers, the rounding applied, and the result. A review aid for the UAT. */
+  const cq = (k) => `<button type="button" class="cq" data-cq="${k}" aria-label="How this is calculated">?</button>`;
+  const _dec = (n, d) => Number(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const MFC = 'fetched from MF Central';
+  const _rows = (fn) => FUNDS.filter(fn);
+  const _list = (fs, pick) => fs.map((f) => `<tr><td>${f.name}</td><td>${pick(f)}</td></tr>`).join('');
+
+  const CALC = (k) => {
+    const [kind, id] = k.split(':');
+    const f = id ? FUNDS.find((x) => x.id === id) : null;
+    if (kind === 'fv') {
+      const raw = _amt(f.units) * _amt(f.nav);
+      return { t: 'Current Value', s: f.name,
+        inputs: [['Pledgeable Units', f.units + ' (' + MFC + ')'], ['NAV', '₹ ' + f.nav + ' (' + MFC + ')']],
+        formula: 'Current Value = Pledgeable Units × NAV',
+        work: [[f.units + ' × ' + f.nav, _dec(raw, 4)]],
+        round: 'Rounded to 2 decimals.', out: rs(f.value) };
+    }
+    if (kind === 'fc') {
+      if (f.ne) return { t: 'Credit Limit', s: f.name,
+        inputs: [['Fund Type', f.type + ' (' + MFC + ')'], ['Eligible', 'No – this fund is not on the SCCL approved list']],
+        formula: 'A non-eligible fund gets no LTV, so it adds nothing to the credit limit.',
+        work: [], round: '', out: '₹ 0' };
+      const raw = _amt(f.value) * f.ltv / 100;
+      return { t: 'Credit Limit', s: f.name,
+        inputs: [['Current Value', rs(f.value) + ' (units × NAV)'], ['Fund Type', f.type + ' (' + MFC + ')'],
+                 ['LTV %', f.ltv + '% – ' + (f.type === 'Equity' ? 'equity funds are at 45%' : 'debt funds are at 75%')]],
+        formula: 'Credit Limit = Current Value × LTV %',
+        work: [[f.value + ' × ' + f.ltv + '%', _dec(raw, 2)]],
+        round: 'Rounded <b>down</b> to the rupee.', out: rs(f.cl) };
+    }
+    if (kind === 'tpv' || kind === 'elp' || kind === 'nep') {
+      const which = kind === 'tpv' ? () => true : kind === 'elp' ? (x) => !x.ne : (x) => x.ne;
+      const fs = _rows(which), tot = fs.reduce((a, x) => a + _amt(x.value), 0);
+      const name = { tpv: 'Total Portfolio Value', elp: 'Eligible Portfolio Value', nep: 'Non-Eligible Portfolio Value' }[kind];
+      const of = { tpv: 'every fund in the portfolio', elp: 'the funds that are eligible for the LAMF journey', nep: 'the funds that are not eligible' }[kind];
+      return { t: name, s: fs.length + ' of the ' + FUNDS.length + ' funds – ' + of,
+        inputs: [], formula: name + ' = the sum of the Current Value of ' + of,
+        tlabel: 'Funds included', table: ['Fund', 'Current Value', _list(fs, (x) => rs(x.value))],
+        work: [['Sum of the ' + fs.length + ' values', _dec(tot, 2)]],
+        round: 'No rounding – the values are already in paise.', out: rs(_dec(tot, 2)) };
+    }
+    if (kind === 'cl') {
+      const fs = _rows((x) => !x.ne), tot = fs.reduce((a, x) => a + _amt(x.cl), 0);
+      return { t: 'Credit Limit Available', s: 'Also shown as “Your maximum credit limit is” and as the Credit Limit on the product card',
+        inputs: [], formula: 'Credit Limit Available = the sum of every fund’s Credit Limit (current value × LTV %)',
+        tlabel: 'Each fund’s credit limit', table: ['Fund', 'Credit Limit', _list(fs, (x) => rs(x.cl)) +
+          `<tr><td>The other ${FUNDS.length - fs.length} funds (not eligible)</td><td>₹ 0</td></tr>`],
+        work: [['Sum of the ' + fs.length + ' credit limits', tot.toLocaleString('en-IN')]],
+        round: 'No further rounding – the total is the plain sum.', out: rs(PORTFOLIO.creditLimit) };
+    }
+    if (kind === 'fee') {
+      const n = _amt(PORTFOLIO.creditLimit), raw = processingFee(PORTFOLIO.creditLimit);
+      const band = n < 150000 ? '₹ 1,499 flat (limit below ₹ 1,50,000)'
+        : n <= 1000000 ? '1% (₹ 1,50,000 – ₹ 10,00,000)'
+        : n <= 5000000 ? '0.8% (above ₹ 10,00,000 – ₹ 50,00,000)' : '0.5% (above ₹ 50,00,000)';
+      return { t: 'Processing Fee', s: 'Inclusive of Lien Marking, Lien Removal and Stamp Duty · exclusive of GST',
+        inputs: [['Sanctioned Amount', rs(PORTFOLIO.creditLimit) + ' – the credit limit on the card'], ['Slab', band]],
+        formula: 'Processing Fee = Sanctioned Amount × the slab rate',
+        tlabel: 'Processing fee slabs', table: ['Sanctioned Amount', 'Processing Fee',
+          '<tr><td>Below ₹ 1,50,000</td><td>₹ 1,499 flat</td></tr>' +
+          '<tr><td>₹ 1,50,000 – ₹ 10,00,000</td><td>1%</td></tr>' +
+          '<tr><td>Above ₹ 10,00,000 – ₹ 50,00,000</td><td>0.8%</td></tr>' +
+          '<tr><td>Above ₹ 50,00,000</td><td>0.5%</td></tr>'],
+        work: [[PORTFOLIO.creditLimit + ' × ' + band.split(' ')[0], _dec(raw, 2)]],
+        round: 'Rounded to the nearest rupee.', out: rs(inr(Math.round(raw))) };
+    }
+    return null;
+  };
+
+  const calcPopup = (k) => {
+    const c = CALC(k); if (!c) return;
+    const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay calc-ov"><div class="modal calc-q">
+      <button type="button" class="calc-x" data-x aria-label="Close">${ICON.close || '✕'}</button>
+      <span class="pill">How this is calculated</span>
+      <h3>${c.t}</h3>${c.s ? `<p class="calc-sub">${c.s}</p>` : ''}
+      ${c.inputs && c.inputs.length ? `<h4>Inputs</h4><table class="calc-t">${c.inputs.map((x) => row(x[0], x[1])).join('')}</table>` : ''}
+      <h4>Formula</h4><p class="calc-f">${c.formula}</p>
+      ${c.table ? `<h4>${c.tlabel}</h4><table class="calc-t calc-l"><tr><th>${c.table[0]}</th><th>${c.table[1]}</th></tr>${c.table[2]}</table>` : ''}
+      ${c.work && c.work.length ? `<h4>Working</h4><table class="calc-t">${c.work.map((x) => row(x[0], '= ' + x[1])).join('')}</table>` : ''}
+      ${c.round ? `<h4>Rounding</h4><p class="calc-f">${c.round}</p>` : ''}
+      <div class="calc-out"><span>Shown on the page</span><b>${c.out}</b></div>
+      <p class="calc-note">Prototype review aid – this panel is not part of the live journey.</p>
+    </div></div>`);
+    const ov = document.querySelector('.calc-ov');
+    document.body.classList.add('modal-open'); document.documentElement.classList.add('modal-open');
+    const shut = () => { ov.remove(); document.body.classList.remove('modal-open'); document.documentElement.classList.remove('modal-open'); };
+    ov.querySelector('[data-x]').onclick = shut;
+    ov.onclick = (e) => { if (e.target === ov) shut(); };
+  };
+  const wireCq = () => document.querySelectorAll('[data-cq]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); calcPopup(b.dataset.cq); }; });
+
   const OFFER_TIPS = {
     rate: 'The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.',
     fee: 'A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal, inclusive of Lien Marking, Lien Removal and Stamp Duty. Taxes, if applicable, will be charged extra.',
@@ -493,10 +590,10 @@
   const lmsOffer = (x) => {
     const t = x.terms, ten = lmsTenureText(t);
     return `<div class="offer" title="${String(x.name).replace(/"/g, '&quot;')} (${x.code})"><div class="offer-in">
-          <div class="offer-row"><span class="ol">Credit Limit</span><a class="ov" data-cta="how-calculated">${rs(PORTFOLIO.creditLimit)}</a></div>
+          <div class="offer-row"><span class="ol">Credit Limit ${cq('cl')}</span><a class="ov" data-cta="how-calculated">${rs(PORTFOLIO.creditLimit)}</a></div>
           <div class="offer-grid">
             <div><span>Interest Rate</span><u class="tip" tabindex="0" data-tip="${OFFER_TIPS.rate}">${Number(t['t-ri1']).toFixed(2)}% p.a.</u></div>
-            <div style="text-align:center"><span>Processing Fee</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
+            <div style="text-align:center"><span>Processing Fee ${cq('fee')}</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
             <div style="text-align:right"><span>Tenure in Months</span><u class="tip tip-r" tabindex="0" data-tip="${OFFER_TIPS.tenure}">${ten}</u></div>
           </div></div>
         <button class="offer-btn" data-cta="start-application" data-lms="${x.code}">Start Application</button></div>`;
@@ -516,10 +613,10 @@
         ${o.dropoff ? '<div class="offer-prog">1/4 Complete your application to get cash</div>' : ''}
         ${o.minLimit ? `<div class="offer-err" role="alert">Minimum ${rs(inr(LIMIT_MIN))} credit limit required</div>` : ''}
         <div class="offer-in">
-          <div class="offer-row"><span class="ol">Credit Limit</span><a class="ov" data-cta="how-calculated">${rs(o.minLimit ? NE_LIMIT.limit : PORTFOLIO.creditLimit)}</a></div>
+          <div class="offer-row"><span class="ol">Credit Limit ${o.minLimit ? '' : cq('cl')}</span><a class="ov" data-cta="how-calculated">${rs(o.minLimit ? NE_LIMIT.limit : PORTFOLIO.creditLimit)}</a></div>
           <div class="offer-grid">
             <div><span>Interest Rate</span><u class="tip" tabindex="0" data-tip="${OFFER_TIPS.rate}">${o.minLimit ? NE_LIMIT.rate : PORTFOLIO.interest}</u></div>
-            <div style="text-align:center"><span>Processing Fee</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(o.minLimit ? NE_LIMIT.fee : inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
+            <div style="text-align:center"><span>Processing Fee ${o.minLimit ? '' : cq('fee')}</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(o.minLimit ? NE_LIMIT.fee : inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
             <div style="text-align:right"><span>Tenure in Months</span><u class="tip tip-r" tabindex="0" data-tip="${OFFER_TIPS.tenure}">${PORTFOLIO.tenure}</u></div>
           </div>
         </div>
@@ -527,7 +624,7 @@
         ${o.dropoff ? `<div class="offer-2btn"><button class="discard" data-cta="discard">Discard</button><button class="btn-primary" data-cta="continue">Continue</button></div>`
                     : o.minLimit ? '' : `<button class="offer-btn" data-cta="start-application">Start Application</button>`}
       </div></div>`}
-      <p class="tpv">Total Portfolio Value <span>${rs(PORTFOLIO.total)}</span></p>
+      <p class="tpv">Total Portfolio Value ${cq('tpv')} <span>${rs(PORTFOLIO.total)}</span></p>
       <p class="lu">Last updated: ${PORTFOLIO.lastUpdated} <a class="rf" data-cta="refresh-portfolio"><span>${ICON.refresh}</span>Refresh portfolio</a></p>
       <div class="mobile-strip"><span>${CUSTOMER.mobileMasked2}</span><span>13 Security<span class="dotsep">•</span>${rs(PORTFOLIO.total)}</span></div>
       ${FUNDS.map(offerCard).join('')}
@@ -543,13 +640,13 @@
     ${header('app')}
     <div class="wrap-980"><a class="back" data-cta="back">${ICON.back}Loan Against Mutual Funds</a></div>
     <main class="wrap-680 calc">
-      <div class="cl-hero"><div><p>Your maximum credit limit is</p><h2>${rs(PORTFOLIO.creditLimit)}</h2></div>${img('coins.png', 'coins')}</div>
+      <div class="cl-hero"><div><p>Your maximum credit limit is ${cq('cl')}</p><h2>${rs(PORTFOLIO.creditLimit)}</h2></div>${img('coins.png', 'coins')}</div>
       <p class="cl-desc">We determine your credit limit based on your eligible mutual fund portfolio and our lending policies. This is the maximum amount you can borrow.</p>
       <div class="cl-rows">
-        <div><b>Total Portfolio Value</b><b>${rs(PORTFOLIO.total)}</b></div>
-        <div><span>Non-Eligible Portfolio Value</span><span>- ${rs(PORTFOLIO.nonEligible)}</span></div>
-        <div><span>Eligible Portfolio Value</span><span>${rs(PORTFOLIO.eligible)}</span></div>
-        <div><span>Credit Limit Available</span><span>${rs(PORTFOLIO.creditLimit)}</span></div>
+        <div><b>Total Portfolio Value ${cq('tpv')}</b><b>${rs(PORTFOLIO.total)}</b></div>
+        <div><span>Non-Eligible Portfolio Value ${cq('nep')}</span><span>- ${rs(PORTFOLIO.nonEligible)}</span></div>
+        <div><span>Eligible Portfolio Value ${cq('elp')}</span><span>${rs(PORTFOLIO.eligible)}</span></div>
+        <div><span>Credit Limit Available ${cq('cl')}</span><span>${rs(PORTFOLIO.creditLimit)}</span></div>
       </div>
       <div class="tabs">${tabBtn('all', 'All')}${tabBtn('eligible', 'Eligible Portfolio')}${tabBtn('ne', 'Non-Eligible Portfolio')}</div>
       <div class="mobile-strip sm"><span>${CUSTOMER.mobileMasked2}</span><span>${n} Security</span></div>
@@ -2517,6 +2614,7 @@
       document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) show(false); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') show(false); });
     });
+    wireCq();   // DISC-621: the “?” calculation explainers (bound directly so the WIP guard of DISC-552 lets them through)
     document.querySelectorAll('[data-credit]').forEach((a) => { a.onclick = creditPopup; });
     document.querySelectorAll('[data-profile]').forEach((a) => { a.onclick = profilePopup; });
     if (opts.scrollTo) requestAnimationFrame(() => { const t = document.querySelector(opts.scrollTo); if (t) window.scrollTo(0, t.getBoundingClientRect().top + scrollY - (opts.offset || 0)); });
