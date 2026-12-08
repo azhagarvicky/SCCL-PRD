@@ -698,12 +698,12 @@ MODULES = [
         (img('f16-offer.png'), spec(Field_Name='Product card', Field_Type='Card',
             Action='Shows the loan offer: Credit Limit (clickable), Interest Rate, Processing Fee, Tenure in Months and the Start Application CTA (there is no KFS document row on the card – UAT 29-11-2026). Each element is described below.'), OK),
         (img('f16-cl.png'), spec(Field_Name='Credit Limit', Field_Type='Amount (hyperlink) – in the product card',
-            Value_Type='₹ (X) – amount in Indian format, e.g. ₹ 6,19,13,200',
+            Value_Type='₹ (X) – amount in Indian format, e.g. ₹ 5,19,98,881',
             Action='Shows the maximum credit limit worked out by the SCCL BRE from the fetched portfolio. The amount is clickable (the cursor turns into a hand on hover): on click, the customer is taken to the How is it calculated page with the All Portfolio tab selected (Sl. No 16.1).',
             Note='<b>SCCL BRE (owner, 06-12-2026):</b> the customer selects the AMCs in MF Central and the holdings of those AMCs are fetched. The BRE is then applied to the fetched portfolio:'
               '<ol><li>Each holding is checked against the SCCL list of funds approved for the LAMF journey and marked <b>eligible</b> or <b>non-eligible</b>.</li>'
               '<li>Each eligible holding gets the LTV % of its fund category.</li>'
-              '<li><b>Credit limit = the sum of (current value &times; LTV %) of every eligible holding.</b></li></ol>'
+              '<li><b>Credit limit = the sum of (current value &times; LTV %) of every eligible holding</b> – the same figure as “Credit Limit Available” on the How is it calculated page (Sl. No 16.1), where every step is set out.</li></ol>'
               'Example: an equity fund of ₹ 1,00,000 at 45% gives ₹ 45,000 and a debt fund of ₹ 1,00,000 at 75% gives ₹ 75,000, so the credit limit is ₹ 1,20,000. '
               '<b>LTV % (owner, 06-12-2026):</b> equity funds <b>45%</b>, debt funds <b>75%</b>. The category is set per fund by the BRE, not by the fund’s name – in the UAT portfolio the 45% funds are HSBC Small Cap, Nippon India Taiwan Equity, Whiteoak Large &amp; Mid Cap and Canara Robeco Large Cap, while Kotak Corporate Bond, SBI Savings, Edelweiss NIFTY PSU Bond, <b>Axis Quant</b> and the <b>ICICI Prudential Global Stable Equity (FOF)</b> are all at 75%. '
               'Where the list of approved funds and each fund’s category are maintained is to be confirmed ' + pend('P-25')), OK),
@@ -755,6 +755,14 @@ MODULES = [
       'desc': ('<p>Opened by clicking the Credit Limit amount on the Curated Offers page (Sl. No 16). '
                'It explains the credit limit: total portfolio value, minus the non-eligible portfolio, gives the eligible portfolio and the credit limit available. '
                'Three tabs list the funds – All, Eligible Portfolio and Non-Eligible Portfolio; non-eligible funds carry a “Not Eligible” strip and a credit limit of ₹ 0.</p>'
+               '<p><b>Calculation (owner, 08-12-2026).</b> Nothing on this page is a fixed figure – every value is worked out from the MF Central response. '
+               'The <b>fund name</b>, <b>Folio No.</b>, <b>Pledgeable Units</b> and the <b>NAV</b> are fetched from MF Central; the NAV is not shown on the page but is used in the calculation:</p>'
+               '<ul><li><b>Current Value</b> (per fund) = Pledgeable Units &times; NAV</li>'
+               '<li><b>Credit Limit</b> (per fund) = Current Value &times; the LTV % of that fund’s category (equity 45%, debt 75%) – a non-eligible fund has no LTV, so its credit limit is ₹ 0</li>'
+               '<li><b>Total Portfolio Value</b> = the sum of every fund’s Current Value</li>'
+               '<li><b>Eligible Portfolio Value</b> = the sum of the eligible funds’ Current Value</li>'
+               '<li><b>Non-Eligible Portfolio Value</b> = the sum of the non-eligible funds’ Current Value</li>'
+               '<li><b>Credit Limit Available</b> = the sum of every fund’s Credit Limit – the same amount as “Your maximum credit limit is” at the top of the page and the Credit Limit on the product card (Sl. No 16)</li></ul>'
                + screen_content([
                    ('Header', 'Top navigation – see Sl. No 6'),
                    ('Back link', '“Loan Against Mutual Funds” with the back arrow'),
@@ -772,13 +780,13 @@ MODULES = [
         (img('f161-back.png'), spec(Field_Name='Loan Against Mutual Funds (back)', Field_Type='Back link',
             Action='On click, the customer returns to the Curated Offers page (Sl. No 16).'), OK),
         (img('f161-rows.png'), spec(Field_Name='Credit limit calculation', Field_Type='Display values',
-            Action='Total Portfolio Value − Non-Eligible Portfolio Value = Eligible Portfolio Value; Credit Limit Available is worked out from the eligible value – display only.'), OK),
+            Action='Display only, all four worked out from the fund list. <b>Total Portfolio Value</b> = the sum of every fund’s Current Value. <b>Non-Eligible Portfolio Value</b> = the sum of the Current Value of the non-eligible funds, shown with a minus sign. <b>Eligible Portfolio Value</b> = the sum of the Current Value of the eligible funds (Total − Non-Eligible). <b>Credit Limit Available</b> = the sum of every fund’s Credit Limit, and the same amount is shown as “Your maximum credit limit is” at the top.'), OK),
         (states(('f161-tabs.png', 'All'), ('f161-tabs-el.png', 'Eligible Portfolio'), ('f161-tabs-ne.png', 'Non-Eligible Portfolio')),
          spec(Field_Name='Tabs', Field_Type='Tabs',
             Action='On click, the fund list shows all funds, only eligible funds (sorted by credit limit) or only non-eligible funds; the selected tab is highlighted.',
             Condition='All is selected by default.'), OK),
         (img('f161-card.png'), spec(Field_Name='Fund card', Field_Type='Display card',
-            Action='Pledgeable Units, Current Value and Credit Limit of the fund – display only.'), OK),
+            Action='Display only. <b>Fund name</b>, <b>Folio No.</b> and <b>Pledgeable Units</b> are fetched from MF Central, as is the <b>NAV</b> (used in the calculation, not shown). <b>Current Value</b> = Pledgeable Units &times; NAV. <b>Credit Limit</b> = Current Value &times; the LTV % of the fund’s category (equity 45%, debt 75%).'), OK),
         (img('f161-ne.png'), spec(Field_Name='Not Eligible fund', Field_Type='Display card with strip',
             Action='A fund that cannot be pledged shows the “Not Eligible” strip and Credit Limit ₹ 0.'), OK),
       ],
@@ -1415,7 +1423,7 @@ COMPLETED_COLUMNS = [
 ]
 
 PENDING = [
- ('P-25', 'Curated Offers', 'Sl. No 16 – product card. Answered by the owner on 06-12-2026: the card is built from the LMS product mapped to the SCCL LOS – Interest Rate from its Rate of Interest, Tenure in Months from the minimum and maximum of its tenure list, and the Credit Limit from the SCCL BRE (eligible funds × the LTV % of their category). The Processing Fee slabs are confirmed as below ₹ 1,50,000 → ₹ 1,499 flat, ₹ 1,50,000 – ₹ 10,00,000 → 1%, above ₹ 10,00,000 – ₹ 50,00,000 → 0.8%, above ₹ 50,00,000 → 0.5%, on the credit limit shown on the card, inclusive of Lien Marking, Lien Removal and Stamp Duty and exclusive of GST. The LTV % is confirmed as equity 45% and debt 75%, and the category of each fund in the UAT portfolio was confirmed from the Mutual Fund Selection screenshots of 06-12-2026 (Axis Quant and the ICICI global FOF are at 75%, not 45%). Still open: (a) where the list of approved funds and each fund’s category are maintained (LMS or the BRE); (b) whether the fee and the credit limit are rounded – the prototype rounds each fund’s limit down to the rupee and the total credit limit down to the nearest ₹ 100, as the UAT figures did.'),
+ ('P-25', 'Curated Offers', 'Sl. No 16 – product card. Answered by the owner on 06-12-2026: the card is built from the LMS product mapped to the SCCL LOS – Interest Rate from its Rate of Interest, Tenure in Months from the minimum and maximum of its tenure list, and the Credit Limit from the SCCL BRE (eligible funds × the LTV % of their category). The Processing Fee slabs are confirmed as below ₹ 1,50,000 → ₹ 1,499 flat, ₹ 1,50,000 – ₹ 10,00,000 → 1%, above ₹ 10,00,000 – ₹ 50,00,000 → 0.8%, above ₹ 50,00,000 → 0.5%, on the credit limit shown on the card, inclusive of Lien Marking, Lien Removal and Stamp Duty and exclusive of GST. The LTV % is confirmed as equity 45% and debt 75%, and the category of each fund in the UAT portfolio was confirmed from the Mutual Fund Selection screenshots of 06-12-2026 (Axis Quant and the ICICI global FOF are at 75%, not 45%). Still open: (a) where the list of approved funds and each fund’s category are maintained (LMS or the BRE); (b) whether each fund’s credit limit is rounded down to the rupee – the prototype does, which is what the UAT Credit Limit figures show (e.g. ₹ 71,59,227.04 × 75% = ₹ 53,69,420.28, shown as ₹ 53,69,420) – and how the processing fee is rounded. The <b>total</b> is settled: the owner confirmed on 08-12-2026 that Credit Limit Available is the plain sum of the fund credit limits, with no further rounding.'),
  ('P-24', 'Modules 8 – 10', 'Sl. No 17 – 19.12 (Mutual Fund Selection, Loan Application Summary, KYC Verification) are written from the prototype screens. Please share the UAT screenshots and confirm: (a) when the ongoing application pop up (17.3) is shown; (b) messages for a loan amount or fund amount outside the limits (17.4, 17.5) and for an invalid email (19); (c) email OTP resend timer, attempts and wrong OTP message (19.2); (d) what is shown if the Aadhaar status is not received in time (19.11); (e) the Photo Verification and Bank Details steps (19.12 onwards).'),
  ('P-23', 'Curated Offers', 'Sl. No 16 – 16.3 are written from the prototype screens. Please share the UAT screenshots of the Curated Offers page, How is it calculated, the Refresh portfolio pop up and the drop off view, and confirm: (a) when the Refresh pop up is shown automatically (confirmed 01-12-2026: Refresh Portfolio goes back through the MF Central redirection pop up and the MF Central OTP and AMC selection are asked again, for every product); (b) what Discard does in the drop off view; (c) whether a returning customer always lands on the drop off view; (d) what the KFS document link on the product card opens; (e) how long each banner ticker message stays before the next one scrolls up (prototype: 3 seconds).'),
  ('P-21', 'Module 4', 'Sl. No 7.1 (LOS page) – what exactly happens on Refresh (MF Central checked again and the redirection pop up shown again, or something else), and can the customer change the mobile number or PAN from here? (The MF Central OTP part of this question is answered – see P-22.)'),
