@@ -101,32 +101,48 @@
     pan: 'CBOPA 8195 B', email: 'azhagarsamy.s@shriramcredit.in',
   };
   const PORTFOLIO = {
-    total: '12,04,62,749.99', nonEligible: '3,13,02,090.97', eligible: '8,91,60,659.02',
-    creditLimit: '6,19,13,200', interest: '11.00% p.a.', fee: '3,09,566', tenure: '12 - 72',   // DISC-565: tenure = min – max of the LMS product, as the UAT card; DISC-607: rate 11%, credit limit recomputed below
+    // total / nonEligible / eligible / creditLimit / fee are all worked out from FUNDS just below (DISC-620) – these are placeholders
+    total: '', nonEligible: '', eligible: '', creditLimit: '', fee: '',
+    interest: '11.00% p.a.', tenure: '12 - 72',   // DISC-565: tenure = min – max of the LMS product, as the UAT card; DISC-607: rate 11%
     lastUpdated: '21-09-2026 16:11:46', count: 13, eligibleCount: 9, neCount: 4,
   };
   /* Order = MF Central response order (Curated offers / All tab) */
   const FUNDS = [
-    { id: 'axis', ico: 'axis', name: 'Axis Quant Fund', sel: 'Axis Quant Fund - Regular Plan - Growth', units: '67891.247', value: '71,59,227.04', selValue: '71,59,227.04', ltv: 75 },
-    { id: 'canara', ico: 'canara', name: 'CANARA ROBECO LARGE CAP FUND', sel: 'CANARA ROBECO LARGE CAP FUND - DIRECT PLAN - GROWTH OPTION', units: '16000.568', value: '33,69,214.00', selValue: '33,69,214', ltv: 45 },
-    { id: 'edus', ico: 'edelweiss', name: 'Edelweiss US Technology Equity Fund of Fund', units: '67989.436', value: '1,43,37,367.50', cl: '0', ne: true },
-    { id: 'icici', ico: 'icici', name: 'ICICI Prudential Global Stable Equity Fund (FOF)', sel: 'ICICI Prudential Global Stable Equity Fund (FOF) - Growth', units: '93001.867', value: '1,87,07,725.46', selValue: '1,87,07,725.46', ltv: 75 },
-    { id: 'hsbc', ico: 'hsbc', name: 'HSBC Small Cap Fund', sel: 'HSBC Small Cap Fund - Regular Growth', units: '99000.769', value: '1,14,48,795.43', selValue: '1,14,48,795.43', ltv: 45 },
-    { id: 'ednifty', ico: 'edelweiss2', name: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund', sel: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund - Direct Plan - Growth', units: '78975.346', value: '52,63,414.60', selValue: '52,63,414.6', ltv: 75 },
-    { id: 'nippontw', ico: 'nippon', name: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option-', sel: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option', units: '65789.564', value: '2,31,36,498.87', selValue: '2,31,36,498.87', ltv: 45 },
-    { id: 'motnasdaq', ico: 'motilal', name: 'Motilal Oswal Nasdaq 100 Fund of Fund', units: '87966.345', value: '1,60,86,801.36', cl: '0', ne: true },
-    { id: 'kotak', ico: 'kotak', name: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option-', sel: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option', units: '99892.678', value: '55,79,425.62', selValue: '55,79,425.62', ltv: 75 },
-    { id: 'sbi', ico: 'sbi', name: 'SBI SAVINGS FUND', sel: 'SBI SAVINGS FUND - REGULAR PLAN - GROWTH', units: '97001.785', value: '28,78,838.38', selValue: '28,78,838.38', ltv: 75 },
-    { id: 'nipponhy', ico: 'nippon2', name: 'Nippon India Aggressive Hybrid Fund', units: '7890.867', value: '3,32,478.52', cl: '0', ne: true },
-    { id: 'whiteoak', ico: 'whiteoak', name: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', sel: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', units: '98000.346', value: '1,16,17,519.62', selValue: '1,16,17,519.62', ltv: 45 },
-    { id: 'motbse', ico: 'motilal2', name: 'Motilal Oswal BSE Enhanced Value Index Fund', units: '9870.978', value: '5,45,443.59', cl: '0', ne: true },
+    { id: 'axis', ico: 'axis', name: 'Axis Quant Fund', sel: 'Axis Quant Fund - Regular Plan - Growth', units: '67891.247', nav: '105.4514', value: '71,59,227.04', selValue: '71,59,227.04', ltv: 75 },
+    { id: 'canara', ico: 'canara', name: 'CANARA ROBECO LARGE CAP FUND', sel: 'CANARA ROBECO LARGE CAP FUND - DIRECT PLAN - GROWTH OPTION', units: '16000.568', nav: '210.5684', value: '33,69,214.00', selValue: '33,69,214', ltv: 45 },
+    { id: 'edus', ico: 'edelweiss', name: 'Edelweiss US Technology Equity Fund of Fund', units: '67989.436', nav: '210.8764', value: '1,43,37,367.50', cl: '0', ne: true },
+    { id: 'icici', ico: 'icici', name: 'ICICI Prudential Global Stable Equity Fund (FOF)', sel: 'ICICI Prudential Global Stable Equity Fund (FOF) - Growth', units: '93001.867', nav: '201.1543', value: '1,87,07,725.46', selValue: '1,87,07,725.46', ltv: 75 },
+    { id: 'hsbc', ico: 'hsbc', name: 'HSBC Small Cap Fund', sel: 'HSBC Small Cap Fund - Regular Growth', units: '99000.769', nav: '115.6435', value: '1,14,48,795.43', selValue: '1,14,48,795.43', ltv: 45 },
+    { id: 'ednifty', ico: 'edelweiss2', name: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund', sel: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund - Direct Plan - Growth', units: '78975.346', nav: '66.6463', value: '52,63,414.60', selValue: '52,63,414.6', ltv: 75 },
+    { id: 'nippontw', ico: 'nippon', name: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option-', sel: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option', units: '65789.564', nav: '351.6743', value: '2,31,36,498.87', selValue: '2,31,36,498.87', ltv: 45 },
+    { id: 'motnasdaq', ico: 'motilal', name: 'Motilal Oswal Nasdaq 100 Fund of Fund', units: '87966.345', nav: '182.8745', value: '1,60,86,801.36', cl: '0', ne: true },
+    { id: 'kotak', ico: 'kotak', name: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option-', sel: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option', units: '99892.678', nav: '55.8542', value: '55,79,425.62', selValue: '55,79,425.62', ltv: 75 },
+    { id: 'sbi', ico: 'sbi', name: 'SBI SAVINGS FUND', sel: 'SBI SAVINGS FUND - REGULAR PLAN - GROWTH', units: '97001.785', nav: '29.6782', value: '28,78,838.38', selValue: '28,78,838.38', ltv: 75 },
+    { id: 'nipponhy', ico: 'nippon2', name: 'Nippon India Aggressive Hybrid Fund', units: '7890.867', nav: '42.1346', value: '3,32,478.52', cl: '0', ne: true },
+    { id: 'whiteoak', ico: 'whiteoak', name: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', sel: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', units: '98000.346', nav: '118.5457', value: '1,16,17,519.62', selValue: '1,16,17,519.62', ltv: 45 },
+    { id: 'motbse', ico: 'motilal2', name: 'Motilal Oswal BSE Enhanced Value Index Fund', units: '9870.978', nav: '55.2573', value: '5,45,443.59', cl: '0', ne: true },
   ];
-  // DISC-607: SCCL BRE – each eligible holding gets the LTV % of its fund category (equity 45%, debt 75%); the
-  // fund's credit limit is its current value × that LTV, rounded down, and the customer's credit limit is their sum
-  // (rounded down to the nearest ₹100, as in the UAT). Non-eligible holdings add nothing.
+  // How is it calculated (DISC-620, owner 08-12-2026). Everything on 12.1.1 – 12.1.3 is worked out from the
+  // MF Central response: the fund name, folio, pledgeable units and NAV are fetched; nothing below is a fixed number.
+  //   Current Value (per fund) = Pledgeable Units × NAV
+  //   Credit Limit  (per fund) = Current Value × the LTV % of that fund's category (equity 45%, debt 75%), rounded down
+  //                              – a non-eligible fund gets no LTV, so its credit limit is 0
+  //   Total Portfolio Value        = sum of every fund's Current Value
+  //   Eligible Portfolio Value     = sum of the eligible funds' Current Value
+  //   Non-Eligible Portfolio Value = sum of the non-eligible funds' Current Value
+  //   Credit Limit Available       = sum of every fund's Credit Limit  (= “Your maximum credit limit is”)
   const _amt = (v) => Number(String(v).replace(/[^\d.]/g, '')) || 0;
-  FUNDS.forEach((f) => { f.cl = f.ne ? '0' : Math.floor(_amt(f.value) * f.ltv / 100).toLocaleString('en-IN'); });
-  PORTFOLIO.creditLimit = (Math.floor(FUNDS.reduce((a, f) => a + _amt(f.cl), 0) / 100) * 100).toLocaleString('en-IN');
+  const _2 = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const _r2 = (n) => Math.round(n * 100) / 100;
+  FUNDS.forEach((f) => {
+    f.value = _2(_r2(_amt(f.units) * _amt(f.nav)));                                      // units × NAV
+    f.cl = f.ne ? '0' : Math.floor(_amt(f.value) * f.ltv / 100).toLocaleString('en-IN');  // current value × LTV %
+  });
+  const _sum = (fn) => _r2(FUNDS.filter(fn).reduce((a, f) => a + _amt(f.value), 0));
+  PORTFOLIO.total = _2(_sum(() => true));
+  PORTFOLIO.eligible = _2(_sum((f) => !f.ne));
+  PORTFOLIO.nonEligible = _2(_sum((f) => f.ne));
+  PORTFOLIO.creditLimit = FUNDS.reduce((a, f) => a + _amt(f.cl), 0).toLocaleString('en-IN');
   const F = Object.fromEntries(FUNDS.map((f) => [f.id, f]));
   // Units shown on Curated offers page (2 decimals, as in screenshot)
   const U2 = { axis: '67891.25', canara: '16000.57', edus: '67989.44', icici: '93001.87', hsbc: '99000.77', ednifty: '78975.35', nippontw: '65789.56', motnasdaq: '87966.35', kotak: '99892.68', sbi: '97001.79', nipponhy: '7890.87', whiteoak: '98000.35', motbse: '9870.98' };
