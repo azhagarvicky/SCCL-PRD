@@ -765,9 +765,14 @@ MODULES = [
                '<li><b>Eligible Portfolio Value</b> = the sum of the eligible funds’ Current Value</li>'
                '<li><b>Non-Eligible Portfolio Value</b> = the sum of the non-eligible funds’ Current Value</li>'
                '<li><b>Credit Limit Available</b> = the sum of every fund’s Credit Limit – the same amount as “Your maximum credit limit is” at the top of the page and the Credit Limit on the product card (Sl. No 16)</li></ul>'
-               '<p><b>Prototype review aid.</b> On the prototype every worked-out figure on this page and on the Curated Offers page carries a small <b>?</b>. '
+               '<p><b>How the numbers are shown (owner, 08-12-2026) – the rule for the whole journey.</b> '
+               '<b>Units</b> always carry <b>3 decimals</b> (67891.247). An <b>amount</b> – current value, market value, pledge value – always carries '
+               '<b>2 decimals</b>, rounded. A <b>credit limit</b> or <b>Max Limit</b> carries <b>no decimals at all</b>, and the decimals are '
+               '<b>dropped, not rounded</b>: ₹ 12,345.67 is shown as ₹ 12,345. The same rule is applied on the Curated Offers page (Sl. No 16), '
+               'the Mutual Fund Selection page (Sl. No 17) and the Loan details pop up. The <b>Selected Units</b> figure is to be confirmed by the owner ' + pend('P-25') + '</p>'
+               '<p><b>Prototype review aid.</b> On the <b>development site only</b>, every worked-out figure on this page and on the Curated Offers page carries a small <b>?</b>. '
                'Clicking it opens a panel with the inputs and where each one comes from, the formula, the arithmetic with the real numbers, the rounding applied and the result. '
-               'It is a review aid for the UAT, is not part of the live screen, and is not shown in the screenshots in this document ' + pend('P-25') + '</p>'
+               'It is a review aid for the UAT, is not part of the live screen, is not published on production, and is not shown in the screenshots in this document.</p>'
                + screen_content([
                    ('Header', 'Top navigation – see Sl. No 6'),
                    ('Back link', '“Loan Against Mutual Funds” with the back arrow'),
