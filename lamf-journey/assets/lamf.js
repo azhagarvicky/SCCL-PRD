@@ -2026,7 +2026,11 @@
   const joined = (sel) => () => boxesOf(sel)().map((i) => i.value).join('');
   BEHAVIOUR['07.2) MF Central OTP Page'] = demoOtpScreen(joined('.mock-card'), boxesOf('.mock-card'), '.mock-card [data-cta="submit"]', '07.3) MF Central Select AMCs Page');
   BEHAVIOUR['16.3) KYC Verification Page Email verification popup'] = demoOtpScreen(joined('.m-eotp'), boxesOf('.m-eotp'), '.m-eotp [data-cta="submit-otp"]', '16.4) KYC Verification Page email verification completed');
-  BEHAVIOUR['16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP'] = demoOtpScreen(() => (document.querySelector('.dl-in') || {}).value || '', () => [...document.querySelectorAll('.dl-in')], '[data-cta="submit"]', '16.5.4) KYC Verification Page Aadhar verification Enter PIN');
+  // DISC-623: the OTP field is #mp-otp since the Meri Pehchaan rebuild (DISC-616) – it was still being read from the
+  // old .dl-in, so the OTP never registered and Continue did nothing. Read it from the card itself so a later rename
+  // of the field cannot break the screen again.
+  const mpInput = () => [...document.querySelectorAll('.mp-card input')];
+  BEHAVIOUR['16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP'] = demoOtpScreen(() => (mpInput()[0] || {}).value || '', mpInput, '[data-cta="submit"]', '16.5.4) KYC Verification Page Aadhar verification Enter PIN');
 
   BEHAVIOUR['07) MF Central Data Check Mock'] = () => {
     document.querySelectorAll('.pan-mock [data-r]').forEach((bt) => { bt.onclick = () => go(bt.dataset.r === 'yes' ? '07.2) MF Central OTP Page' : '07.1) PAN and Mobile Number Combination No Data Available'); });
@@ -2608,8 +2612,8 @@
     document.body.className = '';
     document.body.innerHTML = html;
     if (opts.bodyClass) document.body.classList.add(opts.bodyClass);
-    // OTP boxes: auto-advance
-    document.querySelectorAll('.otp input, .dl-pin input').forEach((inp, idx, all) => {
+    // OTP boxes: auto-advance (DISC-623: the old .dl-pin boxes are gone – the Meri Pehchaan PIN is a single field)
+    document.querySelectorAll('.otp input').forEach((inp, idx, all) => {
       inp.addEventListener('input', () => { if (inp.value && all[idx + 1]) all[idx + 1].focus(); });
     });
     if (opts.scroll) requestAnimationFrame(() => window.scrollTo(0, opts.scroll === 'bottom' ? document.body.scrollHeight : opts.scroll));
