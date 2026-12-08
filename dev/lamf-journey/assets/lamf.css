@@ -2044,3 +2044,8 @@ body.axa-locked { overflow: hidden; }
 .calc-out span{font-size:12.5px;color:#7a5c00}
 .calc-out b{font-size:18px}
 .calc-note{margin:12px 0 0;font-size:11.5px;color:#999}
+
+/* DISC-623: the Meri Pehchaan CTA must look disabled while the field is incomplete – otherwise a green,
+   hand-cursor button that does nothing reads as a broken screen. Standing rule: disabled CTA = not-allowed. */
+.mp-btn.btn-disabled { background: #cfe6d5; color: #fff; cursor: not-allowed; }
+.mp-btn.btn-disabled:hover { background: #cfe6d5; }
