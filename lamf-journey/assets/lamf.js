@@ -145,7 +145,6 @@
   PORTFOLIO.creditLimit = FUNDS.reduce((a, f) => a + _amt(f.cl), 0).toLocaleString('en-IN');
   const F = Object.fromEntries(FUNDS.map((f) => [f.id, f]));
   // Units shown on Curated offers page (2 decimals, as in screenshot)
-  const U2 = { axis: '67891.25', canara: '16000.57', edus: '67989.44', icici: '93001.87', hsbc: '99000.77', ednifty: '78975.35', nippontw: '65789.56', motnasdaq: '87966.35', kotak: '99892.68', sbi: '97001.79', nipponhy: '7890.87', whiteoak: '98000.35', motbse: '9870.98' };
 
   /* ---------------- Icons ---------------- */
   const S = (p, vb = '0 0 24 24', extra = '') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
@@ -182,6 +181,15 @@
 
   /* ---------------- Small helpers ---------------- */
   const rs = (v) => `<span class="rs">₹</span> ${v}`;
+  /* DISC-622 – one number format everywhere (owner, 08-12-2026):
+       UNITS  – units always carry 3 decimals and no thousands separator (67891.247)
+       AMT    – an amount (market / current / pledge value) always carries 2 decimals, rounded
+       LIMIT  – a credit limit / max limit carries no decimals at all: the decimals are dropped,
+                not rounded (₹ 12,345.67 is shown as ₹ 12,345) */
+  const _n = (v) => Number(String(v).replace(/[^\d.-]/g, '')) || 0;
+  const UNITS = (v) => _n(v).toFixed(3);
+  const AMT = (v) => _n(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const LIMIT = (v) => Math.floor(_n(v)).toLocaleString('en-IN');
   const i = () => `<span class="i">i</span>`;
   const img = (f, cls = '', style = '') => `<img src="${IMG}${f}" class="${cls}" style="${style}" alt="">`;
 
@@ -215,18 +223,18 @@
     <div class="fund-head"><span class="fund-ico">${img('funds/' + f.ico + '.png')}</span>
       <div><div class="fund-name">${name || f.name}</div><div class="folio">Folio No. 14816008</div></div></div>`;
 
-  // Curated offers list card (No. of Units 2dp + Current Value)
+  // Curated offers list card (No. of Units + Current Value)
   const offerCard = (f) => `
     <div class="fund-card"><div class="body">${fundHead(f)}
-      <div class="fund-cols"><div><div class="lbl">No. of Units</div><div class="val">${U2[f.id]}</div></div>
-      <div><div class="lbl">Current Value ${cq('fv:' + f.id)}</div><div class="val">${rs(f.value)}</div></div></div></div></div>`;
+      <div class="fund-cols"><div><div class="lbl">No. of Units</div><div class="val">${UNITS(f.units)}</div></div>
+      <div><div class="lbl">Current Value ${cq('fv:' + f.id)}</div><div class="val">${rs(AMT(f.value))}</div></div></div></div></div>`;
 
   // "How is it calculated" card (Pledgeable Units / Current Value / Credit Limit)
   const calcCard = (f) => `
     <div class="fund-card">${f.ne ? '<div class="ne-strip">Not Eligible</div>' : ''}<div class="body">${fundHead(f)}
-      <div class="fund-cols three"><div><div class="lbl">Pledgeable Units</div><div class="val">${f.units}</div></div>
-      <div><div class="lbl">Current Value ${cq('fv:' + f.id)}</div><div class="val">${rs(f.value)}</div></div>
-      <div><div class="lbl">Credit Limit ${cq('fc:' + f.id)}</div><div class="val">${rs(f.cl)}</div></div></div></div></div>`;
+      <div class="fund-cols three"><div><div class="lbl">Pledgeable Units</div><div class="val">${UNITS(f.units)}</div></div>
+      <div><div class="lbl">Current Value ${cq('fv:' + f.id)}</div><div class="val">${rs(AMT(f.value))}</div></div>
+      <div><div class="lbl">Credit Limit ${cq('fc:' + f.id)}</div><div class="val">${rs(LIMIT(f.cl))}</div></div></div></div></div>`;
 
   // MF Selection card. opts: {checked, amount, editing}
   const selectCard = (f, o = {}) => {
@@ -240,9 +248,9 @@
         ${fundHead(f, f.sel)}
         <div class="sel-amt"><div class="lbl">Selected Amount ${i()}</div>${amt}</div>
       </div>
-      <div class="fund-cols three sel-cols"><div><div class="lbl">No of Units ${i()}</div><div class="val">${f.units}</div></div>
-      <div><div class="lbl">Current Value ${i()}</div><div class="val">${rs(f.selValue)}</div></div>
-      <div><div class="lbl">Max Limit ${i()}</div><div class="val">${rs(f.cl)}</div></div></div></div></div>`;
+      <div class="fund-cols three sel-cols"><div><div class="lbl">No of Units ${i()}</div><div class="val">${UNITS(f.units)}</div></div>
+      <div><div class="lbl">Current Value ${i()}</div><div class="val">${rs(AMT(f.selValue))}</div></div>
+      <div><div class="lbl">Max Limit ${i()}</div><div class="val">${rs(LIMIT(f.cl))}</div></div></div></div></div>`;
   };
 
   /* ---------------- Modals ---------------- */
@@ -473,7 +481,10 @@
      Every figure that is worked out on the Curated Offers (Sl. No 16) and How is it calculated (Sl. No 16.1)
      pages carries a small “?”. Clicking it opens a panel with: where each input comes from, the formula, the
      arithmetic with the real numbers, the rounding applied, and the result. A review aid for the UAT. */
-  const cq = (k) => `<button type="button" class="cq" data-cq="${k}" aria-label="How this is calculated">?</button>`;
+  // DISC-622: the “?” is a UAT review aid – shown on the development site (…/SCCL-PRD/dev/) and on a local
+  // preview only, never on production.
+  const CQ_ON = /\/SCCL-PRD\/dev\//.test(location.pathname) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.host);
+  const cq = (k) => (CQ_ON ? `<button type="button" class="cq" data-cq="${k}" aria-label="How this is calculated">?</button>` : '');
   const _dec = (n, d) => Number(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
   const MFC = 'fetched from MF Central';
   const _rows = (fn) => FUNDS.filter(fn);
@@ -680,7 +691,7 @@
           <div class="ends"><span>${rs('10,000')}</span><span>${rs('2,00,00,000')}</span></div></div>`; })()}
       </div>
       <h2 class="fs-t">Funds selected for pledging</h2>
-      <p class="fs-s">Current market value of units selected for pledging <b id="fs-mv">${rs(o.mv || '2,66,66,667.21')}</b> <span class="gap"></span>No. of funds selected <b id="fs-n">${o.count ?? 3}</b></p>
+      <p class="fs-s">Current market value of units selected for pledging <b id="fs-mv">${rs(AMT(o.mv || '2,66,66,667.21'))}</b> <span class="gap"></span>No. of funds selected <b id="fs-n">${o.count ?? 3}</b></p>
       <label class="sel-all"><span class="cbx part" id="sel-all" data-cta="select-all" role="checkbox" tabindex="0"><i></i></span>Select All</label>
       <div class="mobile-strip"><span>${CUSTOMER.mobileMasked2}</span><span>9 Fund<span class="dotsep">•</span>${rs(PORTFOLIO.eligible)}</span></div>
       ${SEL_ORDER.map((id) => selectCard(F[id], { checked: id in sel || (o.editing && id in o.editing), amount: sel[id], editing: o.editing && o.editing[id] })).join('')}
@@ -819,7 +830,6 @@
   // page (stored there); the monthly interest and the processing fee are worked out from that amount.
   const CL_SUM = { rate: 11, months: [12, 24, 36, 48, 60, 72], tenure: 36, due: '5th of every month' };
   const SUM_LOAN = 'lamf.sumLoan', SUM_PLEDGE = 'lamf.sumPledge';
-  const dec2 = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const clSummary = () => {
     const loan = store.get(SUM_LOAN) || 20000000;
     const pledge = store.get(SUM_PLEDGE) || loan / 0.75;
@@ -832,11 +842,11 @@
       <div class="wrap-840 sum">
         <h3>Application details</h3>
         ${(() => { const c = clSummary(); return `
-        <div class="sum-box"><div><span>Loan amount</span><b>${rs(inr(c.loan))}</b></div><div style="text-align:right"><span>Pledge Value</span><b>${rs(dec2(c.pledge))}</b></div></div>
+        <div class="sum-box"><div><span>Loan amount</span><b>${rs(inr(c.loan))}</b></div><div style="text-align:right"><span>Pledge Value</span><b>${rs(AMT(c.pledge))}</b></div></div>
         <div class="kv big"><b>Tenure (in months)</b>${tenureSelect(CL_SUM.months, CL_SUM.tenure)}</div>
         <div class="kv big"><b>Disbursement Type</b><span>Line of Credit</span></div>
         <div class="kv big"><b>Repayment Type</b><span>Interest Only</span></div>
-        <div class="sum-2"><div><span>Interest Rate ${i()}</span><em>${CL_SUM.rate}% p.a</em></div><div><span>Monthly Interest ${i()}</span><em>${rs(dec2(c.monthly))}</em></div></div>
+        <div class="sum-2"><div><span>Interest Rate ${i()}</span><em>${CL_SUM.rate}% p.a</em></div><div><span>Monthly Interest ${i()}</span><em>${rs(AMT(c.monthly))}</em></div></div>
         <div class="kv big"><b>Processing Fee*</b><span>${rs(inr(c.fee))} + GST</span></div>`; })()}
         <p class="sum-pf-note">*One-time processing fee, inclusive of Lien Marking, Lien Removal, Stamp Duty</p>
         <div class="kv big"><b>Due Date</b><span>${CL_SUM.due}</span></div>
@@ -894,9 +904,9 @@
   const ldCard = (f, u, cv, sa, ml) => `
     <div class="fund-card"><div class="body">
       <div class="sel-top">${fundHead(f, f.sel)}<div class="sel-amt"><div class="lbl">Selected Amount ${i()}</div><span class="amt">${rs(sa)}</span></div></div>
-      <div class="fund-cols three sel-cols" style="margin-left:0"><div><div class="lbl">Selected Units ${i()}</div><div class="val">${u}</div></div>
-      <div><div class="lbl">Current Value ${i()}</div><div class="val">${rs(cv)}</div></div>
-      <div><div class="lbl">Max Limit ${i()}</div><div class="val">${rs(ml)}</div></div></div></div></div>`;
+      <div class="fund-cols three sel-cols" style="margin-left:0"><div><div class="lbl">Selected Units ${i()}</div><div class="val">${UNITS(u)}</div></div>
+      <div><div class="lbl">Current Value ${i()}</div><div class="val">${rs(AMT(cv))}</div></div>
+      <div><div class="lbl">Max Limit ${i()}</div><div class="val">${rs(LIMIT(ml))}</div></div></div></div></div>`;
   T.loanDetailsModal = () => `
     <div class="modal m-ld">${closeBtn}
       <h3>Loan details</h3>
@@ -2120,7 +2130,7 @@
       cards.forEach((c) => { const v = isOn(c) ? amtOf(c) : 0; if (v > 0) { n += 1; total += v;
         const ltv = Number(c.dataset.ltv) || 0; if (ltv) mv += v / (ltv / 100); } });
       const mvEl = document.getElementById('fs-mv'), nEl = document.getElementById('fs-n');
-      if (mvEl) mvEl.innerHTML = rs(mv.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      if (mvEl) mvEl.innerHTML = rs(AMT(mv));   // DISC-622: an amount always carries 2 decimals
       if (nEl) nEl.textContent = n;
       const on = cards.filter(isOn).length;
       if (all) { all.classList.toggle('part', on > 0 && on < cards.length); all.classList.toggle('on', on === cards.length);
