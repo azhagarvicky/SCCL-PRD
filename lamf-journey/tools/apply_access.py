@@ -7,26 +7,31 @@ Module of each page:
   comms    communications.html, internal-communications.html, internal/*.html, new-mails.html, new-mails/*.html, mails/*.html
   calc     calculator.html
   lms      lms-screens.html, lms.html, lms-app/*.html
-  (open)   index.html (home), access.html, cloud.html (checks each part itself), admin.html
+  home     index.html – any signed-in user (DISC-588; open on production: release_prod.py puts 'home' in LAMF_OPEN)
+  (open)   access.html, cloud.html (checks each part itself), admin.html
 """
 import os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # DISC-582: modules published without the access check (LAMF_OPEN, set only by tools/release_prod.py for production)
 OPEN = set(x.strip() for x in os.environ.get('LAMF_OPEN', '').split(',') if x.strip())
-VER = 3
+VER = 4
 TAG = re.compile(r'<script src="(?:\.\./)?assets/access\.js[^"]*" data-m="[a-z]+"></script>\n?')
 
 
 def module_of(rel):
     name = os.path.basename(rel)
     d = os.path.dirname(rel)
+    if d == 'learning':   # DISC-603: learning videos – any signed-in user, as the home page
+        return 'home'
     if d in ('internal', 'new-mails', 'mails'):
         return 'comms'
     if d == 'lms-app':
         return 'lms'
     if d:
         return None
+    if name in ('index.html', 'learning.html'):   # DISC-588 / DISC-603: a sign-in is needed, any module
+        return 'home'
     if name in ('SCCL_LAMF_LOS_PRD.html', 'LMS_PRD.html') or name.startswith('flowchart'):   # DISC-556 / 558 flowcharts under the PRD access
         return 'prd'
     if name == 'brd.html' or name.startswith('brd-'):
@@ -35,9 +40,12 @@ def module_of(rel):
         return 'comms'
     if name == 'calculator.html':
         return 'calc'
+    if name in ('axis-portal.html', 'axis-dashboard.html', 'axis-authorization.html'):   # DISC-593: Axis portal reference mock – under the LOS journey access
+        return 'journey'
     if name in ('lms-screens.html', 'lms.html'):
         return 'lms'
-    if name == 'screens.html' or name.startswith('charges-payment') or name.startswith('charges-receipt') or re.match(r'^\d+(\.\d+)*\) ', name):
+    if name == 'screens.html' or name.startswith('charges-payment') or name.startswith('charges-receipt') or re.match(r'^\d+(\.\d+)*\) ', name) \
+            or re.match(r'^R\d+\) Revamp', name):   # DISC-627: the revamped journey is part of the LOS module
         return 'journey'
     return None
 
@@ -73,7 +81,7 @@ def bust():
     """DISC-551: cache-busting – links to the shared assets get ?v=<content hash>, so a browser always loads the latest
     lamf.js / lamf.css … after a push (an old cached lamf.js kept showing the old Mock Customer Check pop-up)."""
     import hashlib
-    names = ['lamf.js', 'lamf.css', 'flow.js', 'flow.css', 'prd.css', 'review.js', 'colresize.js', 'calc.js', 'screens.js', 'prd-body.js']
+    names = ['lamf.js', 'revamp.js', 'revamp-bot.js', 'lamf.css', 'flow.js', 'flow.css', 'prd.css', 'review.js', 'colresize.js', 'calc.js', 'screens.js', 'prd-body.js']
     ver = {}
     for nm in names:
         p = os.path.join(ROOT, 'assets', nm)

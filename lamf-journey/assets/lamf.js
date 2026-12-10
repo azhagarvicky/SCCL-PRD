@@ -43,6 +43,7 @@
     '12.3) Curated Offers Page Credit line',   // DISC-580: Credit line product – a copy of 12, changed page by page later
     '12.4) Curated Offers Page Not eligible minimum credit limit',   // DISC-581
     '12.5) Curated Offers Page Not eligible age',   // DISC-581
+    '12.6) Curated Offers Page No product',   // DISC-589: no product card (product expired / not mapped to SCCL LOS)
     '13.1) Mutual Fund Selection Location access',
     '13.2) Mutual Fund Selection Page',
     '13.3) Mutual Fund Selection page if location disabled',
@@ -50,6 +51,7 @@
     '13.5) Mutual Fund Selection page loan amount edit',
     '13.6) Mutual Fund Selection page loan amount edit as fund wise',
     '14) Loan Application Summary',
+    '14.1) Loan Application Summary Credit line',   // DISC-594: Credit line product – Application details as the UAT (01-12-2026)
     '16.1) KYC Verification Page',
     '16.2) KYC Verification Page view details popup',
     '16.3) KYC Verification Page Email verification popup',
@@ -58,6 +60,10 @@
     '16.5.2) KYC Verification Page Aadhar verification Enter aadhar',
     '16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP',
     '16.5.4) KYC Verification Page Aadhar verification Enter PIN',
+    '16.5.4.1) KYC Verification Page Aadhar verification DigiLocker consent',
+    '16.5.4.2) KYC Verification Page Aadhar verification DigiLocker processing',
+    '16.5.4.3) KYC Verification Page Aadhar verification DigiLocker redirecting to requester',
+    '16.5.4.4) KYC Verification Page Aadhar verification redirecting from DigiLocker to Digio',
     '16.5.5) KYC Verification Page Aadhar verification Fetching',
     '16.5.6) KYC Verification Page Aadhar verification process done in digilocker yet to redirect to los',
     '16.5.7) KYC Verification Page Aadhar verification process done in digilocker  to los auto redirection',
@@ -99,29 +105,50 @@
     pan: 'CBOPA 8195 B', email: 'azhagarsamy.s@shriramcredit.in',
   };
   const PORTFOLIO = {
-    total: '12,04,62,749.99', nonEligible: '3,13,02,090.97', eligible: '8,91,60,659.02',
-    creditLimit: '6,19,13,200', interest: '10.50% p.a.', fee: '3,09,566', tenure: '12 - 72',   // DISC-565: tenure = min – max of the LMS product, as the UAT card
+    // total / nonEligible / eligible / creditLimit / fee are all worked out from FUNDS just below (DISC-620) – these are placeholders
+    total: '', nonEligible: '', eligible: '', creditLimit: '', fee: '',
+    interest: '11.00% p.a.', tenure: '12 - 72',   // DISC-565: tenure = min – max of the LMS product, as the UAT card; DISC-607: rate 11%
     lastUpdated: '21-09-2026 16:11:46', count: 13, eligibleCount: 9, neCount: 4,
   };
   /* Order = MF Central response order (Curated offers / All tab) */
   const FUNDS = [
-    { id: 'axis', ico: 'axis', name: 'Axis Quant Fund', sel: 'Axis Quant Fund - Regular Plan - Growth', units: '67891.247', value: '71,59,227.04', selValue: '71,59,227.04', cl: '53,69,420' },
-    { id: 'canara', ico: 'canara', name: 'CANARA ROBECO LARGE CAP FUND', sel: 'CANARA ROBECO LARGE CAP FUND - DIRECT PLAN - GROWTH OPTION', units: '16000.568', value: '33,69,214.00', selValue: '33,69,214', cl: '21,89,989' },
-    { id: 'edus', ico: 'edelweiss', name: 'Edelweiss US Technology Equity Fund of Fund', units: '67989.436', value: '1,43,37,367.50', cl: '0', ne: true },
-    { id: 'icici', ico: 'icici', name: 'ICICI Prudential Global Stable Equity Fund (FOF)', sel: 'ICICI Prudential Global Stable Equity Fund (FOF) - Growth', units: '93001.867', value: '1,87,07,725.46', selValue: '1,87,07,725.46', cl: '1,40,30,794' },
-    { id: 'hsbc', ico: 'hsbc', name: 'HSBC Small Cap Fund', sel: 'HSBC Small Cap Fund - Regular Growth', units: '99000.769', value: '1,14,48,795.43', selValue: '1,14,48,795.43', cl: '74,41,717' },
-    { id: 'ednifty', ico: 'edelweiss2', name: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund', sel: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund - Direct Plan - Growth', units: '78975.346', value: '52,63,414.60', selValue: '52,63,414.6', cl: '39,47,560' },
-    { id: 'nippontw', ico: 'nippon', name: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option-', sel: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option', units: '65789.564', value: '2,31,36,498.87', selValue: '2,31,36,498.87', cl: '1,50,38,724' },
-    { id: 'motnasdaq', ico: 'motilal', name: 'Motilal Oswal Nasdaq 100 Fund of Fund', units: '87966.345', value: '1,60,86,801.36', cl: '0', ne: true },
-    { id: 'kotak', ico: 'kotak', name: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option-', sel: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option', units: '99892.678', value: '55,79,425.62', selValue: '55,79,425.62', cl: '41,84,569' },
-    { id: 'sbi', ico: 'sbi', name: 'SBI SAVINGS FUND', sel: 'SBI SAVINGS FUND - REGULAR PLAN - GROWTH', units: '97001.785', value: '28,78,838.38', selValue: '28,78,838.38', cl: '21,59,128' },
-    { id: 'nipponhy', ico: 'nippon2', name: 'Nippon India Aggressive Hybrid Fund', units: '7890.867', value: '3,32,478.52', cl: '0', ne: true },
-    { id: 'whiteoak', ico: 'whiteoak', name: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', sel: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', units: '98000.346', value: '1,16,17,519.62', selValue: '1,16,17,519.62', cl: '75,51,387' },
-    { id: 'motbse', ico: 'motilal2', name: 'Motilal Oswal BSE Enhanced Value Index Fund', units: '9870.978', value: '5,45,443.59', cl: '0', ne: true },
+    { id: 'axis', isin: 'INF846K011A2', type: 'Debt', ico: 'axis', name: 'Axis Quant Fund', sel: 'Axis Quant Fund - Regular Plan - Growth', units: '67891.247', nav: '105.4514', value: '71,59,227.04', selValue: '71,59,227.04', ltv: 75 },
+    { id: 'canara', isin: 'INF760K01FR2', type: 'Equity', ico: 'canara', name: 'CANARA ROBECO LARGE CAP FUND', sel: 'CANARA ROBECO LARGE CAP FUND - DIRECT PLAN - GROWTH OPTION', units: '16000.568', nav: '210.5684', value: '33,69,214.00', selValue: '33,69,214', ltv: 45 },
+    { id: 'edus', isin: 'INF754K01LB7', type: 'Debt', ico: 'edelweiss', name: 'Edelweiss US Technology Equity Fund of Fund', units: '67989.436', nav: '210.8764', value: '1,43,37,367.50', cl: '0', ne: true },
+    { id: 'icici', isin: 'INF109KA1CB6', type: 'Debt', ico: 'icici', name: 'ICICI Prudential Global Stable Equity Fund (FOF)', sel: 'ICICI Prudential Global Stable Equity Fund (FOF) - Growth', units: '93001.867', nav: '201.1543', value: '1,87,07,725.46', selValue: '1,87,07,725.46', ltv: 75 },
+    { id: 'hsbc', isin: 'INF917K01QC7', type: 'Equity', ico: 'hsbc', name: 'HSBC Small Cap Fund', sel: 'HSBC Small Cap Fund - Regular Growth', units: '99000.769', nav: '115.6435', value: '1,14,48,795.43', selValue: '1,14,48,795.43', ltv: 45 },
+    { id: 'ednifty', isin: 'INF754K01MD1', type: 'Debt', ico: 'edelweiss2', name: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund', sel: 'Edelweiss NIFTY PSU Bond Plus SDL Apr 2026 50:50 Index Fund - Direct Plan - Growth', units: '78975.346', nav: '66.6463', value: '52,63,414.60', selValue: '52,63,414.6', ltv: 75 },
+    { id: 'nippontw', isin: 'INF204KC1279', type: 'Equity', ico: 'nippon', name: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option-', sel: 'Nippon India Taiwan Equity fund- Regular Plan- Growth Option', units: '65789.564', nav: '351.6743', value: '2,31,36,498.87', selValue: '2,31,36,498.87', ltv: 45 },
+    { id: 'motnasdaq', isin: 'INF247L01718', type: 'Debt', ico: 'motilal', name: 'Motilal Oswal Nasdaq 100 Fund of Fund', units: '87966.345', nav: '182.8745', value: '1,60,86,801.36', cl: '0', ne: true },
+    { id: 'kotak', isin: 'INF178L01BY0', type: 'Debt', ico: 'kotak', name: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option-', sel: 'Kotak Corporate Bond Fund- Direct Plan- Growth Option', units: '99892.678', nav: '55.8542', value: '55,79,425.62', selValue: '55,79,425.62', ltv: 75 },
+    { id: 'sbi', isin: 'INF200K01636', type: 'Debt', ico: 'sbi', name: 'SBI SAVINGS FUND', sel: 'SBI SAVINGS FUND - REGULAR PLAN - GROWTH', units: '97001.785', nav: '29.6782', value: '28,78,838.38', selValue: '28,78,838.38', ltv: 75 },
+    { id: 'nipponhy', isin: 'INF204K01FW1', type: 'Equity', ico: 'nippon2', name: 'Nippon India Aggressive Hybrid Fund', units: '7890.867', nav: '42.1346', value: '3,32,478.52', cl: '0', ne: true },
+    { id: 'whiteoak', isin: 'INF03VN01837', type: 'Equity', ico: 'whiteoak', name: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', sel: 'Whiteoak Capital Large & Mid Cap Fund Regular Plan Growth', units: '98000.346', nav: '118.5457', value: '1,16,17,519.62', selValue: '1,16,17,519.62', ltv: 45 },
+    { id: 'motbse', isin: 'INF247L01BF2', type: 'Equity', ico: 'motilal2', name: 'Motilal Oswal BSE Enhanced Value Index Fund', units: '9870.978', nav: '55.2573', value: '5,45,443.59', cl: '0', ne: true },
   ];
+  // How is it calculated (DISC-620, owner 08-12-2026). Everything on 12.1.1 – 12.1.3 is worked out from the
+  // MF Central response: the fund name, folio, pledgeable units and NAV are fetched; nothing below is a fixed number.
+  //   Current Value (per fund) = Pledgeable Units × NAV
+  //   Credit Limit  (per fund) = Current Value × the LTV % of that fund's category (equity 45%, debt 75%), rounded down
+  //                              – a non-eligible fund gets no LTV, so its credit limit is 0
+  //   Total Portfolio Value        = sum of every fund's Current Value
+  //   Eligible Portfolio Value     = sum of the eligible funds' Current Value
+  //   Non-Eligible Portfolio Value = sum of the non-eligible funds' Current Value
+  //   Credit Limit Available       = sum of every fund's Credit Limit  (= “Your maximum credit limit is”)
+  const _amt = (v) => Number(String(v).replace(/[^\d.]/g, '')) || 0;
+  const _2 = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const _r2 = (n) => Math.round(n * 100) / 100;
+  FUNDS.forEach((f) => {
+    f.value = _2(_r2(_amt(f.units) * _amt(f.nav)));                                      // units × NAV
+    f.cl = f.ne ? '0' : Math.floor(_amt(f.value) * f.ltv / 100).toLocaleString('en-IN');  // current value × LTV %
+  });
+  const _sum = (fn) => _r2(FUNDS.filter(fn).reduce((a, f) => a + _amt(f.value), 0));
+  PORTFOLIO.total = _2(_sum(() => true));
+  PORTFOLIO.eligible = _2(_sum((f) => !f.ne));
+  PORTFOLIO.nonEligible = _2(_sum((f) => f.ne));
+  PORTFOLIO.creditLimit = FUNDS.reduce((a, f) => a + _amt(f.cl), 0).toLocaleString('en-IN');
   const F = Object.fromEntries(FUNDS.map((f) => [f.id, f]));
   // Units shown on Curated offers page (2 decimals, as in screenshot)
-  const U2 = { axis: '67891.25', canara: '16000.57', edus: '67989.44', icici: '93001.87', hsbc: '99000.77', ednifty: '78975.35', nippontw: '65789.56', motnasdaq: '87966.35', kotak: '99892.68', sbi: '97001.79', nipponhy: '7890.87', whiteoak: '98000.35', motbse: '9870.98' };
 
   /* ---------------- Icons ---------------- */
   const S = (p, vb = '0 0 24 24', extra = '') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
@@ -158,6 +185,15 @@
 
   /* ---------------- Small helpers ---------------- */
   const rs = (v) => `<span class="rs">₹</span> ${v}`;
+  /* DISC-622 – one number format everywhere (owner, 08-12-2026):
+       UNITS  – units always carry 3 decimals and no thousands separator (67891.247)
+       AMT    – an amount (market / current / pledge value) always carries 2 decimals, rounded
+       LIMIT  – a credit limit / max limit carries no decimals at all: the decimals are dropped,
+                not rounded (₹ 12,345.67 is shown as ₹ 12,345) */
+  const _n = (v) => Number(String(v).replace(/[^\d.-]/g, '')) || 0;
+  const UNITS = (v) => _n(v).toFixed(3);
+  const AMT = (v) => _n(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const LIMIT = (v) => Math.floor(_n(v)).toLocaleString('en-IN');
   const i = () => `<span class="i">i</span>`;
   const img = (f, cls = '', style = '') => `<img src="${IMG}${f}" class="${cls}" style="${style}" alt="">`;
 
@@ -191,34 +227,34 @@
     <div class="fund-head"><span class="fund-ico">${img('funds/' + f.ico + '.png')}</span>
       <div><div class="fund-name">${name || f.name}</div><div class="folio">Folio No. 14816008</div></div></div>`;
 
-  // Curated offers list card (No. of Units 2dp + Current Value)
+  // Curated offers list card (No. of Units + Current Value)
   const offerCard = (f) => `
     <div class="fund-card"><div class="body">${fundHead(f)}
-      <div class="fund-cols"><div><div class="lbl">No. of Units</div><div class="val">${U2[f.id]}</div></div>
-      <div><div class="lbl">Current Value</div><div class="val">${rs(f.value)}</div></div></div></div></div>`;
+      <div class="fund-cols"><div><div class="lbl">No. of Units</div><div class="val">${UNITS(f.units)}</div></div>
+      <div><div class="lbl">Current Value ${cq('fv:' + f.id)}</div><div class="val">${rs(AMT(f.value))}</div></div></div></div></div>`;
 
   // "How is it calculated" card (Pledgeable Units / Current Value / Credit Limit)
   const calcCard = (f) => `
     <div class="fund-card">${f.ne ? '<div class="ne-strip">Not Eligible</div>' : ''}<div class="body">${fundHead(f)}
-      <div class="fund-cols three"><div><div class="lbl">Pledgeable Units</div><div class="val">${f.units}</div></div>
-      <div><div class="lbl">Current Value</div><div class="val">${rs(f.value)}</div></div>
-      <div><div class="lbl">Credit Limit</div><div class="val">${rs(f.cl)}</div></div></div></div></div>`;
+      <div class="fund-cols three"><div><div class="lbl">Pledgeable Units</div><div class="val">${UNITS(f.units)}</div></div>
+      <div><div class="lbl">Current Value ${cq('fv:' + f.id)}</div><div class="val">${rs(AMT(f.value))}</div></div>
+      <div><div class="lbl">Credit Limit ${cq('fc:' + f.id)}</div><div class="val">${rs(LIMIT(f.cl))}</div></div></div></div></div>`;
 
   // MF Selection card. opts: {checked, amount, editing}
   const selectCard = (f, o = {}) => {
     const amt = o.editing
-      ? `<span class="amt-edit"><span class="rs">₹</span> ${o.editing}<span class="ok">${ICON.check}</span></span>`
-      : `<span class="amt">${rs(o.amount || '0')}<span class="pen">${ICON.pencil}</span></span>`;
+      ? `<span class="amt-edit"><span class="rs">₹</span> <input class="amt-in" inputmode="numeric" value="${o.editing}"><button type="button" class="ok" data-cta="ok-amount" aria-label="Confirm amount">${ICON.check}</button></span>`
+      : `<span class="amt">${rs(o.amount || '0')}<button type="button" class="pen" data-cta="edit-amount" aria-label="Edit selected amount">${ICON.pencil}</button></span>`;
     return `
-    <div class="fund-card sel-card"><div class="body">
+    <div class="fund-card sel-card" data-fund="${f.id}" data-max="${num(f.cl)}" data-ltv="${f.ltv || 0}"><div class="body">
       <div class="sel-top">
-        <span class="cbx ${o.checked ? 'on' : ''}">${o.checked ? ICON.check : ''}</span>
+        <span class="cbx ${o.checked ? 'on' : ''}" data-cta="pick-fund" role="checkbox" tabindex="0" aria-checked="${!!o.checked}">${o.checked ? ICON.check : ''}</span>
         ${fundHead(f, f.sel)}
         <div class="sel-amt"><div class="lbl">Selected Amount ${i()}</div>${amt}</div>
       </div>
-      <div class="fund-cols three sel-cols"><div><div class="lbl">No of Units ${i()}</div><div class="val">${f.units}</div></div>
-      <div><div class="lbl">Current Value ${i()}</div><div class="val">${rs(f.selValue)}</div></div>
-      <div><div class="lbl">Max Limit ${i()}</div><div class="val">${rs(f.cl)}</div></div></div></div></div>`;
+      <div class="fund-cols three sel-cols"><div><div class="lbl">No of Units ${i()}</div><div class="val">${UNITS(f.units)}</div></div>
+      <div><div class="lbl">Current Value ${i()}</div><div class="val">${rs(AMT(f.selValue))}</div></div>
+      <div><div class="lbl">Max Limit ${i()}</div><div class="val">${rs(LIMIT(f.cl))}</div></div></div></div></div>`;
   };
 
   /* ---------------- Modals ---------------- */
@@ -434,15 +470,119 @@
   /* 12 Curated offers */
   /* Product card (DISC-175). Processing fee on the sanctioned limit (shown without GST; GST is charged extra):
      up to ₹ 10 lakh – 1% or ₹ 999, whichever is higher; ₹ 10 lakh to ₹ 50 lakh – 0.8%; more than ₹ 50 lakh – 0.5% */
+  // DISC-606: processing fee slabs on the credit limit shown on the card – inclusive of Lien Marking, Lien Removal
+  // and Stamp Duty, exclusive of GST. Below ₹1,50,000 it is a flat ₹1,499 (1% of 1,50,000 is 1,500, so the slabs join).
   const processingFee = (limit) => {
     const n = Number(String(limit).replace(/[^\d]/g, '')) || 0;
-    if (n <= 1000000) return Math.max(n * 0.01, 999);
-    if (n <= 5000000) return n * 0.008;
-    return n * 0.005;
+    if (n < 150000) return 1499;             // below ₹1,50,000 – flat
+    if (n <= 1000000) return n * 0.01;       // ₹1,50,000 – ₹10,00,000
+    if (n <= 5000000) return n * 0.008;      // above ₹10,00,000 – ₹50,00,000
+    return n * 0.005;                        // above ₹50,00,000
   };
+  PORTFOLIO.fee = Math.round(processingFee(PORTFOLIO.creditLimit)).toLocaleString('en-IN');   // DISC-607
+
+  /* ---------- “?” calculation explainer (DISC-621) ----------------------------------------------------------
+     Every figure that is worked out on the Curated Offers (Sl. No 16) and How is it calculated (Sl. No 16.1)
+     pages carries a small “?”. Clicking it opens a panel with: where each input comes from, the formula, the
+     arithmetic with the real numbers, the rounding applied, and the result. A review aid for the UAT. */
+  // DISC-622: the “?” is a UAT review aid – shown on the development site (…/SCCL-PRD/dev/) and on a local
+  // preview only, never on production.
+  const CQ_ON = /\/SCCL-PRD\/dev\//.test(location.pathname) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.host);
+  const cq = (k) => (CQ_ON ? `<button type="button" class="cq" data-cq="${k}" aria-label="How this is calculated">?</button>` : '');
+  const _dec = (n, d) => Number(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const MFC = 'fetched from MF Central';
+  const _rows = (fn) => FUNDS.filter(fn);
+  const _list = (fs, pick) => fs.map((f) => `<tr><td>${f.name}</td><td>${pick(f)}</td></tr>`).join('');
+
+  const CALC = (k) => {
+    const [kind, id] = k.split(':');
+    const f = id ? FUNDS.find((x) => x.id === id) : null;
+    if (kind === 'fv') {
+      const raw = _amt(f.units) * _amt(f.nav);
+      return { t: 'Current Value', s: f.name,
+        inputs: [['Pledgeable Units', f.units + ' (' + MFC + ')'], ['NAV', '₹ ' + f.nav + ' (' + MFC + ')']],
+        formula: 'Current Value = Pledgeable Units × NAV',
+        work: [[f.units + ' × ' + f.nav, _dec(raw, 4)]],
+        round: 'Rounded to 2 decimals.', out: rs(f.value) };
+    }
+    if (kind === 'fc') {
+      if (f.ne) return { t: 'Credit Limit', s: f.name,
+        inputs: [['Fund Type', f.type + ' (' + MFC + ')'], ['Eligible', 'No – this fund is not on the SCCL approved list']],
+        formula: 'A non-eligible fund gets no LTV, so it adds nothing to the credit limit.',
+        work: [], round: '', out: '₹ 0' };
+      const raw = _amt(f.value) * f.ltv / 100;
+      return { t: 'Credit Limit', s: f.name,
+        inputs: [['Current Value', rs(f.value) + ' (units × NAV)'], ['Fund Type', f.type + ' (' + MFC + ')'],
+                 ['LTV %', f.ltv + '% – ' + (f.type === 'Equity' ? 'equity funds are at 45%' : 'debt funds are at 75%')]],
+        formula: 'Credit Limit = Current Value × LTV %',
+        work: [[f.value + ' × ' + f.ltv + '%', _dec(raw, 2)]],
+        round: 'Rounded <b>down</b> to the rupee.', out: rs(f.cl) };
+    }
+    if (kind === 'tpv' || kind === 'elp' || kind === 'nep') {
+      const which = kind === 'tpv' ? () => true : kind === 'elp' ? (x) => !x.ne : (x) => x.ne;
+      const fs = _rows(which), tot = fs.reduce((a, x) => a + _amt(x.value), 0);
+      const name = { tpv: 'Total Portfolio Value', elp: 'Eligible Portfolio Value', nep: 'Non-Eligible Portfolio Value' }[kind];
+      const of = { tpv: 'every fund in the portfolio', elp: 'the funds that are eligible for the LAMF journey', nep: 'the funds that are not eligible' }[kind];
+      return { t: name, s: fs.length + ' of the ' + FUNDS.length + ' funds – ' + of,
+        inputs: [], formula: name + ' = the sum of the Current Value of ' + of,
+        tlabel: 'Funds included', table: ['Fund', 'Current Value', _list(fs, (x) => rs(x.value))],
+        work: [['Sum of the ' + fs.length + ' values', _dec(tot, 2)]],
+        round: 'No rounding – the values are already in paise.', out: rs(_dec(tot, 2)) };
+    }
+    if (kind === 'cl') {
+      const fs = _rows((x) => !x.ne), tot = fs.reduce((a, x) => a + _amt(x.cl), 0);
+      return { t: 'Credit Limit Available', s: 'Also shown as “Your maximum credit limit is” and as the Credit Limit on the product card',
+        inputs: [], formula: 'Credit Limit Available = the sum of every fund’s Credit Limit (current value × LTV %)',
+        tlabel: 'Each fund’s credit limit', table: ['Fund', 'Credit Limit', _list(fs, (x) => rs(x.cl)) +
+          `<tr><td>The other ${FUNDS.length - fs.length} funds (not eligible)</td><td>₹ 0</td></tr>`],
+        work: [['Sum of the ' + fs.length + ' credit limits', tot.toLocaleString('en-IN')]],
+        round: 'No further rounding – the total is the plain sum.', out: rs(PORTFOLIO.creditLimit) };
+    }
+    if (kind === 'fee') {
+      const n = _amt(PORTFOLIO.creditLimit), raw = processingFee(PORTFOLIO.creditLimit);
+      const band = n < 150000 ? '₹ 1,499 flat (limit below ₹ 1,50,000)'
+        : n <= 1000000 ? '1% (₹ 1,50,000 – ₹ 10,00,000)'
+        : n <= 5000000 ? '0.8% (above ₹ 10,00,000 – ₹ 50,00,000)' : '0.5% (above ₹ 50,00,000)';
+      return { t: 'Processing Fee', s: 'Inclusive of Lien Marking, Lien Removal and Stamp Duty · exclusive of GST',
+        inputs: [['Sanctioned Amount', rs(PORTFOLIO.creditLimit) + ' – the credit limit on the card'], ['Slab', band]],
+        formula: 'Processing Fee = Sanctioned Amount × the slab rate',
+        tlabel: 'Processing fee slabs', table: ['Sanctioned Amount', 'Processing Fee',
+          '<tr><td>Below ₹ 1,50,000</td><td>₹ 1,499 flat</td></tr>' +
+          '<tr><td>₹ 1,50,000 – ₹ 10,00,000</td><td>1%</td></tr>' +
+          '<tr><td>Above ₹ 10,00,000 – ₹ 50,00,000</td><td>0.8%</td></tr>' +
+          '<tr><td>Above ₹ 50,00,000</td><td>0.5%</td></tr>'],
+        work: [[PORTFOLIO.creditLimit + ' × ' + band.split(' ')[0], _dec(raw, 2)]],
+        round: 'Rounded to the nearest rupee.', out: rs(inr(Math.round(raw))) };
+    }
+    return null;
+  };
+
+  const calcPopup = (k) => {
+    const c = CALC(k); if (!c) return;
+    const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay cq-ov"><div class="modal cq-panel">
+      <button type="button" class="cq-x" data-x aria-label="Close">${ICON.close || '✕'}</button>
+      <span class="pill">How this is calculated</span>
+      <h3>${c.t}</h3>${c.s ? `<p class="cq-sub">${c.s}</p>` : ''}
+      ${c.inputs && c.inputs.length ? `<h4>Inputs</h4><table class="cq-t">${c.inputs.map((x) => row(x[0], x[1])).join('')}</table>` : ''}
+      <h4>Formula</h4><p class="cq-f">${c.formula}</p>
+      ${c.table ? `<h4>${c.tlabel}</h4><table class="cq-t cq-l"><tr><th>${c.table[0]}</th><th>${c.table[1]}</th></tr>${c.table[2]}</table>` : ''}
+      ${c.work && c.work.length ? `<h4>Working</h4><table class="cq-t">${c.work.map((x) => row(x[0], '= ' + x[1])).join('')}</table>` : ''}
+      ${c.round ? `<h4>Rounding</h4><p class="cq-f">${c.round}</p>` : ''}
+      <div class="cq-out"><span>Shown on the page</span><b>${c.out}</b></div>
+      <p class="cq-note">Prototype review aid – this panel is not part of the live journey.</p>
+    </div></div>`);
+    const ov = document.querySelector('.cq-ov');
+    document.body.classList.add('modal-open'); document.documentElement.classList.add('modal-open');
+    const shut = () => { ov.remove(); document.body.classList.remove('modal-open'); document.documentElement.classList.remove('modal-open'); };
+    ov.querySelector('[data-x]').onclick = shut;
+    ov.onclick = (e) => { if (e.target === ov) shut(); };
+  };
+  const wireCq = () => document.querySelectorAll('[data-cq]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); calcPopup(b.dataset.cq); }; });
+
   const OFFER_TIPS = {
     rate: 'The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.',
-    fee: 'A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.',
+    fee: 'A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal, inclusive of Lien Marking, Lien Removal and Stamp Duty. Taxes, if applicable, will be charged extra.',
     tenure: 'The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.',
   };
   // Banner ticker (DISC-172): three messages scroll up one after another, 3 seconds each, then repeat
@@ -456,21 +596,26 @@
   };
   // Curated Offers card: one month → “12”; several → “min - max” (e.g. 12 - 36), as the UAT card
   const lmsTenureText = (t) => { const m = lmsMonths(t); return !m.length ? '' : m.length === 1 ? String(m[0]) : `${m[0]} - ${m[m.length - 1]}`; };
-  const lmsOffers = () => { try { return (JSON.parse(localStorage.getItem('lms-products-v4')) || []).filter((x) => x.status === 'Active' && (x.lsp || []).indexOf('SCCL LOS') >= 0 && x.terms); } catch (e) { return []; } };
+  // DISC-589: a product card is shown only for an LMS product that is Active, mapped to SCCL LOS and within its validity (Valid From – Valid Till);
+  // an expired product or one not mapped to SCCL LOS gets no card (UAT 01-12-2026)
+  const todayIso = () => { const d = new Date(), z = (v) => (v < 10 ? '0' : '') + v; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+  const lmsOffers = () => { try { const t = todayIso(); return (JSON.parse(localStorage.getItem('lms-products-v4')) || []).filter((x) => x.status === 'Active' && (x.lsp || []).indexOf('SCCL LOS') >= 0 && x.terms
+    && (!x.till || x.till >= t) && (!x.from || x.from <= t)); } catch (e) { return []; } };
   // DISC-563: the live product card has no “KFS document” row (UAT 29-11-2026) – kept only on the drop-off view (16.3), not re-checked yet
   const lmsOffer = (x) => {
     const t = x.terms, ten = lmsTenureText(t);
     return `<div class="offer" title="${String(x.name).replace(/"/g, '&quot;')} (${x.code})"><div class="offer-in">
-          <div class="offer-row"><span class="ol">Credit Limit</span><a class="ov" data-cta="how-calculated">${rs(PORTFOLIO.creditLimit)}</a></div>
+          <div class="offer-row"><span class="ol">Credit Limit ${cq('cl')}</span><a class="ov" data-cta="how-calculated">${rs(PORTFOLIO.creditLimit)}</a></div>
           <div class="offer-grid">
             <div><span>Interest Rate</span><u class="tip" tabindex="0" data-tip="${OFFER_TIPS.rate}">${Number(t['t-ri1']).toFixed(2)}% p.a.</u></div>
-            <div style="text-align:center"><span>Processing Fee</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
+            <div style="text-align:center"><span>Processing Fee ${cq('fee')}</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
             <div style="text-align:right"><span>Tenure in Months</span><u class="tip tip-r" tabindex="0" data-tip="${OFFER_TIPS.tenure}">${ten}</u></div>
           </div></div>
         <button class="offer-btn" data-cta="start-application" data-lms="${x.code}">Start Application</button></div>`;
   };
   // DISC-581: not eligible – credit limit below the minimum (₹10,000; maximum ₹2,00,00,000): red banner on the card, no Start Application.
   // Sample values as the owner's UAT screenshot (29-11-2026).
+  const LMS_LOGIN = ['lms-app', 'login.html'].join('/');   // DISC-592
   const LIMIT_MIN = 10000, LIMIT_MAX = 20000000, NE_LIMIT = { limit: '3,400', rate: '11.00% p.a.', fee: '1,499' };
   T.curated = (o = {}) => `
     ${header('app')}
@@ -478,23 +623,23 @@
     <main class="wrap-980 curated">
       <h3 class="co-t">Curated offers for you</h3>
       <p class="co-s">Processing fee and monthly EMI shown are indicative. Final values will depend on the actual loan amount availed.</p>
-      <div class="offers ${!o.dropoff && !o.minLimit && lmsOffers().length ? 'two' : ''}">${o.dropoff || o.minLimit ? '' : lmsOffers().map(lmsOffer).join('')}
+      ${o.noProduct ? '<div class="offers offers-none"></div>' : `<div class="offers ${!o.dropoff && !o.minLimit && lmsOffers().length ? 'two' : ''}">${o.dropoff || o.minLimit ? '' : lmsOffers().map(lmsOffer).join('')}
       <div class="offer ${o.dropoff ? 'drop' : ''} ${o.minLimit ? 'offer-ne' : ''}">
         ${o.dropoff ? '<div class="offer-prog">1/4 Complete your application to get cash</div>' : ''}
         ${o.minLimit ? `<div class="offer-err" role="alert">Minimum ${rs(inr(LIMIT_MIN))} credit limit required</div>` : ''}
         <div class="offer-in">
-          <div class="offer-row"><span class="ol">Credit Limit</span><a class="ov" data-cta="how-calculated">${rs(o.minLimit ? NE_LIMIT.limit : PORTFOLIO.creditLimit)}</a></div>
+          <div class="offer-row"><span class="ol">Credit Limit ${o.minLimit ? '' : cq('cl')}</span><a class="ov" data-cta="how-calculated">${rs(o.minLimit ? NE_LIMIT.limit : PORTFOLIO.creditLimit)}</a></div>
           <div class="offer-grid">
             <div><span>Interest Rate</span><u class="tip" tabindex="0" data-tip="${OFFER_TIPS.rate}">${o.minLimit ? NE_LIMIT.rate : PORTFOLIO.interest}</u></div>
-            <div style="text-align:center"><span>Processing Fee</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(o.minLimit ? NE_LIMIT.fee : inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
+            <div style="text-align:center"><span>Processing Fee ${o.minLimit ? '' : cq('fee')}</span><u class="tip tip-c" tabindex="0" data-tip="${OFFER_TIPS.fee}">${rs(o.minLimit ? NE_LIMIT.fee : inr(processingFee(PORTFOLIO.creditLimit)))}</u></div>
             <div style="text-align:right"><span>Tenure in Months</span><u class="tip tip-r" tabindex="0" data-tip="${OFFER_TIPS.tenure}">${PORTFOLIO.tenure}</u></div>
           </div>
         </div>
         ${o.dropoff ? `<a class="kfs-row" data-cta="kfs-document"><span class="kfs-ico">${ICON.doc}</span>KFS document<span class="kfs-chev">›</span></a>` : ''}
         ${o.dropoff ? `<div class="offer-2btn"><button class="discard" data-cta="discard">Discard</button><button class="btn-primary" data-cta="continue">Continue</button></div>`
                     : o.minLimit ? '' : `<button class="offer-btn" data-cta="start-application">Start Application</button>`}
-      </div></div>
-      <p class="tpv">Total Portfolio Value <span>${rs(PORTFOLIO.total)}</span></p>
+      </div></div>`}
+      <p class="tpv">Total Portfolio Value ${cq('tpv')} <span>${rs(PORTFOLIO.total)}</span></p>
       <p class="lu">Last updated: ${PORTFOLIO.lastUpdated} <a class="rf" data-cta="refresh-portfolio"><span>${ICON.refresh}</span>Refresh portfolio</a></p>
       <div class="mobile-strip"><span>${CUSTOMER.mobileMasked2}</span><span>13 Security<span class="dotsep">•</span>${rs(PORTFOLIO.total)}</span></div>
       ${FUNDS.map(offerCard).join('')}
@@ -510,13 +655,13 @@
     ${header('app')}
     <div class="wrap-980"><a class="back" data-cta="back">${ICON.back}Loan Against Mutual Funds</a></div>
     <main class="wrap-680 calc">
-      <div class="cl-hero"><div><p>Your maximum credit limit is</p><h2>${rs(PORTFOLIO.creditLimit)}</h2></div>${img('coins.png', 'coins')}</div>
+      <div class="cl-hero"><div><p>Your maximum credit limit is ${cq('cl')}</p><h2>${rs(PORTFOLIO.creditLimit)}</h2></div>${img('coins.png', 'coins')}</div>
       <p class="cl-desc">We determine your credit limit based on your eligible mutual fund portfolio and our lending policies. This is the maximum amount you can borrow.</p>
       <div class="cl-rows">
-        <div><b>Total Portfolio Value</b><b>${rs(PORTFOLIO.total)}</b></div>
-        <div><span>Non-Eligible Portfolio Value</span><span>- ${rs(PORTFOLIO.nonEligible)}</span></div>
-        <div><span>Eligible Portfolio Value</span><span>${rs(PORTFOLIO.eligible)}</span></div>
-        <div><span>Credit Limit Available</span><span>${rs(PORTFOLIO.creditLimit)}</span></div>
+        <div><b>Total Portfolio Value ${cq('tpv')}</b><b>${rs(PORTFOLIO.total)}</b></div>
+        <div><span>Non-Eligible Portfolio Value ${cq('nep')}</span><span>- ${rs(PORTFOLIO.nonEligible)}</span></div>
+        <div><span>Eligible Portfolio Value ${cq('elp')}</span><span>${rs(PORTFOLIO.eligible)}</span></div>
+        <div><span>Credit Limit Available ${cq('cl')}</span><span>${rs(PORTFOLIO.creditLimit)}</span></div>
       </div>
       <div class="tabs">${tabBtn('all', 'All')}${tabBtn('eligible', 'Eligible Portfolio')}${tabBtn('ne', 'Non-Eligible Portfolio')}</div>
       <div class="mobile-strip sm"><span>${CUSTOMER.mobileMasked2}</span><span>${n} Security</span></div>
@@ -542,27 +687,75 @@
       <a class="back" data-cta="back">${ICON.back}Back</a>
       <div class="loan-box">
         <p class="lb-t">Loan Amount</p>
-        ${o.editLoan
-          ? `<div class="lb-edit"><span class="rs">₹</span><input value="${o.editLoan}"><a class="link-yellow" data-cta="update-loan">Update</a></div>`
-          : `<p class="lb-v">${rs(o.loan || '2,00,00,000')} <span class="pen">${ICON.pencilSolid}</span></p>`}
-        <div class="slider"><div class="track"><span class="fill" style="width:${o.sliderPct ?? 100}%"></span><span class="knob" style="left:${o.sliderPct ?? 100}%"></span></div>
-          <div class="ends"><span>${rs('10,000')}</span><span>${rs('2,00,00,000')}</span></div></div>
+        ${(() => {   // DISC-612: a real slider – drag it and the amount and the Continue CTA follow at once; the pencil opens the edit box
+          const amt = o.editLoan ? num(o.editLoan) : num(o.loan || '2,00,00,000');
+          return `<p class="lb-v" id="lb-show"${o.editLoan ? ' hidden' : ''}><span id="lb-amt">${rs(inr(amt))}</span><button type="button" class="pen" data-cta="edit-loan" aria-label="Edit loan amount">${ICON.pencilSolid}</button></p>
+        <div class="lb-edit" id="lb-edit"${o.editLoan ? '' : ' hidden'}><span class="rs">₹</span><input id="lb-input" inputmode="numeric" value="${o.editLoan || amt}"><a class="link-yellow" data-cta="update-loan">Update</a></div>
+        <div class="slider"><input type="range" id="lb-range" min="${LOAN_MIN}" max="${LOAN_MAX}" step="${LOAN_STEP}" value="${amt}" aria-label="Loan amount">
+          <div class="ends"><span>${rs('10,000')}</span><span>${rs('2,00,00,000')}</span></div></div>`; })()}
       </div>
       <h2 class="fs-t">Funds selected for pledging</h2>
-      <p class="fs-s">Current market value of units selected for pledging <b>${rs(o.mv || '2,66,66,667.21')}</b> <span class="gap"></span>No. of funds selected <b>${o.count ?? 3}</b></p>
-      <label class="sel-all"><span class="cbx part"><i></i></span>Select All</label>
+      <p class="fs-s">Current market value of units selected for pledging <b id="fs-mv">${rs(AMT(o.mv || '2,66,66,667.21'))}</b> <span class="gap"></span>No. of funds selected <b id="fs-n">${o.count ?? 3}</b></p>
+      <label class="sel-all"><span class="cbx part" id="sel-all" data-cta="select-all" role="checkbox" tabindex="0"><i></i></span>Select All</label>
       <div class="mobile-strip"><span>${CUSTOMER.mobileMasked2}</span><span>9 Fund<span class="dotsep">•</span>${rs(PORTFOLIO.eligible)}</span></div>
       ${SEL_ORDER.map((id) => selectCard(F[id], { checked: id in sel || (o.editing && id in o.editing), amount: sel[id], editing: o.editing && o.editing[id] })).join('')}
       <div style="height:30px"></div>
     </main>
     <div class="cta-bar"><button class="btn ${o.ctaDisabled ? 'btn-disabled' : 'btn-primary'}" data-cta="continue-to-apply">Continue to apply ${rs(o.cta || '2,00,00,000')}</button></div>`;
   };
+  // DISC-612: the loan amount box on the Mutual Fund Selection page. The amount moves in hundreds – a typed value is
+  // rounded DOWN to the nearest ₹100 (2345489 → 23,45,400) – and it starts at the maximum the product allows.
+  const LOAN_MIN = 10000, LOAN_MAX = 20000000, LOAN_STEP = 100;
+  const num = (v) => Number(String(v).replace(/[^\d]/g, '')) || 0;
+  const toHundreds = (n) => Math.max(LOAN_MIN, Math.min(LOAN_MAX, Math.floor(n / LOAN_STEP) * LOAN_STEP));
+  const wireLoanBox = () => {
+    const range = document.getElementById('lb-range'); if (!range) return;
+    const amtEl = document.getElementById('lb-amt'), show = document.getElementById('lb-show');
+    const box = document.getElementById('lb-edit'), input = document.getElementById('lb-input');
+    const cta = document.querySelector('[data-cta="continue-to-apply"]');
+    const paint = () => { const p = ((range.value - LOAN_MIN) / (LOAN_MAX - LOAN_MIN)) * 100;
+      range.style.setProperty('--p', p + '%'); };
+    const setAmount = (n, moveSlider) => {
+      const v = toHundreds(n);
+      if (moveSlider) range.value = v;
+      if (amtEl) amtEl.innerHTML = rs(inr(v));
+      if (cta) cta.innerHTML = `Continue to apply ${rs(inr(v))}`;   // updates while the slider is being dragged
+      paint();
+      return v;
+    };
+    paint();
+    range.addEventListener('input', () => setAmount(range.value, false));   // 'input' – live, not on release
+    const openEdit = () => { show.hidden = true; box.hidden = false; input.value = num(range.value);
+      if (cta) { cta.classList.add('btn-disabled'); cta.classList.remove('btn-primary'); cta.setAttribute('aria-disabled', 'true'); }
+      input.focus(); input.select(); };
+    const closeEdit = (v) => { setAmount(v, true); box.hidden = true; show.hidden = false;
+      if (cta) { cta.classList.remove('btn-disabled'); cta.classList.add('btn-primary'); cta.removeAttribute('aria-disabled'); } };
+    document.querySelectorAll('[data-cta="edit-loan"]').forEach((b) => { b.onclick = openEdit; });
+    document.querySelectorAll('[data-cta="update-loan"]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); closeEdit(num(input.value)); }; });
+    if (input) {
+      input.addEventListener('input', () => { input.value = input.value.replace(/[^\d]/g, '').slice(0, 9); });
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); closeEdit(num(input.value)); } });
+    }
+  };
+
   const SEL_DEFAULT = { selected: { icici: '1,40,30,794', axis: '53,69,420', kotak: '5,99,786' } };
 
-  T.locationPopup = () => `
-    <div class="perm"><span class="x">✕</span><div class="t">uatlamf.shriramcredit.in wants to</div>
-      <div class="row"><span style="width:16px;height:16px;display:block">${ICON.pin}</span>Know your location</div>
-      <div class="btns"><button data-cta="loc-block">Block</button><button data-cta="loc-once">Just this Time</button><button data-cta="loc-allow">Allow</button></div></div>`;
+  // DISC-608: the browser's own location prompt, drawn as the browser the reviewer is using shows it (UAT 06-12-2026):
+  // Chrome stacks three full-width buttons, Edge puts Block / Just this Time / Allow in a row. Everything else gets the
+  // Chrome layout. The three choices map to the same CTAs either way – allow, allow once, block.
+  const isEdge = () => /\bEdg\//.test(navigator.userAgent);
+  T.locationPopup = () => {
+    const head = `<button class="x" data-cta="loc-close" aria-label="Close">✕</button><div class="t">uatlamf.shriramcredit.in wants to</div>
+      <div class="row"><span style="width:16px;height:16px;display:block">${ICON.pin}</span>Know your location</div>`;
+    if (isEdge()) {
+      return `<div class="perm perm-edge">${head}
+        <div class="btns"><button data-cta="loc-block">Block</button><button data-cta="loc-once">Just this Time</button><button data-cta="loc-allow">Allow</button></div></div>`;
+    }
+    return `<div class="perm perm-chrome">${head}
+      <div class="btns"><button data-cta="loc-allow">Allow while visiting the site</button>
+        <button data-cta="loc-once">Allow this time</button>
+        <button data-cta="loc-block">Never allow</button></div></div>`;
+  };
 
   T.locationToast = () => `<div class="toast"><span class="ico">i</span>Kindly provide location access in order to proceed with the loan application. <a class="link-yellow" data-cta="refresh">Refresh</a></div>`;
 
@@ -608,6 +801,59 @@
         <div class="kv"><span class="g">Lien Removal Charges ${i()}</span><span>${rs('118')}</span></div>
         <h3>Repayment details</h3>
         <div class="kv"><span class="g">Interest autopay</span><span>5th of every month</span></div>
+      </div>
+      <div style="height:30px"></div>
+    </main>
+    <div class="cta-bar"><button class="btn btn-primary" style="width:178px" data-cta="continue">Continue</button></div>`;
+
+  // DISC-615: the tenure control is a styled dropdown as the UAT, not the browser's own select – a box with a
+  // chevron that flips when open, and a white panel listing the months.
+  const tenureSelect = (months, sel) => `<span class="sum-dd" data-dd>
+      <button type="button" class="sum-dd-b" data-dd-b aria-haspopup="listbox" aria-expanded="false"><span data-dd-v>${sel}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="sum-dd-p" data-dd-p role="listbox" hidden>${months.map((m) => `<button type="button" role="option" data-dd-o="${m}" aria-selected="${m === sel}">${m}</button>`).join('')}</span></span>`;
+  const wireDropdowns = () => {
+    document.querySelectorAll('[data-dd]').forEach((dd) => {
+      const btn = dd.querySelector('[data-dd-b]'), panel = dd.querySelector('[data-dd-p]'), val = dd.querySelector('[data-dd-v]');
+      const open = (on) => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); dd.classList.toggle('open', on); };
+      btn.onclick = (e) => { e.stopPropagation(); open(panel.hidden); };
+      panel.querySelectorAll('[data-dd-o]').forEach((o) => { o.onclick = (e) => { e.stopPropagation();
+        val.textContent = o.dataset.ddO;
+        panel.querySelectorAll('[data-dd-o]').forEach((x) => x.setAttribute('aria-selected', String(x === o)));
+        open(false); dd.dispatchEvent(new CustomEvent('dd-change', { detail: o.dataset.ddO, bubbles: true })); }; });
+      document.addEventListener('click', () => open(false));
+      dd.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+    });
+  };
+
+  /* 14.1 Summary – Credit line product (DISC-594, UAT 01-12-2026).
+     Differences from 14: Disbursement Type “Line of Credit”; Tenure drop-down 12 – 72; one “Processing Fee*” row
+     (₹ 4,000 + GST) with the note that it already covers Lien Marking, Lien Removal and Stamp Duty – so no separate
+     “Charges” block; and a “Due Date” row instead of the “Repayment details” block. Values are the UAT ones. */
+  // DISC-615: the amount and the pledge value come from what the customer selected on the Mutual Fund Selection
+  // page (stored there); the monthly interest and the processing fee are worked out from that amount.
+  const CL_SUM = { rate: 11, months: [12, 24, 36, 48, 60, 72], tenure: 36, due: '5th of every month' };
+  const SUM_LOAN = 'lamf.sumLoan', SUM_PLEDGE = 'lamf.sumPledge';
+  const clSummary = () => {
+    const loan = store.get(SUM_LOAN) || 20000000;
+    const pledge = store.get(SUM_PLEDGE) || loan / 0.75;
+    return { loan, pledge, monthly: (loan * CL_SUM.rate / 100) / 12, fee: processingFee(loan) };
+  };
+  T.summaryCl = () => `
+    <div class="sticky-top">${header('app')}${stepper(1)}</div>
+    <main class="wrap sum-page">
+      <a class="back" data-cta="back">${ICON.back}Back</a>
+      <div class="wrap-840 sum">
+        <h3>Application details</h3>
+        ${(() => { const c = clSummary(); return `
+        <div class="sum-box"><div><span>Loan amount</span><b>${rs(inr(c.loan))}</b></div><div style="text-align:right"><span>Pledge Value</span><b>${rs(AMT(c.pledge))}</b></div></div>
+        <div class="kv big"><b>Tenure (in months)</b>${tenureSelect(CL_SUM.months, CL_SUM.tenure)}</div>
+        <div class="kv big"><b>Disbursement Type</b><span>Line of Credit</span></div>
+        <div class="kv big"><b>Repayment Type</b><span>Interest Only</span></div>
+        <div class="sum-2"><div><span>Interest Rate ${i()}</span><em>${CL_SUM.rate}% p.a</em></div><div><span>Monthly Interest ${i()}</span><em>${rs(AMT(c.monthly))}</em></div></div>
+        <div class="kv big"><b>Processing Fee*</b><span>${rs(inr(c.fee))} + GST</span></div>`; })()}
+        <p class="sum-pf-note">*One-time processing fee, inclusive of Lien Marking, Lien Removal, Stamp Duty</p>
+        <div class="kv big"><b>Due Date</b><span>${CL_SUM.due}</span></div>
       </div>
       <div style="height:30px"></div>
     </main>
@@ -662,9 +908,9 @@
   const ldCard = (f, u, cv, sa, ml) => `
     <div class="fund-card"><div class="body">
       <div class="sel-top">${fundHead(f, f.sel)}<div class="sel-amt"><div class="lbl">Selected Amount ${i()}</div><span class="amt">${rs(sa)}</span></div></div>
-      <div class="fund-cols three sel-cols" style="margin-left:0"><div><div class="lbl">Selected Units ${i()}</div><div class="val">${u}</div></div>
-      <div><div class="lbl">Current Value ${i()}</div><div class="val">${rs(cv)}</div></div>
-      <div><div class="lbl">Max Limit ${i()}</div><div class="val">${rs(ml)}</div></div></div></div></div>`;
+      <div class="fund-cols three sel-cols" style="margin-left:0"><div><div class="lbl">Selected Units ${i()}</div><div class="val">${UNITS(u)}</div></div>
+      <div><div class="lbl">Current Value ${i()}</div><div class="val">${rs(AMT(cv))}</div></div>
+      <div><div class="lbl">Max Limit ${i()}</div><div class="val">${rs(LIMIT(ml))}</div></div></div></div></div>`;
   T.loanDetailsModal = () => `
     <div class="modal m-ld">${closeBtn}
       <h3>Loan details</h3>
@@ -706,40 +952,101 @@
           <div class="consent-txt">I provide my consent to share my Aadhaar Number, Date of Birth and Name from my Aadhaar eKYC information with the Income Tax Department, All States for the purpose of fetching my PAN Verification Record into DigiLocker.</div></div>`}
       </div>
       ${fetching ? `<div class="dg-fetch">${img('digio-fetch.png', 'spin-img')}<h4>Securely fetching documents</h4><p>Please do not refresh or close the window</p></div>`
-        : `<div class="dg-auth"><label><i class="cb b on"></i><span>By proceeding further I hereby authorize Digio to pull my documents from Digilocker and share with <b class="blue">SHRIRAM CREDIT COMPANY LIMITED</b></span></label></div>
+        : `<div class="dg-auth"><label><i class="cb b on" id="dg-auth" role="checkbox" aria-checked="true" tabindex="0"></i><span>By proceeding further I hereby authorize Digio to pull my documents from Digilocker and share with <b class="blue">SHRIRAM CREDIT COMPANY LIMITED</b></span></label></div>
            <div class="dg-btns"><button class="dg-cancel" data-cta="cancel">Cancel</button><button class="dg-proceed" data-cta="proceed">Proceed</button></div>`}
     </div></main>`;
 
-  /* 16.5.2 – 16.5.4 DigiLocker (simulated third-party screen) */
+  /* 16.5.2 – 16.5.4 DigiLocker sign-in through Meri Pehchaan (the government's single sign-on, shown inside the
+     Digio gateway). Rebuilt from the UAT screenshots of 06-12-2026 (DISC-616): the Meri Pehchaan logo, a white card
+     with a purple foot, the Digio heading and the green CTA, and “Return to Digio” underneath. */
+  const EYE = `<button type="button" class="mp-eye" aria-label="Show value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></svg></button>`;
   T.digilocker = (step) => {
     let card;
     if (step === 'aadhaar') card = `
-      <h3>Sign up</h3><p class="dlm">It takes just a minute</p>
-      <div class="dl-lbl"><span>Enter your Aadhaar Number</span>${img('aadhaar-logo.png', '', 'height:22px')}</div>
-      <div class="dl-aad"><input placeholder="_ _ _ _" maxlength="4"><input placeholder="_ _ _ _" maxlength="4"><input placeholder="_ _ _ _" maxlength="4"></div>
-      <p class="dlm2">DigiLocker uses Aadhaar to enable authentic document access</p>
-      <button class="dl-btn" data-cta="next">Next</button>`;
+      <h3>Digio</h3>
+      <p class="mp-p">You are about to link your DigiLocker account with Digio application of Digiotech Solutions Pvt. Ltd.. You will be signed up for DigiLocker account if it does not exist.</p>
+      <div class="mp-f"><input id="mp-aadhaar" type="password" inputmode="numeric" maxlength="12" placeholder="Enter Aadhaar or VID Number*" aria-label="Enter Aadhaar or VID Number">${EYE}</div>
+      <button class="mp-btn" data-cta="next">Next</button>`;
     else if (step === 'otp') card = `
-      <h3>Verify Aadhaar OTP</h3>
-      <div class="dl-ok">DigiLocker has sent you an OTP to your registered mobile (xxxxxx1623)</div>
-      <p class="dl-b">Please enter OTP to complete verification</p>
-      <input class="dl-in" maxlength="6" inputmode="numeric">
+      <h3>Digio</h3>
+      <p class="mp-p">DigiLocker has sent you an OTP to your registered mobile (xxxxxx1623)</p>
+      <div class="mp-f"><input id="mp-otp" type="password" inputmode="numeric" maxlength="6" aria-label="OTP">${EYE}</div>
+      <p class="mp-note">Wait few minutes for the OTP,<br><b>do not refresh or close!</b></p>
       <p class="otp-hint">Please use OTP <b>${OTP_RULES.demoOtp}</b> to proceed</p>
       <p class="field-err" id="demo-otp-err"></p>
-      <p class="dlm3">Didn't receive OTP? Wait few minutes for the OTP to arrive. Do not refresh or close!</p>
-      <button class="dl-btn" data-cta="submit">Submit</button>
-      <p class="dl-c">Didn’t get the OTP? <span>Resend OTP</span></p>`;
+      <button class="mp-btn" data-cta="submit">Continue</button>`;
     else card = `
-      <h3 style="margin-bottom:6px">You are already registered with DigiLocker</h3>
-      <p class="dlm3" style="font-size:14px;margin:0 0 14px">6 digit PIN provides extra security to your account with two factor authentication. Don't disclose your Security PIN to anyone.</p>
-      <p class="dl-b">Please enter your 6 digit Security PIN to Signin</p>
-      <div class="dl-pin">${'<input maxlength="1" type="password">'.repeat(6)}<span class="eye">👁</span></div>
-      <a class="dl-link">Forgot my PIN</a>
-      <button class="dl-btn" data-cta="done">Done</button>`;
-    const below = step === 'aadhaar' ? '<a class="dl-under">Try another way</a>' : step === 'otp' ? '<a class="dl-under blue2">Create your account using mobile</a>' : '';
-    return `<main class="dl-bg"><div class="dl-top">${img('digilocker-header.png', '', 'height:36px;mix-blend-mode:multiply')}</div>
-      <div class="dl-card dls-${step}">${card}</div>${below}</main>`;
+      <h3 class="mp-h2">You are already registered with DigiLocker.</h3>
+      <p class="mp-p">Please enter your 6 digit DigiLocker Security PIN</p>
+      <div class="mp-f"><input id="mp-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digit security PIN*" aria-label="6 digit security PIN">${EYE}</div>
+      <a class="mp-link" data-cta="forgot-pin">Forgot security PIN?</a>
+      <button class="mp-btn" data-cta="done">Continue</button>`;
+    // The sign-in runs on Meri Pehchaan (accounts.digitallocker.gov.in). Its wordmark is drawn here as text –
+    // a stand-in until the real logo image is supplied, the same as the UPI app marks (DISC-596).
+    return `<main class="mp-bg">
+      <div class="mp-top"><span class="mp-logo"><svg viewBox="0 0 26 40" aria-hidden="true"><path d="M3 2h7c7 0 12 6 12 18S17 38 10 38H3z" fill="#C0392B"/><path d="M8 2h3v36H8z" fill="#2C3E7B"/></svg>
+        <span class="mp-wm"><b>Meri</b><em>Pehchaan</em><i>NATIONAL SINGLE SIGN-ON</i></span></span></div>
+      <div class="mp-card mp-${step}">${card}</div>
+      <a class="mp-return" data-cta="return-digio">Return to Digio</a></main>`;
   };
+
+
+  /* 16.5.4.1 – 16.5.4.4 DigiLocker consent form and the hand back to Digio (DISC-624).
+     After the Security PIN the customer lands on DigiLocker's own consent form (consent.digilocker.gov.in),
+     ticks the two issued documents and clicks Allow. DigiLocker then processes the request, hands back to the
+     requester (api.digitallocker.gov.in) and Digio takes over (ext.digio.in) before fetching the documents
+     (16.5.5). Built from the UAT screenshots of 08-12-2026. Simulated third-party screens – see SIMULATED. */
+  const DLI = {
+    shield: `<svg viewBox="0 0 44 50" class="dlc-shield" aria-hidden="true"><path d="M22 1 2 8v18c0 12 8.5 19.5 20 23 11.5-3.5 20-11 20-23V8z" fill="#17A34A"/><path d="M13 25l6.5 6.5L31 19" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    user: `<svg viewBox="0 0 24 24" fill="none" stroke="#3c3c3c" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg>`,
+    cal: `<svg viewBox="0 0 24 24" fill="none" stroke="#3c3c3c" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+    help: `<svg viewBox="0 0 24 24" fill="none" stroke="#3c3c3c" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.2 3.1v1.4" stroke-linecap="round"/><circle cx="12.4" cy="16.6" r="0.9" fill="#3c3c3c" stroke="none"/></svg>`,
+    pen: `<svg viewBox="0 0 24 24" fill="none" stroke="#1668dc" stroke-width="1.6" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg>`,
+    chev: `<svg viewBox="0 0 24 24" fill="none" stroke="#3c3c3c" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  };
+  // the consent form asks for the two issued documents, masked as DigiLocker shows them
+  const panMask = () => 'XX' + String(CUSTOMER.pan).replace(/\s/g, '').slice(-6);
+  const plus30 = () => {   // “Consent validity date (Today + 30 days)” – worked out, never a fixed date
+    const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const d = new Date(); d.setDate(d.getDate() + 30);
+    return ('0' + d.getDate()).slice(-2) + '-' + M[d.getMonth()] + '-' + d.getFullYear();
+  };
+  T.dlConsent = () => `
+    <main class="dlc-bg">
+      <div class="dlc-head">${img('digio-digilocker.png', 'dlc-logo')}${DLI.shield}</div>
+      <div class="dlc-card">
+        <p class="dlc-lead">Please provide your consent to share the following with <b>Shriram Credit</b>:</p>
+        <div class="dlc-docs">
+          <div class="dlc-dh"><span class="dlc-cv">${DLI.chev}</span><span>Issued Documents (2)</span>
+            <span class="dlc-sa">Select all <i class="dlc-cb" id="dlc-all" role="checkbox" aria-checked="false" tabindex="0"></i></span></div>
+          <div class="dlc-d"><span>Aadhaar Card ( XX0326 )</span><i class="dlc-cb" data-doc="aadhaar" role="checkbox" aria-checked="false" tabindex="0"></i></div>
+          <div class="dlc-d"><span>PAN Verification Record ( ${panMask()} )</span><i class="dlc-cb" data-doc="pan" role="checkbox" aria-checked="false" tabindex="0"></i></div>
+        </div>
+        <div class="dlc-row"><span class="dlc-ico">${DLI.user}</span><div><b>Profile information</b><p>Name, Date of Birth, Gender</p></div></div>
+        <div class="dlc-row"><span class="dlc-ico">${DLI.cal}</span><div><b>Consent validity date <em>(Today + 30 days)</em></b><p>${plus30()}</p></div>
+          <a class="dlc-edit" data-cta="edit-validity">Edit ${DLI.pen}</a></div>
+        <div class="dlc-row"><span class="dlc-ico">${DLI.help}</span><div><b>Purpose</b><p>Mutual fund account opening</p></div>
+          <span class="dlc-cv dlc-pc">${DLI.chev}</span></div>
+        <p class="dlc-law">Consent validity is subject to applicable laws.</p>
+        <p class="dlc-law">By clicking 'Allow', you are giving consent to share with <b>Shriram Credit</b> .</p>
+        <div class="dlc-btns"><button class="dlc-deny" data-cta="deny">Deny</button><button class="dlc-allow off" data-cta="allow">Allow</button></div>
+      </div>
+    </main>`;
+  T.dlProcessing = () => `
+    <main class="dlx-bg"><div class="dlx-card">${img('digio-digilocker.png', 'dlx-logo')}
+      <div class="dlx-flow">
+        <span class="dlx-b"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5z" stroke-linejoin="round"/><path d="M14 3v4.5h4.5" stroke-linejoin="round"/><path d="M8.5 12.5h7M8.5 16h4.5" stroke-linecap="round"/></svg></span>
+        <span class="dlx-dash"></span>
+        <span class="dlx-b"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5" stroke-linejoin="round"/><path d="M5.5 10v7M9.8 10v7M14.2 10v7M18.5 10v7M3 20h18" stroke-linecap="round"/></svg></span>
+      </div>
+      <p>Processing your Request</p><p>please wait....</p></div></main>`;
+  T.dlHandback = () => `
+    <main class="dlx-bg"><div class="dlx-card">${img('digio-digilocker.png', 'dlx-logo')}
+      <p class="dlx-h">Redirecting back to Requester...</p>
+      <button class="dlx-btn" data-cta="continue">Continue</button>
+      <small>Please click continue if you are not automatically redirected.</small></div></main>`;
+  T.dlReturn = () => `
+    <main class="dlr-bg"><div class="dlr"><span class="dlr-dots"><i></i><i></i><i></i><i></i></span><p>Redirecting from Digilocker...</p></div></main>`;
 
   /* 16.5.6 Digio exit */
   T.digioExit = () => `<main class="exit-bg"><div class="exit"><span class="ok-c">${ICON.check}</span><p>KYC process completed</p><small>Do not close the window. You will be redirected.</small></div></main>`;
@@ -798,11 +1105,64 @@
         </div>
       </div>
       <div class="bk-upi" hidden>
-        <div class="bk-grid">
-          <div><label class="field-lbl">UPI ID<i class="req">*</i></label><input class="input" id="bk-upi" placeholder="e.g. name@okhdfcbank" autocomplete="off"><p class="field-err" data-bk-err="upi"></p></div>
-        </div>
+        ${T.upiWays()}
       </div>
       <button class="btn btn-primary bold kyc-btn" data-cta="verify-bank">Verify Bank Account</button>
+    </div>`;
+
+  /* DISC-595: the UPI option of the Bank Details step (every product / journey – one shared form) gives three ways to share the UPI ID:
+     Enter UPI ID, Scan QR, or Select a UPI app (which redirects to that app to approve the request). */
+  // Brand marks drawn in the prototype's own colours – stand-ins until the official logo files are shared (then they go in assets/img/upi/).
+  const UPI_LOGOS = {
+    'Google Pay': `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="7" stroke-linecap="round">
+        <path d="M9.06 22.69A15 15 0 0 1 22.69 9.06" stroke="#4285F4"/><path d="M25.31 9.06A15 15 0 0 1 38.94 22.69" stroke="#EA4335"/>
+        <path d="M38.94 25.31A15 15 0 0 1 25.31 38.94" stroke="#FBBC04"/><path d="M22.69 38.94A15 15 0 0 1 9.06 25.31" stroke="#34A853"/></g></svg>`,
+    PhonePe: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#5F259F"/>
+        <text x="24" y="31" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#fff">Pe</text></svg>`,
+    Paytm: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff" stroke="#e4e6eb"/>
+        <text x="24" y="28" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700">
+        <tspan fill="#002970">Pay</tspan><tspan fill="#00BAF2">tm</tspan></text></svg>`,
+    BHIM: `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff" stroke="#e4e6eb"/>
+        <text x="24" y="27" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#F37021">B</text>
+        <rect x="14" y="31" width="20" height="3.4" rx="1.7" fill="#1A8A3B"/></svg>`,
+    'Amazon Pay': `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff" stroke="#e4e6eb"/>
+        <text x="24" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#232F3E">pay</text>
+        <path d="M12 32c7 4.6 17 4.6 24 0" fill="none" stroke="#FF9900" stroke-width="3" stroke-linecap="round"/>
+        <path d="M36 32l-1.6-2.6M36 32l-3 .6" fill="none" stroke="#FF9900" stroke-width="3" stroke-linecap="round"/></svg>`,
+    'Other UPI app': `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#F3F4F6" stroke="#e4e6eb"/>
+        <path d="M24 15v18M15 24h18" fill="none" stroke="#5A6472" stroke-width="3.4" stroke-linecap="round"/></svg>`,
+  };
+  const UPI_APPS = ['Google Pay', 'PhonePe', 'Paytm', 'BHIM', 'Amazon Pay', 'Other UPI app'];
+  // Prototype QR: a fixed pattern with the three finder squares – it stands in for the real UPI QR and is not scannable.
+  const upiQr = () => {
+    const N = 25, cells = [];
+    const fin = (ox, oy) => { for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) { const e = x === 0 || x === 6 || y === 0 || y === 6, c = x > 1 && x < 5 && y > 1 && y < 5; if (e || c) cells.push([ox + x, oy + y]); } };
+    fin(0, 0); fin(N - 7, 0); fin(0, N - 7);
+    const inFin = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+    let s = 7;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { s = (s * 1103515245 + 12345) & 0x7fffffff; if (!inFin(x, y) && (s >> 16) % 100 < 45) cells.push([x, y]); }
+    return `<svg viewBox="0 0 ${N} ${N}" role="img" aria-label="Sample UPI QR code">
+      <rect width="${N}" height="${N}" fill="#fff"/>${cells.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`).join('')}</svg>`;
+  };
+  T.upiWays = () => `
+    <p class="bk-l bk-upi-l">How would you like to share your UPI ID?</p>
+    <div class="bk-opts bk-ways">
+      <button class="bk-opt on" data-upi-way="enter"><span class="bk-dot"></span>Enter UPI ID</button>
+      <button class="bk-opt" data-upi-way="qr"><span class="bk-dot"></span>Scan QR</button>
+      <button class="bk-opt" data-upi-way="app"><span class="bk-dot"></span>Select UPI app</button>
+    </div>
+    <div class="bk-way" data-way="enter">
+      <div class="bk-grid">
+        <div><label class="field-lbl">UPI ID<i class="req">*</i></label><input class="input" id="bk-upi" placeholder="e.g. name@okhdfcbank" autocomplete="off"><p class="field-err" data-bk-err="upi"></p></div>
+      </div>
+    </div>
+    <div class="bk-way" data-way="qr" hidden>
+      <div class="bk-qr">${upiQr()}<span class="bk-qr-tag">Sample QR · prototype</span></div>
+      <p class="bk-upi-note">Scan this QR with any UPI app and approve the request, then tap <b>Verify Bank Account</b>.</p>
+    </div>
+    <div class="bk-way" data-way="app" hidden>
+      <div class="bk-apps">${UPI_APPS.map((n) => `<button type="button" class="bk-app" data-upi-app="${n}"><i>${UPI_LOGOS[n]}</i><span>${n}</span></button>`).join('')}</div>
+      <p class="bk-upi-note">You will be taken to the app you choose. Approve the request there to share your bank details.</p>
     </div>`;
 
   /* 17 Customer details: Personal Details, Other Details, KYC Address.
@@ -1039,10 +1399,13 @@
   /* 24 Your loans – the loan just submitted (withdrawal allowed once the loan is active) */
   T.loanSubmitted = () => {
     const stat2 = (label, v) => `<div class="yl-stat"><span>${label}</span><b>${v}</b></div>`;
+    // DISC-592 (prototype only, not in the PRD): shortcut to the LMS login, to follow the submitted LAN there (Loans → Submitted, Approvals).
+    // Shown on dev only – the LMS is not on production.
+    const GO_LMS = () => (/\/SCCL-PRD\/lamf-journey\//.test(location.pathname) ? '' : `<a class="yl-lms proto-only" href="${LMS_LOGIN}">Go to LMS →</a>`);
     return `
     ${header('app')}
     <main class="yl">
-      <h1>Your loans</h1>
+      <div class="yl-h1"><h1>Your loans</h1>${GO_LMS()}</div>
       <h2>Loan Against Mutual Fund <span class="yl-badge sub"><i></i>Submitted</span></h2>
       <div class="yl-top">
         <div class="yl-bal">
@@ -1442,7 +1805,7 @@
           <p>For review only: choose a result to see how it is shown on the PAN Details page.</p>
           <div class="pan-mock-btns">
             <button class="btn btn-primary bold" data-r="ok">Success</button>
-            <button class="btn btn-outline" data-r="pan">Failure 1 – PAN Number mis-matching</button>
+            <button class="btn btn-outline" data-r="pan">Failure 1 – Invalid PAN Number</button>
             <button class="btn btn-outline" data-r="dob">Failure 2 – PAN DOB mis-matching</button>
             <button class="btn btn-outline" data-r="name">Failure 3 – PAN Name mis-matching</button>
           </div></div></div>`);
@@ -1485,16 +1848,31 @@
     const on = (cta, to) => document.querySelectorAll(`[data-cta="${cta}"]`).forEach((el) => { if (!el.classList.contains('is-off')) el.onclick = () => go(to); });
     on('how-calculated', '12.1.1) How is it calculated_All Portfolio');
     on('refresh-portfolio', '12.2) Refresh portfolio');
-    on('start-application', SEL);
+    on('start-application', selStart());   // DISC-609: skip the location pop up when it is already allowed
     // DISC-534: remember which offer was started (an LMS product, or the standard offer) for the Application summary
     document.querySelectorAll('[data-cta="start-application"]').forEach((b) => b.addEventListener('click', () => {
       try { if (b.dataset.lms) sessionStorage.setItem('lamf.lmsOffer', b.dataset.lms); else sessionStorage.removeItem('lamf.lmsOffer'); } catch (e) {}
       newLan(); }, true));   // DISC-574: the LAN is created here, kept in the LOS
-    on('continue', SEL);
+    on('continue', selStart());   // DISC-609
   };
   // Success toast (DISC-172, DISC-174): every time the customer lands on the Curated Offers page it shows
   // “Portfolio fetched successfully” (after Refresh Portfolio: “Portfolio refreshed successfully”) for 3 seconds.
   const TOAST_KEY = 'lamf.toast', LU_KEY = 'lamf.lastUpdated';
+  const REFRESH_KEY = 'lamf.refreshing';   // DISC-597: set while the customer is back at MF Central from Refresh Portfolio
+  const CURATED_KEY = 'lamf.curated';   // DISC-598: the Curated Offers page of the product the customer is on
+  const curatedFor = () => store.get(CURATED_KEY) || CO;
+  // DISC-609: the browser's location permission, as the prototype remembers the reviewer's choice.
+  // 'granted'  – Allow / Allow this time / Just this Time → the journey continues
+  // 'denied'   – Never allow / Block → the customer cannot proceed; the page stays blurred with Refresh
+  // 'prompt'   – the pop up was closed with ✕ (dismissed, not refused), so the browser would ask again
+  const LOC_KEY = 'lamf.location';
+  const locState = () => store.get(LOC_KEY) || 'prompt';
+  const setLoc = (v) => store.set(LOC_KEY, v);
+  // Where the Mutual Fund Selection step starts. Allowed → straight to the page. Refused → the blurred page with
+  // Refresh, because a browser does not ask again once the customer has chosen Never allow / Block. Not yet
+  // answered (or dismissed) → the same page with the browser's location pop up on top.
+  const selStart = () => ({ granted: '13.2) Mutual Fund Selection Page',
+    denied: '13.3) Mutual Fund Selection page if location disabled' }[locState()] || SEL);
   // white “verified” badge with a green tick, as in the UAT toast
   const BADGE = (() => { const pts = []; for (let k = 0; k < 24; k += 1) { const r = k % 2 ? 9.2 : 11, a = (Math.PI * k) / 12; pts.push(`${(12 + r * Math.sin(a)).toFixed(2)},${(12 - r * Math.cos(a)).toFixed(2)}`); }
     return `<svg viewBox="0 0 24 24"><polygon points="${pts.join(' ')}" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 12.3l3 3 5.8-6.2" fill="none" stroke="#12753B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; })();
@@ -1506,8 +1884,11 @@
   const curatedToast = () => {
     const lu = store.get(LU_KEY), luEl = document.querySelector('.curated .lu');
     if (lu && luEl && luEl.firstChild) luEl.firstChild.textContent = `Last updated: ${lu} `;   // time of the last refresh
-    // Shown every time the customer lands on the page (DISC-174); right after Refresh Portfolio it reads “refreshed”
-    const t = store.get(TOAST_KEY); store.set(TOAST_KEY, null);
+    // DISC-605 (replaces DISC-174): shown ONLY when the portfolio has just been fetched from MF Central – the flag is set
+    // on the way back (08 Redirecting) and cleared here, so reloading the page or coming back from another screen shows nothing.
+    const t = store.get(TOAST_KEY);
+    if (!t) return;
+    store.set(TOAST_KEY, null);
     successToast(t === 'refreshed' ? 'Portfolio refreshed successfully' : 'Portfolio fetched successfully');
   };
   // DISC-555 / DISC-574: LOS → LMS. When the customer's mutual fund portfolio is fetched from MF Central (09 Fetching), the
@@ -1526,7 +1907,9 @@
     }
     store.set('lms-los-clients', list);
   };
-  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view', '12.3) Curated Offers Page Credit line', '12.4) Curated Offers Page Not eligible minimum credit limit', '12.5) Curated Offers Page Not eligible age'].forEach((k) => { BEHAVIOUR[k] = () => { curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
+  // DISC-598: the Curated Offers page the customer is on is remembered, so a Refresh portfolio round trip comes back to the
+  // same product's page (12 Multiple, 12.3 Credit line, 12.4 / 12.5 not eligible, 12.6 no product) and not always to 12.
+  ['12) Curated Offers Page', '12.2) Curated offers page for dorpoff view', '12.3) Curated Offers Page Credit line', '12.4) Curated Offers Page Not eligible minimum credit limit', '12.5) Curated Offers Page Not eligible age', '12.6) Curated Offers Page No product'].forEach((k) => { BEHAVIOUR[k] = () => { store.set(CURATED_KEY, k); curatedAgeCheck(); curatedLinks(); curatedToast(); }; });
   // DISC-580 (prototype only, not in the PRD): after 11 Generating loan offers, a scenario pop-up stands in for the BRE result and the
   // product type – Eligible + Multiple disbursement → 12 Curated Offers (current journey); Eligible + Credit line → 12.3 (a copy of 12,
   // to be changed page by page); Eligible + Single disbursement → Work in progress; Not eligible → 12.4 (credit limit below ₹10,000) or 12.5 (age not 18 – 70) (DISC-581).
@@ -1549,6 +1932,7 @@
         ${card('prod', 'cl', 'Credit line', 'Credit line journey – Curated Offers (copy, to be changed)')}
         ${card('prod', 'single', 'Single disbursement', 'Single disbursement journey', 'Work in progress')}
         ${card('prod', 'multiple', 'Multiple disbursement', 'Current journey – Curated Offers page')}
+        ${card('prod', 'none', 'No product to offer', 'Product expired or not mapped to SCCL LOS in the LMS – no product card')}
       </div>
       <button class="btn btn-primary bold sc-go" data-go disabled>Continue</button>
     </div></div>`);
@@ -1566,7 +1950,7 @@
       if (val('bre') === 'noage') { ov.remove(); return go('12.5) Curated Offers Page Not eligible age'); }
       store.set('lamf.product', val('prod'));
       if (val('prod') === 'single') return wip('Single disbursement');
-      ov.remove(); go(val('prod') === 'cl' ? '12.3) Curated Offers Page Credit line' : '12) Curated Offers Page');
+      ov.remove(); go(({ cl: '12.3) Curated Offers Page Credit line', none: '12.6) Curated Offers Page No product' })[val('prod')] || '12) Curated Offers Page');
     };
   };
   // DISC-574: LAN – created in the LOS when Start Application is clicked on a product card (kept in the LOS only), pushed to the LMS as
@@ -1602,12 +1986,13 @@
   });
   BEHAVIOUR['12.2) Refresh portfolio'] = () => {
     const m = document.querySelector('.m-refresh'); if (!m) return;
-    m.querySelector('.close').onclick = () => go(CO);
-    // Refresh Portfolio (DISC-173): the portfolio is refreshed in place – pop up closes, Last updated shows the new time and the toast confirms it
+    m.querySelector('.close').onclick = () => go(curatedFor());   // DISC-598: back to this product's Curated Offers page
+    // DISC-597 (replaces the in-place refresh of DISC-173): Refresh Portfolio takes the customer back to MF Central –
+    // 06 Redirection loading page, then the MF Central steps, and the journey returns to the Curated Offers page.
+    // REFRESH_KEY marks the round trip so 08 shows “Portfolio refreshed successfully” and the new Last updated time.
     m.querySelector('[data-cta="refresh-portfolio"]').onclick = () => {
-      const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
-      store.set(LU_KEY, `${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`);
-      store.set(TOAST_KEY, 'refreshed'); go(CO);
+      store.set(REFRESH_KEY, true);
+      go('06) LOS to MF Central Redirection loading page');
     };   // fetch again from MF Central (P-23)
   };
 
@@ -1703,7 +2088,11 @@
   const joined = (sel) => () => boxesOf(sel)().map((i) => i.value).join('');
   BEHAVIOUR['07.2) MF Central OTP Page'] = demoOtpScreen(joined('.mock-card'), boxesOf('.mock-card'), '.mock-card [data-cta="submit"]', '07.3) MF Central Select AMCs Page');
   BEHAVIOUR['16.3) KYC Verification Page Email verification popup'] = demoOtpScreen(joined('.m-eotp'), boxesOf('.m-eotp'), '.m-eotp [data-cta="submit-otp"]', '16.4) KYC Verification Page email verification completed');
-  BEHAVIOUR['16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP'] = demoOtpScreen(() => (document.querySelector('.dl-in') || {}).value || '', () => [...document.querySelectorAll('.dl-in')], '[data-cta="submit"]', '16.5.4) KYC Verification Page Aadhar verification Enter PIN');
+  // DISC-623: the OTP field is #mp-otp since the Meri Pehchaan rebuild (DISC-616) – it was still being read from the
+  // old .dl-in, so the OTP never registered and Continue did nothing. Read it from the card itself so a later rename
+  // of the field cannot break the screen again.
+  const mpInput = () => [...document.querySelectorAll('.mp-card input')];
+  BEHAVIOUR['16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP'] = demoOtpScreen(() => (mpInput()[0] || {}).value || '', mpInput, '[data-cta="submit"]', '16.5.4) KYC Verification Page Aadhar verification Enter PIN');
 
   BEHAVIOUR['07) MF Central Data Check Mock'] = () => {
     document.querySelectorAll('.pan-mock [data-r]').forEach((bt) => { bt.onclick = () => go(bt.dataset.r === 'yes' ? '07.2) MF Central OTP Page' : '07.1) PAN and Mobile Number Combination No Data Available'); });
@@ -1733,35 +2122,53 @@
    ['09) MF Central to LOS Fetching Mutual Fund Portfolio Page', '10) MF Central to LOS Analysing Mutual Fund Portfolio Page', 3000],
    ['10) MF Central to LOS Analysing Mutual Fund Portfolio Page', '11) MF Central to LOS Generating Loan Page', 3000],
    ['11) MF Central to LOS Generating Loan Page', null, 3000]]   // DISC-580: 11 → BRE / product scenario pop-up (breMock), then 12 / 12.3
-    .forEach(([from, to, ms]) => { BEHAVIOUR[from] = () => { TIMERS.push(setTimeout(() => (to ? go(to) : breMock()), ms)); }; });
+    .forEach(([from, to, ms]) => { BEHAVIOUR[from] = () => { TIMERS.push(setTimeout(() => {
+      if (to) return go(to);
+      // DISC-598: on a Refresh portfolio round trip the product does not change – skip the scenario pop-up and
+      // return to the Curated Offers page the customer refreshed from (same for every product).
+      if (store.get(REFRESH_KEY)) { store.set(REFRESH_KEY, null); return go(curatedFor()); }
+      breMock();
+    }, ms)); }; });
   // Back from MF Central with the portfolio → the Curated Offers page shows the success toast
   { const prev08 = BEHAVIOUR['08) MF Central to LOS Redirecting Page'];
-    BEHAVIOUR['08) MF Central to LOS Redirecting Page'] = () => { store.set(TOAST_KEY, 'fetched'); store.set(LU_KEY, null); prev08(); }; }
+    BEHAVIOUR['08) MF Central to LOS Redirecting Page'] = () => {
+      if (store.get(REFRESH_KEY)) {   // DISC-597: came back from Refresh Portfolio – keep the refreshed wording and stamp the new time
+        store.set(TOAST_KEY, 'refreshed');   // DISC-598: the flag is cleared at 11, on the way back to the Curated Offers page
+        const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
+        store.set(LU_KEY, `${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`);
+      } else { store.set(TOAST_KEY, 'fetched'); store.set(LU_KEY, null); }
+      prev08();
+    }; }
 
   // Screens 13 – 16.5.9 navigation (DISC-168): CTA → next screen; DigiLocker hand-back screens advance on their own.
   const S13 = { loc: '13.1) Mutual Fund Selection Location access', sel: '13.2) Mutual Fund Selection Page', off: '13.3) Mutual Fund Selection page if location disabled',
-    sum: '14) Loan Application Summary', kyc: '16.1) KYC Verification Page', det: '16.2) KYC Verification Page view details popup', em: '16.3) KYC Verification Page Email verification popup',
+    sum: '14) Loan Application Summary', sumCl: '14.1) Loan Application Summary Credit line', kyc: '16.1) KYC Verification Page', det: '16.2) KYC Verification Page view details popup', em: '16.3) KYC Verification Page Email verification popup',
     emOk: '16.4) KYC Verification Page email verification completed', dg1: '16.5.1) KYC Verification Page Aadhar verification', dg2: '16.5.2) KYC Verification Page Aadhar verification Enter aadhar',
-    dg3: '16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP', dg4: '16.5.4) KYC Verification Page Aadhar verification Enter PIN', dg5: '16.5.5) KYC Verification Page Aadhar verification Fetching',
+    dg3: '16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP', dg4: '16.5.4) KYC Verification Page Aadhar verification Enter PIN',
+    dlc: '16.5.4.1) KYC Verification Page Aadhar verification DigiLocker consent', dlp: '16.5.4.2) KYC Verification Page Aadhar verification DigiLocker processing',
+    dlb: '16.5.4.3) KYC Verification Page Aadhar verification DigiLocker redirecting to requester', dlr: '16.5.4.4) KYC Verification Page Aadhar verification redirecting from DigiLocker to Digio',
+    dg5: '16.5.5) KYC Verification Page Aadhar verification Fetching',
     dg6: '16.5.6) KYC Verification Page Aadhar verification process done in digilocker yet to redirect to los', dg7: '16.5.7) KYC Verification Page Aadhar verification process done in digilocker  to los auto redirection',
     dg8: '16.5.8) KYC Verification Page Aadhar verification process done in digilocker  redirected to los but status getting updated', dg9: '16.5.9) KYC Verification Page Aadhar verification completed' };
   const NAV = {
-    [S13.loc]: { 'loc-allow': S13.sel, 'loc-once': S13.sel, 'loc-block': S13.off },
-    [S13.off]: { refresh: S13.loc },
-    ['13.4) Mutual Fund Selection page if location disabled & proceed']: { 'yes-continue': S13.sel, 'go-dashboard': CO },
+    // DISC-609: the location screens are wired below – the choice is remembered and decides where each CTA goes
     [S13.sel]: { 'continue-to-apply': S13.sum, back: CO },
     ['13.5) Mutual Fund Selection page loan amount edit']: { 'update-loan': S13.sel, 'continue-to-apply': S13.sum, back: CO },
     ['13.6) Mutual Fund Selection page loan amount edit as fund wise']: { 'continue-to-apply': S13.sum, back: CO },
     [S13.sum]: { continue: S13.kyc, back: S13.sel },
+    [S13.sumCl]: { continue: S13.kyc, back: S13.sel },   // DISC-594: Credit line summary
     [S13.kyc]: { 'view-details': S13.det, 'verify-email': S13.em, back: S13.sum },
     [S13.det]: { close: S13.kyc, back: S13.sum },
     [S13.emOk]: { 'start-kyc': S13.dg1, 'view-details': S13.det, back: S13.sum },
     [S13.dg1]: { proceed: S13.dg2, cancel: S13.emOk },
     [S13.dg2]: { next: S13.dg3 },
-    [S13.dg4]: { done: S13.dg5 },
+    [S13.dg4]: { done: S13.dlc },   // DISC-624: the PIN hands over to the DigiLocker consent form
+    [S13.dlc]: { deny: S13.dg1 },   // Allow is wired in the behaviour below – it needs both documents ticked
+    [S13.dlb]: { continue: S13.dlr },
     [S13.dg9]: { 'view-details': S13.det, back: S13.sum },
   };
-  const AUTO = [[S13.dg5, S13.dg6, 2500], [S13.dg6, S13.dg7, 1500], [S13.dg7, S13.dg8, 1500], [S13.dg8, S13.dg9, 3000]];
+  const AUTO = [[S13.dlp, S13.dlb, 2200], [S13.dlb, S13.dlr, 2500], [S13.dlr, S13.dg5, 1800],
+    [S13.dg5, S13.dg6, 2500], [S13.dg6, S13.dg7, 1500], [S13.dg7, S13.dg8, 1500], [S13.dg8, S13.dg9, 3000]];
   Object.entries(NAV).forEach(([scr, map]) => {
     const prev = BEHAVIOUR[scr];
     BEHAVIOUR[scr] = () => {
@@ -1772,10 +2179,191 @@
       });
     };
   });
+  // DISC-614: the fund cards are live – Select All picks every fund, each card's Selected Amount can be edited with the
+  // pencil and confirmed with the tick, and the header, the Loan Amount box and the Continue CTA follow.
+  //   No of Units    – the eligible units held (the BRE has already dropped units that are pledged elsewhere)
+  //   Current Value  – No of Units × NAV
+  //   Max Limit      – Current Value × the LTV % of the fund's category (equity 45%, debt 75%)
+  //   Selected Amount– what the customer chooses to borrow against that fund, up to its Max Limit
+  // The market value of the units selected is taken as Selected Amount ÷ LTV % (PROVISIONAL – it reproduces the owner's
+  // UAT figures to within a few paise, e.g. 65,000 ÷ 75% = 86,666.67; the exact formula is still to be given).
+  const wireFundCards = () => {
+    const cards = [].slice.call(document.querySelectorAll('.sel-card')); if (!cards.length) return;
+    const all = document.getElementById('sel-all');
+    const amtOf = (c) => num(c.querySelector('.amt') ? c.querySelector('.amt').textContent : 0);
+    const isOn = (c) => c.querySelector('.cbx').classList.contains('on');
+    const setAmt = (c, v) => { const el = c.querySelector('.amt');
+      if (el) el.innerHTML = `${rs(inr(v))}<button type="button" class="pen" data-cta="edit-amount" aria-label="Edit selected amount">${ICON.pencil}</button>`; };
+    const setOn = (c, on) => { const b = c.querySelector('.cbx');
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.innerHTML = on ? ICON.check : '';
+      if (!on) { setAmt(c, 0); const pen = c.querySelector('[data-cta="edit-amount"]'); if (pen) pen.onclick = () => openAmt(c); } };
+    const refresh = () => {
+      let total = 0, mv = 0, n = 0;
+      cards.forEach((c) => { const v = isOn(c) ? amtOf(c) : 0; if (v > 0) { n += 1; total += v;
+        const ltv = Number(c.dataset.ltv) || 0; if (ltv) mv += v / (ltv / 100); } });
+      const mvEl = document.getElementById('fs-mv'), nEl = document.getElementById('fs-n');
+      if (mvEl) mvEl.innerHTML = rs(AMT(mv));   // DISC-622: an amount always carries 2 decimals
+      if (nEl) nEl.textContent = n;
+      const on = cards.filter(isOn).length;
+      if (all) { all.classList.toggle('part', on > 0 && on < cards.length); all.classList.toggle('on', on === cards.length);
+        all.innerHTML = on === cards.length ? ICON.check : '<i></i>'; }
+      const range = document.getElementById('lb-range'), amtEl = document.getElementById('lb-amt');
+      const cta = document.querySelector('[data-cta="continue-to-apply"]');
+      if (range && total > 0) {
+        const t = Math.min(total, LOAN_MAX);
+        // the knob can only sit on a multiple of ₹100, so it is positioned from the floored value while the
+        // Loan Amount and the CTA show the exact total of the selected amounts
+        range.value = Math.floor(t / LOAN_STEP) * LOAN_STEP;
+        range.style.setProperty('--p', ((t - LOAN_MIN) / (LOAN_MAX - LOAN_MIN)) * 100 + '%');
+        if (amtEl) amtEl.innerHTML = rs(inr(t));
+        if (cta) cta.innerHTML = `Continue to apply ${rs(inr(t))}`; }
+      store.set(SUM_LOAN, Math.round(total) || null);   // DISC-615: carried to the Application summary
+      store.set(SUM_PLEDGE, mv || null);
+    };
+    // the pencil and the tick are bound directly – the Work in progress guard (DISC-552) only lets through
+    // elements that carry their own click handler
+    const bindShow = (c) => { const pen = c.querySelector('[data-cta="edit-amount"]'); if (pen) pen.onclick = () => openAmt(c); };
+    const openAmt = (c) => {
+      const max = Number(c.dataset.max) || 0, box = c.querySelector('.sel-amt');
+      box.querySelector('.amt').outerHTML = `<span class="amt-edit"><span class="rs">₹</span> <input class="amt-in" inputmode="numeric" value="${amtOf(c)}"><button type="button" class="ok" data-cta="ok-amount" aria-label="Confirm amount">${ICON.check}</button></span>`;
+      const inp = box.querySelector('.amt-in'), ok = box.querySelector('[data-cta="ok-amount"]');
+      const commit = () => {
+        const v = Math.max(0, Math.min(max, num(inp.value)));
+        box.querySelector('.amt-edit').outerHTML = `<span class="amt">${rs(inr(v))}<button type="button" class="pen" data-cta="edit-amount" aria-label="Edit selected amount">${ICON.pencil}</button></span>`;
+        bindShow(c);
+        if (v > 0 && !isOn(c)) setOn(c, true);
+        refresh();
+      };
+      ok.onclick = commit;
+      inp.addEventListener('input', () => { inp.value = inp.value.replace(/[^\d]/g, '').slice(0, 11); });
+      inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); commit(); } });
+      inp.focus(); inp.select();
+    };
+    cards.forEach((c) => {
+      const pick = () => { setOn(c, !isOn(c)); bindShow(c); refresh(); };
+      const cb = c.querySelector('[data-cta="pick-fund"]');
+      cb.onclick = pick;
+      cb.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pick(); } });
+      bindShow(c);
+    });
+    if (all) {
+      const toggle = () => { const every = cards.every(isOn); cards.forEach((c) => setOn(c, !every)); refresh(); };
+      all.onclick = toggle;
+      all.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+    }
+    refresh();
+  };
+
+  // DISC-612: the loan amount box is wired on every screen that draws the Mutual Fund Selection page
+  ['13.1) Mutual Fund Selection Location access', '13.2) Mutual Fund Selection Page',
+   '13.3) Mutual Fund Selection page if location disabled', '13.4) Mutual Fund Selection page if location disabled & proceed',
+   '13.5) Mutual Fund Selection page loan amount edit', '13.6) Mutual Fund Selection page loan amount edit as fund wise'].forEach((scr) => {
+    const prev = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => { if (prev) prev(); wireLoanBox(); wireFundCards(); };
+  });
+
+  // DISC-609: location permission flow.
+  //  13.1 pop up – Allow / Allow this time → granted → 13.2; Never allow / Block → denied → 13.3;
+  //               ✕ close → dismissed (still not allowed) → 13.3.
+  //  13.3 blurred page – Refresh → the ongoing application pop up (13.4).
+  //  13.4 pop up – Yes, Continue → checks the permission again: granted → 13.2, denied → stays blurred (13.3),
+  //               dismissed → the browser asks again (13.1). No, Take me to the dashboard → the Curated Offers page.
+  const S13_4 = '13.4) Mutual Fund Selection page if location disabled & proceed';
+  {
+    const wire = (scr, map) => { const prev = BEHAVIOUR[scr];
+      BEHAVIOUR[scr] = () => { if (prev) prev();
+        Object.entries(map).forEach(([cta, fn]) => {
+          const els = cta === 'close' ? document.querySelectorAll('.overlay .close') : document.querySelectorAll(`[data-cta="${cta}"]`);
+          els.forEach((el) => { el.style.cursor = 'pointer'; el.onclick = (e) => { e.preventDefault(); fn(); }; });
+        }); }; };
+    const allow = () => { setLoc('granted'); go(S13.sel); };
+    const refuse = () => { setLoc('denied'); go(S13.off); };
+    const dismiss = () => { setLoc('prompt'); go(S13.off); };
+    wire(S13.loc, { 'loc-allow': allow, 'loc-once': allow, 'loc-block': refuse, 'loc-close': dismiss });
+    wire(S13.off, { refresh: () => go(S13_4) });
+    wire(S13_4, {
+      'yes-continue': () => { const v = locState(); go(v === 'granted' ? S13.sel : v === 'denied' ? S13.off : S13.loc); },
+      'go-dashboard': () => go(curatedFor()),
+    });
+  }
+
+  // DISC-594: on the Credit line journey (product chosen in the scenario pop-up after 11) the Mutual Fund Selection screens
+  // continue to 14.1) Loan Application Summary Credit line instead of 14. Wrapped after the NAV wiring above, so this binding wins.
+  [S13.sel, '13.5) Mutual Fund Selection page loan amount edit', '13.6) Mutual Fund Selection page loan amount edit as fund wise'].forEach((scr) => {
+    const prev = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => {
+      if (prev) prev();
+      if (store.get('lamf.product') !== 'cl') return;
+      document.querySelectorAll('[data-cta="continue-to-apply"]').forEach((el) => { el.onclick = (e) => { e.preventDefault(); go(S13.sumCl); }; });
+    };
+  });
+
   { const prev09 = BEHAVIOUR['09) MF Central to LOS Fetching Mutual Fund Portfolio Page'];   // DISC-574: portfolio fetched → client created in the LMS
     BEHAVIOUR['09) MF Central to LOS Fetching Mutual Fund Portfolio Page'] = () => { pushClientToLms(); if (prev09) prev09(); }; }
-  { const prevSum = BEHAVIOUR[S13.sum];   // DISC-574: Continue on the Application Summary pushes the LAN to the LMS as a DRAFT
-    BEHAVIOUR[S13.sum] = () => { prevSum(); document.querySelectorAll('[data-cta="continue"]').forEach((el) => el.addEventListener('click', pushDraftToLms, true)); }; }
+  // DISC-592: 23 Application submitted → the LAN moves from DRAFT to SUBMITTED in the LMS (Loans → Submitted, Approvals → Loan account opening)
+  const submitLanToLms = () => {
+    let lan = null; try { lan = sessionStorage.getItem('lamf.lan'); } catch (e) {}
+    let list = store.get('lms-los-drafts', []);
+    if (!lan || !list.some((d) => d.lan === lan)) { pushDraftToLms(); try { lan = sessionStorage.getItem('lamf.lan'); } catch (e) {} list = store.get('lms-los-drafts', []); }
+    const z = (v) => (v < 10 ? '0' : '') + v, w = new Date();
+    list.forEach((d) => { if (d.lan === lan && d.status !== 'Submitted') { d.status = 'Submitted'; d.subDate = z(w.getDate()) + '/' + z(w.getMonth() + 1) + '/' + w.getFullYear(); d.subAt = z(w.getHours()) + ':' + z(w.getMinutes()) + ':' + z(w.getSeconds()); } });
+    store.set('lms-los-drafts', list);
+  };
+  [S13.sum, S13.sumCl].forEach((scr) => {   // DISC-616: Digio consent – unticking the authorisation greys out Proceed (UAT 06-12-2026)
+  { const prevDg = BEHAVIOUR[S13.dg1];
+    BEHAVIOUR[S13.dg1] = () => {
+      if (prevDg) prevDg();
+      const box = document.getElementById('dg-auth'), btn = document.querySelector('[data-cta="proceed"]');
+      if (!box || !btn) return;
+      const sync = () => { const on = box.classList.contains('on');
+        box.setAttribute('aria-checked', String(on));
+        btn.classList.toggle('off', !on); btn.setAttribute('aria-disabled', String(!on)); };
+      const toggle = () => { box.classList.toggle('on'); sync(); };
+      box.onclick = (e) => { e.preventDefault(); toggle(); };
+      box.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+      sync();
+    }; }
+  // DISC-616: Meri Pehchaan pages – the eye shows / hides the value, Return to Digio goes back to the consent page
+  // 16.5.4.1 DigiLocker consent form (DISC-624): the customer ticks the two issued documents – Allow stays
+  // disabled until both are selected, as the owner described the journey.
+  BEHAVIOUR[S13.dlc] = () => {
+    const all = document.getElementById('dlc-all'), boxes = [...document.querySelectorAll('[data-doc]')];
+    const allow = document.querySelector('[data-cta="allow"]');
+    if (!all || !allow) return;
+    const set = (el, on) => { el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); };
+    const sync = () => {
+      const n = boxes.filter((b) => b.classList.contains('on')).length;
+      set(all, n === boxes.length); all.classList.toggle('part', n > 0 && n < boxes.length);
+      allow.classList.toggle('off', n !== boxes.length);
+    };
+    const key = (el) => (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); el.onclick(); } };
+    boxes.forEach((b) => { b.onclick = () => { set(b, !b.classList.contains('on')); sync(); }; b.onkeydown = key(b); });
+    all.onclick = () => { const on = !boxes.every((b) => b.classList.contains('on')); boxes.forEach((b) => set(b, on)); sync(); };
+    all.onkeydown = key(all);
+    allow.onclick = () => { if (!allow.classList.contains('off')) go(S13.dlp); };
+    sync();
+  };
+
+  [S13.dg2, S13.dg3, S13.dg4].forEach((scr) => {
+    const prev = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => {
+      if (prev) prev();
+      document.querySelectorAll('.mp-eye').forEach((b) => { b.onclick = () => {
+        const inp = b.parentElement.querySelector('input'); if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        b.setAttribute('aria-label', inp.type === 'password' ? 'Show value' : 'Hide value'); }; });
+      document.querySelectorAll('[data-cta="return-digio"]').forEach((a2) => { a2.onclick = () => go(S13.dg1); });
+    };
+  });
+
+  // DISC-615: the styled tenure dropdown
+    const prevDd = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => { if (prevDd) prevDd(); wireDropdowns(); };
+  });
+  [S13.sum, S13.sumCl].forEach((scr) => {   // DISC-574: Continue on the Application Summary pushes the LAN to the LMS as a DRAFT (DISC-594: also 14.1)
+    const prevSum = BEHAVIOUR[scr];
+    BEHAVIOUR[scr] = () => { if (prevSum) prevSum(); document.querySelectorAll('[data-cta="continue"]').forEach((el) => el.addEventListener('click', pushDraftToLms, true)); };
+  });
   AUTO.forEach(([from, to, ms]) => { const prev = BEHAVIOUR[from]; BEHAVIOUR[from] = () => { if (prev) prev(); TIMERS.push(setTimeout(() => go(to), ms)); }; });
 
   // Screens 16.6 – 24 (DISC-171): Photo → Bank → Customer details → Pledging → Agreement & E-Mandate → Submitted → Your loans.
@@ -1812,19 +2400,54 @@
     TIMERS.push(t);
   };
   const q1 = (s) => document.querySelector(s);
+  { const prevSb = BEHAVIOUR[S16.sb]; BEHAVIOUR[S16.sb] = () => { if (prevSb) prevSb(); submitLanToLms(); }; }   // DISC-592
 
+  // DISC-595: whichever UPI way is used, the prototype returns the same demo account (no bank or UPI service is called)
+  const upiDone = () => {
+    store.set(KB.bank, { holder: KYC_PROFILE.name, account: '50100987654321', ifsc: 'HDFC0001234', name: 'HDFC Bank', type: 'Savings' });
+    go(S16.done);
+  };
+  // DISC-595: “Select UPI app” – the customer is taken to that app to approve the request. The prototype shows the redirect
+  // and comes back verified (the same mock style as the MF Central and NPCI redirections).
+  const upiRedirect = (app) => {
+    if (document.querySelector('.upi-ov')) return;
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay upi-ov"><div class="modal upi-mock">
+      <span class="sim-tag">Prototype only · the real journey opens the app</span>
+      <div class="upi-sp" aria-hidden="true"></div>
+      <h3>Opening ${app}…</h3>
+      <p>Approve the request in ${app} to share your bank details with Shriram Credit.</p>
+    </div></div>`);
+    const ov = document.querySelector('.upi-ov');
+    TIMERS.push(setTimeout(() => {
+      const m = ov.querySelector('.upi-mock');
+      m.innerHTML = `<span class="sim-tag">Prototype only · the real journey opens the app</span>
+        <div class="upi-ok" aria-hidden="true">✓</div><h3>Approved in ${app}</h3>
+        <p>Your bank details have been shared. Taking you back to the application…</p>`;
+      TIMERS.push(setTimeout(() => { ov.remove(); upiDone(); }, 1600));
+    }, 2200));
+  };
   // 16.7 Bank Details: manual entry (account + confirm, IFSC → bank / branch, type, holder) or UPI ID fetch
   BEHAVIOUR[S16.bank] = () => {
     const f = q1('.bk-form'); if (!f) return;
     const $ = (id) => f.querySelector('#' + id);
     const map = { acc: 'bk-acc', acc2: 'bk-acc2', ifsc: 'bk-ifsc', type: 'bk-type', holder: 'bk-holder', upi: 'bk-upi' };
     const err = (k, m) => { const e = f.querySelector(`[data-bk-err="${k}"]`); if (e) e.textContent = m || ''; if (map[k]) $(map[k]).classList.toggle('has-err', !!m); };
-    let mode = 'manual';
+    let mode = 'manual', way = 'enter';
+    const verifyBtn = f.querySelector('[data-cta="verify-bank"]');
+    // DISC-595: the UPI option offers three ways – Enter UPI ID, Scan QR, Select UPI app (the app redirect does the verification itself)
+    const syncWay = () => {
+      f.querySelectorAll('[data-upi-way]').forEach((x) => x.classList.toggle('on', x.dataset.upiWay === way));
+      f.querySelectorAll('.bk-way').forEach((p) => { p.hidden = p.dataset.way !== way; });
+      verifyBtn.hidden = mode === 'upi' && way === 'app';
+    };
+    f.querySelectorAll('[data-upi-way]').forEach((b) => { b.onclick = () => { way = b.dataset.upiWay; err('upi', ''); syncWay(); }; });
+    f.querySelectorAll('[data-upi-app]').forEach((b) => { b.onclick = () => upiRedirect(b.dataset.upiApp); });
     f.querySelectorAll('[data-bk]').forEach((b) => { b.onclick = () => {
       mode = b.dataset.bk;
       f.querySelectorAll('[data-bk]').forEach((x) => x.classList.toggle('on', x === b));
       f.querySelector('.bk-manual').hidden = mode !== 'manual';
       f.querySelector('.bk-upi').hidden = mode !== 'upi';
+      syncWay();
     }; });
     ['bk-acc', 'bk-acc2'].forEach((id) => $(id).addEventListener('input', () => { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 18); err(id === 'bk-acc' ? 'acc' : 'acc2', ''); }));
     $('bk-ifsc').addEventListener('input', () => {
@@ -1838,10 +2461,11 @@
     $('bk-upi').addEventListener('input', () => err('upi', ''));
     f.querySelector('[data-cta="verify-bank"]').onclick = () => {
       if (mode === 'upi') {
-        const u = $('bk-upi').value.trim();
-        if (!/^[\w.\-]{2,}@[A-Za-z]{2,}$/.test(u)) return err('upi', 'Please enter a valid UPI ID (e.g. name@okhdfcbank).');
-        store.set(KB.bank, { holder: KYC_PROFILE.name, account: '50100987654321', ifsc: 'HDFC0001234', name: 'HDFC Bank', type: 'Savings' });   // prototype: any valid UPI ID returns this account
-        return go(S16.done);
+        if (way === 'enter') {
+          const u = $('bk-upi').value.trim();
+          if (!/^[\w.\-]{2,}@[A-Za-z]{2,}$/.test(u)) return err('upi', 'Please enter a valid UPI ID (e.g. name@okhdfcbank).');
+        }
+        return upiDone();   // DISC-595: Scan QR needs no field – the customer approves the request in the UPI app
       }
       const a = $('bk-acc').value, a2 = $('bk-acc2').value, ic = $('bk-ifsc').value, t = $('bk-type').value, h = $('bk-holder').value.trim();
       const e = {
@@ -2005,6 +2629,10 @@
     '16.5.2) KYC Verification Page Aadhar verification Enter aadhar',
     '16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP',
     '16.5.4) KYC Verification Page Aadhar verification Enter PIN',
+    '16.5.4.1) KYC Verification Page Aadhar verification DigiLocker consent',
+    '16.5.4.2) KYC Verification Page Aadhar verification DigiLocker processing',
+    '16.5.4.3) KYC Verification Page Aadhar verification DigiLocker redirecting to requester',
+    '16.5.4.4) KYC Verification Page Aadhar verification redirecting from DigiLocker to Digio',
     '16.5.5) KYC Verification Page Aadhar verification Fetching',
     '16.5.6) KYC Verification Page Aadhar verification process done in digilocker yet to redirect to los',
   ];
@@ -2076,8 +2704,8 @@
     document.body.className = '';
     document.body.innerHTML = html;
     if (opts.bodyClass) document.body.classList.add(opts.bodyClass);
-    // OTP boxes: auto-advance
-    document.querySelectorAll('.otp input, .dl-pin input').forEach((inp, idx, all) => {
+    // OTP boxes: auto-advance (DISC-623: the old .dl-pin boxes are gone – the Meri Pehchaan PIN is a single field)
+    document.querySelectorAll('.otp input').forEach((inp, idx, all) => {
       inp.addEventListener('input', () => { if (inp.value && all[idx + 1]) all[idx + 1].focus(); });
     });
     if (opts.scroll) requestAnimationFrame(() => window.scrollTo(0, opts.scroll === 'bottom' ? document.body.scrollHeight : opts.scroll));
@@ -2092,11 +2720,14 @@
       document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) show(false); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') show(false); });
     });
+    wireCq();   // DISC-621: the “?” calculation explainers (bound directly so the WIP guard of DISC-552 lets them through)
     document.querySelectorAll('[data-credit]').forEach((a) => { a.onclick = creditPopup; });
     document.querySelectorAll('[data-profile]').forEach((a) => { a.onclick = profilePopup; });
     if (opts.scrollTo) requestAnimationFrame(() => { const t = document.querySelector(opts.scrollTo); if (t) window.scrollTo(0, t.getBoundingClientRect().top + scrollY - (opts.offset || 0)); });
-    // Popup open → freeze the page behind it (only the popup scrolls)
-    const hasPopup = !!document.querySelector('.overlay');
+    // Popup open → freeze the page behind it (only the popup scrolls).
+    // DISC-611: a dim-only overlay (.overlay.dim – the location message) is the exception: it just greys the page
+    // out and blocks clicks, the page behind it still scrolls.
+    const hasPopup = !!document.querySelector('.overlay:not(.dim)');
     document.body.classList.toggle('modal-open', hasPopup);
     document.documentElement.classList.toggle('modal-open', hasPopup);
     simulationNotice();
@@ -2111,5 +2742,7 @@
     devnav();
   }
 
-  window.LAMF = { BANK_DEMO, T, render, renderPRD, withModal, loader, SEL_DEFAULT, SCREENS, FLOW, BEHAVIOUR, OTP_RULES, OTP_ERR, MOBILE_ERR, FUNDS, F, PORTFOLIO, CUSTOMER };
+  // DISC-627: the revamped journey (assets/revamp.js) builds its own screens from the same data and chrome
+  window.LAMF = { BANK_DEMO, T, render, renderPRD, withModal, loader, SEL_DEFAULT, SCREENS, FLOW, BEHAVIOUR, OTP_RULES, OTP_ERR, MOBILE_ERR, FUNDS, F, PORTFOLIO, CUSTOMER,
+    header, img, rs, inr, AMT, UNITS, LIMIT, ICON, go, store, K, processingFee, logoLink };
 })();

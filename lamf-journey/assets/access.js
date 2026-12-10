@@ -12,7 +12,7 @@
   // DISC-585: the development site (…/SCCL-PRD/dev/) is only for the owner; production uses the sheet for everyone on it
   var DEV_SITE = /\/SCCL-PRD\/dev\//.test(location.pathname), DEV_USERS = ['azhagarsamy.s@shriramcredit.in'];
   function devOk(mail) { return !DEV_SITE || DEV_USERS.indexOf(String(mail || '').trim().toLowerCase()) >= 0; }
-  var NAMES = { prd: 'PRD document', brd: 'BRD documents', journey: 'LOS', comms: 'Communications', calc: 'Calculator', lms: 'LMS' };
+  var NAMES = { home: 'Home page', prd: 'PRD document', brd: 'BRD documents', journey: 'LOS', comms: 'Communications', calc: 'Calculator', lms: 'LMS' };
   var me = document.currentScript, mod = me && me.getAttribute('data-m');
   var base = me ? me.src.replace(/assets\/access\.js.*$/, '') : '';   // site folder (…/lamf-journey/), works from sub-folders too
   function get() { try { var s = JSON.parse(sessionStorage.getItem(KEY)); return s && s.exp > Date.now() ? s : null; } catch (e) { return null; } }
@@ -22,7 +22,7 @@
     return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); });
   }
-  function allowed(m, s) { s = s || get(); return !ON || !m || !!(s && s.mods && s.mods.indexOf(m) >= 0 && devOk(s.mail)); }
+  function allowed(m, s) { s = s || get(); return !ON || !m || !!(s && s.mods && (m === 'home' || s.mods.indexOf(m) >= 0) && devOk(s.mail)); }   // 'home' (DISC-588): any signed-in user
   function go(m) { location.replace(base + 'access.html?m=' + encodeURIComponent(m) + '&next=' + encodeURIComponent(location.href)); }
   window.LAMF_ACCESS = {
     on: ON, names: NAMES, base: base, get: get, allowed: allowed, clear: clear,

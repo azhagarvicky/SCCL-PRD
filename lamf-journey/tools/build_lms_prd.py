@@ -720,7 +720,7 @@ MODULES = [
 INT_COLUMNS = [('ID', 'Reference number'), ('Integration', 'Which system is affected'), ('Purpose', 'Why'), ('Trigger', 'When it happens'),
                ('Input', 'Data used'), ('Expected Output', 'What the other system shows'), ('Success Behaviour', 'What the user sees'), ('Failure Behaviour', 'If it fails')]
 INTEGRATIONS = [
- ('INT-L01', 'LOS – Curated offers', 'Offer an LMS product to LOS customers', 'Product created by the OPS Maker, approved by the OPS Checker, then the OPS Checker switches on “SCCL LOS” in Update Product Access Policy (Sl. No 7)',
+ ('INT-L01', 'LOS – Curated offers', 'Offer an LMS product to LOS customers', 'Product created by the OPS Maker, approved by the OPS Checker, then the OPS Checker switches on “SCCL LOS” in Update Product Access Policy (Sl. No 7); the product must be within its validity (Valid From – Valid Till) – an expired product or one not mapped to SCCL LOS shows no card on Curated Offers',
   'Product terms (rate, tenure, PF)', 'An offer card for the product on the Curated offers page: Interest Rate (minimum rate) and Tenure in Months from the product (one tenure → that value, e.g. 12; several → min – max, e.g. 12 - 36); Credit Limit and Processing Fee calculated by the LOS',
   'The customer can start an application on that product', pend('LP-07')),
  ('INT-L02', 'LOS – Application summary', 'Apply the product rules to the application', 'Customer starts the application from that offer',

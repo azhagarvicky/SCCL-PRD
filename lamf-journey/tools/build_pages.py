@@ -31,13 +31,15 @@ PAGES = {
  "12.3) Curated Offers Page Credit line": f"LAMF.render({CUR})",   # DISC-580: Credit line copy of 12
  "12.4) Curated Offers Page Not eligible minimum credit limit": "LAMF.render(LAMF.T.curated({minLimit:true}))",   # DISC-581
  "12.5) Curated Offers Page Not eligible age": f"LAMF.render({CUR})",   # DISC-581: age message forced by lamf.js on this screen
- "13.1) Mutual Fund Selection Location access": f"LAMF.render({SEL} + LAMF.T.locationPopup(), {{bodyClass:'scrolled-bottom'}})",
+ "12.6) Curated Offers Page No product": "LAMF.render(LAMF.T.curated({noProduct:true}))",   # DISC-589
+ "13.1) Mutual Fund Selection Location access": f"LAMF.render({SEL} + LAMF.T.locationPopup())",   # DISC-610: the real page from the top, scrollable behind the pop up
  "13.2) Mutual Fund Selection Page": f"LAMF.render({SEL})",
- "13.3) Mutual Fund Selection page if location disabled": "LAMF.render(LAMF.T.selection(Object.assign({ctaDisabled:true}, LAMF.SEL_DEFAULT)) + '<div class=\"overlay\" style=\"background:rgba(40,40,40,.4)\"></div>' + LAMF.T.locationToast(), {bodyClass:'scrolled-bottom'})",
- "13.4) Mutual Fund Selection page if location disabled & proceed": f"LAMF.render(LAMF.withModal({SEL}, LAMF.T.ongoingModal(), true) + LAMF.T.locationPopup(), {{bodyClass:'scrolled-bottom'}})",
+ "13.3) Mutual Fund Selection page if location disabled": "LAMF.render(LAMF.T.selection(Object.assign({ctaDisabled:true}, LAMF.SEL_DEFAULT)) + '<div class=\"overlay dim\" style=\"background:rgba(40,40,40,.4)\"></div>' + LAMF.T.locationToast(), {bodyClass:'loc-blocked'})",   # DISC-610 / DISC-611: from the top, dimmed but scrollable
+ "13.4) Mutual Fund Selection page if location disabled & proceed": f"LAMF.render(LAMF.withModal({SEL}, LAMF.T.ongoingModal(), true))",   # DISC-609: reached from Refresh on 13.3 – no location pop up here; DISC-610: from the top
  "13.5) Mutual Fund Selection page loan amount edit": "LAMF.render(LAMF.T.selection({editLoan:'9530700', sliderPct:47.6, mv:'1,27,07,600.09', count:1, selected:{icici:'95,30,700'}, ctaDisabled:true, cta:'95,30,700'}))",
  "13.6) Mutual Fund Selection page loan amount edit as fund wise": "LAMF.render(LAMF.T.selection({loan:'95,30,700', sliderPct:47.6, mv:'1,27,07,600.09', count:1, editing:{icici:'100000'}, cta:'95,30,700'}), {bodyClass:'scrolled-sel'})",
  "14) Loan Application Summary": "LAMF.render(LAMF.T.summary())",
+ "14.1) Loan Application Summary Credit line": "LAMF.render(LAMF.T.summaryCl())",   # DISC-594
  "16.1) KYC Verification Page": "LAMF.render(LAMF.T.kyc({email:'input'}))",
  "16.2) KYC Verification Page view details popup": "LAMF.render(LAMF.withModal(LAMF.T.kyc({email:'input'}), LAMF.T.loanDetailsModal()))",
  "16.3) KYC Verification Page Email verification popup": "LAMF.render(LAMF.withModal(LAMF.T.kyc({email:'filled'}), LAMF.T.emailOtpModal()))",
@@ -46,6 +48,10 @@ PAGES = {
  "16.5.2) KYC Verification Page Aadhar verification Enter aadhar": "LAMF.render(LAMF.T.digilocker('aadhaar'))",
  "16.5.3) KYC Verification Page Aadhar verification Enter aadhar OTP": "LAMF.render(LAMF.T.digilocker('otp'))",
  "16.5.4) KYC Verification Page Aadhar verification Enter PIN": "LAMF.render(LAMF.T.digilocker('pin'))",
+ "16.5.4.1) KYC Verification Page Aadhar verification DigiLocker consent": "LAMF.render(LAMF.T.dlConsent())",
+ "16.5.4.2) KYC Verification Page Aadhar verification DigiLocker processing": "LAMF.render(LAMF.T.dlProcessing())",
+ "16.5.4.3) KYC Verification Page Aadhar verification DigiLocker redirecting to requester": "LAMF.render(LAMF.T.dlHandback())",
+ "16.5.4.4) KYC Verification Page Aadhar verification redirecting from DigiLocker to Digio": "LAMF.render(LAMF.T.dlReturn())",
  "16.5.5) KYC Verification Page Aadhar verification Fetching": "LAMF.render(LAMF.T.digio(true))",
  "16.5.6) KYC Verification Page Aadhar verification process done in digilocker yet to redirect to los": "LAMF.render(LAMF.T.digioExit())",
  "16.5.7) KYC Verification Page Aadhar verification process done in digilocker  to los auto redirection": "LAMF.render(LAMF.T.kycRedirect())",
@@ -73,6 +79,21 @@ PAGES = {
  "23) Loan Application Submitted Page": "LAMF.render(LAMF.T.submitted())",
  "24) Your Loans Page": "LAMF.render(LAMF.T.loanSubmitted())",
 }
+# DISC-627: the revamped journey – the same application in 9 screens instead of 24 stages (assets/revamp.js)
+REVAMP_PAGES = {
+ "R1) Revamp – Start": "LAMF.render(REVAMP.T.start())",
+ "R2) Revamp – Your details": "LAMF.render(REVAMP.T.details())",
+ "R3) Revamp – Fetching your portfolio": "LAMF.render(REVAMP.T.fetching())",
+ "R4) Revamp – Your offer": "LAMF.render(REVAMP.T.offer())",
+ "R5) Revamp – Review and confirm": "LAMF.render(REVAMP.T.review())",
+ "R6) Revamp – Verify yourself": "LAMF.render(REVAMP.T.verify())",
+ "R7) Revamp – Pledge and sign": "LAMF.render(REVAMP.T.sign())",
+ "R8) Revamp – Application submitted": "LAMF.render(REVAMP.T.submitted())",
+ "R9) Revamp – Your loans": "LAMF.render(REVAMP.T.loans())",
+}
+if "revamp" not in os.environ.get("LAMF_HIDE", "").split(","):   # HIDE itself is built further down
+    PAGES.update(REVAMP_PAGES)
+
 TPL = """<!doctype html>
 <html lang="en">
 <head>
@@ -83,15 +104,19 @@ TPL = """<!doctype html>
 </head>
 <body>
 <script src="assets/lamf.js"></script>
-<script>{code}</script>
+{revamp}<script>{code}</script>
 <script src="assets/review.js"></script>
 <script src="assets/colresize.js"></script>
 </body>
 </html>
 """
+# DISC-630: the revamp scripts are referenced only when the revamped journey is part of the build –
+# production removes those two files, and a page may not link to a file that is not there.
+REVAMP_JS = "" if "revamp" in os.environ.get("LAMF_HIDE", "").split(",") else (
+    '<script src="assets/revamp.js"></script>\n<script src="assets/revamp-bot.js"></script>\n')
 for name, code in PAGES.items():
     with open(os.path.join(ROOT, name + ".html"), "w") as f:
-        f.write(TPL.format(title=html.escape(name), code=code))
+        f.write(TPL.format(title=html.escape(name), code=code, revamp=REVAMP_JS))
 from urllib.parse import quote
 
 # Home page (index.html) and screen list (screens.html). Same markup for the local
@@ -865,7 +890,10 @@ def comms_body(home):          # one table: SMS and mail together; the separate 
 
 # Internal communications – LMS mail alerts to the OPS / Treasury teams (DISC-267); data in tools/internal_comms.py
 from internal_comms import INTERNAL, NAMES, GREET_ONLY
-IC_SAMPLE = {"{{LAN}}": "SCCLMF20261100017", "{{Customer Full Name}}": "Azhagarsamy Subburaj", "{{Customer Name}}": "Azhagarsamy Subburaj",
+IC_SAMPLE = {"{{Product Name}}": "LAMF_UAT_SCCL_LOC", "{{Product Code}}": "LAMF20261102", "{{Valid From}}": "28-11-2026", "{{Valid Till}}": "08-12-2026",   # DISC-591 product alerts
+             "{{Product Created Date & Time}}": "28-11-2026 11:10 AM", "{{Product Approved Date & Time}}": "28-11-2026 12:30 PM", "{{Product Rejected Date & Time}}": "28-11-2026 12:30 PM",
+             "{{Product Rejection Note}}": "Rate of interest to be revised",
+             "{{LAN}}": "SCCLMF20261100017", "{{Customer Full Name}}": "Azhagarsamy Subburaj", "{{Customer Name}}": "Azhagarsamy Subburaj",
              "{{Sanction Amount}}": "1000000.00", "{{Disbursement Amount}}": "100000.00",
              # Charges Waived Off alert (DISC-343) – same sample as the LMS prototype (Processing Fee 1,768.82, 500 waived – DISC-354)
              "{{Waived Amount}}": "500.00", "{{Waive-off Type}}": "Partial waive-off", "{{OPS User Name}}": "OPS user",
@@ -906,6 +934,16 @@ def ic_fill(text, bold=True):    # sample values in a structure; in the mail bod
         t = t.replace(html.escape(k, quote=False), f"<b>{v}</b>" if bold else v)
     return re.sub(IC_STATUS, r"<b>\1</b>", t) if bold else t
 
+# DISC-590: build status of each internal mail alert (Sl. No → status). Values: "Available", "Not Available", "Parked with Dev".
+# Owner, 01-12-2026: Sl. No 1 – 11 Available, the rest Not Available. Change a value here to update the Status column.
+IC_STATUS_VALUES = ("Available", "Not Available", "Parked with Dev")
+IC_DEV_STATUS = {n: "Available" for n in range(1, 12)}
+
+def ic_status(n):
+    st = IC_DEV_STATUS.get(n, "Not Available")
+    assert st in IC_STATUS_VALUES, st
+    return f'<span class="ic-st ic-st-{st.lower().replace(" ", "-")}">{st}</span>'
+
 def internal_body(home):
     esc = lambda t: html.escape(t, quote=False).replace("\n", "<br>")
     rows = []
@@ -913,12 +951,12 @@ def internal_body(home):
         content = esc(f"{title}\n\nDear {greet},\n\n{body}\n\nRegards,\nTeam Shriram Credit\nThis is a system-generated email. Please do not reply.")
         for k, (sc, to, cc) in enumerate(scen):
             span = f' rowspan="{len(scen)}"' if len(scen) > 1 else ""
-            first = (f'<td class="c"{span}>{n}</td><td{span}>{esc(lan)}</td><td{span}>{esc(disb)}</td><td class="trig"{span}>{esc(trig)}</td>'
+            first = (f'<td class="c"{span}>{n}</td><td class="c"{span}>{ic_status(n)}</td><td{span}>{esc(lan)}</td><td{span}>{esc(disb)}</td><td class="trig"{span}>{esc(trig)}</td>'
                      f'<td{span}>{esc(subj)}</td><td class="body"{span}>{content}</td>') if k == 0 else ""
             view = f'<td class="c"{span}><a class="mail-view" href="{IC_FILE(n)}" target="_blank" rel="noopener">View</a></td>' if k == 0 else ""
             rows.append(f'<tr>{first}<td>{esc(sc)}</td><td class="em">{"<br>".join(to)}</td><td class="em">{"<br>".join(cc)}</td>{view}</tr>')
     n_sc = sum(len(e[7]) for e in INTERNAL)
-    head = "".join(f"<th>{h}</th>" for h in ["#", "LAN Status", "Disbursement Status", "Trigger Event", "Subject Structure", "Email Content",
+    head = "".join(f"<th>{h}</th>" for h in ["#", "Status", "LAN Status", "Disbursement Status", "Trigger Event", "Subject Structure", "Email Content",
                                              "Scenario", "TO", "CC", "Mail"])
     return (LOGO.format(home=home) + '<h1>LAMF – Internal Communications</h1>'
             f'<p>Mail alerts sent from the LMS to the internal teams (OPS, Treasury) when the loan account or the disbursement status changes – '
@@ -1117,10 +1155,13 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             + (f'<a class="home-cta" href="{prd}">Open the PRD document →</a>' if "lms" in HIDE else '<a class="home-cta" href="#prd-pop">Open the PRD document →</a>')   # DISC-535: pop-up with LOS PRD / LMS PRD
             + ('' if "brd" in HIDE else f'<a class="home-cta" href="{brd}">Open BRD document →</a>')
             + f'<a class="home-cta" href="{journey}">LOS →</a>'   # DISC-531 renamed from "Start the LAMF journey"; DISC-578: opens the journey directly again (DISC-571 product type pop-up removed)
+            + ('' if "revamp" in HIDE else f'<a class="home-cta" href="{quote("R1) Revamp – Start.html")}">LOS – revamped journey →</a>')   # DISC-627
             + (f'<a class="home-cta" href="{comms}">Communications →</a>' if "internal" in HIDE else '<a class="home-cta" href="#comms-pop">Communications →</a>')   # DISC-577: production – customer communications only
             + ('' if "calc" in HIDE else f'<a class="home-cta" href="{calc}">Calculator →</a>')
             + ('' if "lms" in HIDE else '<a class="home-cta" href="lms-screens.html">LMS →</a>')
-            + ('' if "flowchart" in HIDE else '<a class="home-cta" href="flowchart.html">Flowchart →</a>')   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
+            + ('' if "flowchart" in HIDE else '<a class="home-cta" href="flowchart.html">Flowchart →</a>')   # DISC-556: LOS ↔ LMS swimlane flowchart
+            + ('' if "axis" in HIDE else '<a class="home-cta" href="axis-portal.html">Axis Bank Corporate Portal →</a>')
+            + ('' if "learn" in HIDE else '<a class="home-cta" href="learning.html">Learning Module →</a>')   # DISC-603   # DISC-593: reference mock of the Axis POWER ACCESS portal   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
             + '</div>' + ('' if "contact" in HIDE else CONTACT) + '</main>'   # DISC-586: production home page without the “Created by …” line
             + ('' if "internal" in HIDE else
             '<div class="home-pop" id="comms-pop" role="dialog" aria-label="Communications"><a class="home-pop-bg" href="#" aria-label="Close"></a>'
@@ -1134,6 +1175,426 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             '<p>Choose the PRD to open.</p><div class="home-pop-ctas">'
             f'<a class="home-cta" href="{prd}">LOS PRD →</a>'
             '<a class="home-cta" href="LMS_PRD.html">LMS PRD →</a></div></div></div>'))
+
+# DISC-593: Axis Bank Corporate Portal (POWER ACCESS) login – reference mock reached from the home page.
+# Two steps on one page: Login ID → Proceed → Enter Password (000000) → Login. Prototype only, non-functional – no real credentials.
+AX_VK = ('<div class="ax-vk"><a href="wip.html">Use Virtual Keyboard '
+         '<svg viewBox="0 0 24 16"><rect x="1" y="1" width="22" height="14" rx="2" fill="none" stroke="#97144d"/>'
+         '<rect x="4" y="4" width="2" height="2"/><rect x="8" y="4" width="2" height="2"/><rect x="12" y="4" width="2" height="2"/>'
+         '<rect x="16" y="4" width="4" height="2"/><rect x="7" y="9" width="10" height="2"/></svg></a></div>')
+AX_LOCK = '<svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h8V8a4 4 0 0 0-8 0v2z"/></svg>'
+
+def axis_body():
+    return (
+        '<div class="ax-top"><div class="ax-wedge-in"></div>'
+        '<div class="ax-brand"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">'
+        '<path d="M17 0 L34 30 H24 L17 17 L10 30 H0 Z" fill="#fff"/></svg>'
+        '<span class="ax-pa" style="font-style:normal;font-weight:800;letter-spacing:1px">AXIS BANK</span>'
+        '<span class="ax-sep"></span><span class="ax-pa">POWER ACCESS</span></div></div>'
+        '<main class="ax-main"><form class="ax-card" id="ax-form" autocomplete="off" onsubmit="return false">'
+        f'<div class="ax-h">{AX_LOCK} HIGH SECURED LOGIN</div>'
+        '<div class="ax-field" id="ax-s1"><input id="ax-id" type="text" placeholder="Enter Login ID" aria-label="Enter Login ID">'
+        + AX_VK + '</div>'
+        '<div id="ax-s2" hidden>'
+        '<div class="ax-field"><div class="ax-idshow" id="ax-idshow"></div>' + AX_VK + '</div>'
+        '<div class="ax-field"><input id="ax-pw" type="password" placeholder="Enter Password" aria-label="Enter Password">'
+        + AX_VK + '<p class="ax-err" id="ax-err" hidden>Invalid password. Please try again.</p></div></div>'
+        '<button type="submit" class="ax-proceed" id="ax-btn">Proceed</button>'
+        '<div class="ax-links"><a href="wip.html">Set / Reset Password ?</a><a href="wip.html">SSO Login</a></div>'
+        '</form></main>'
+        '<footer class="ax-foot"><span>Copyright © 2026 Axis Bank. All Rights Reserved</span>'
+        '<span class="ax-foot-r"><a href="wip.html">Disclaimer</a> | <a href="wip.html">Privacy Policy</a></span></footer>'
+        '<div class="ax-note">Prototype screen – recreated for the LAMF LOS. Use any Login ID; password 000000.</div>'
+        '<script>(function(){var $=function(i){return document.getElementById(i);};var step=1;'
+        '$("ax-form").addEventListener("submit",function(){'
+        'if(step===1){var id=$("ax-id").value.trim();if(!id){$("ax-id").focus();return;}'
+        '$("ax-idshow").textContent=id;$("ax-s1").hidden=true;$("ax-s2").hidden=false;$("ax-btn").textContent="Login";step=2;$("ax-pw").focus();return;}'
+        'var pw=$("ax-pw").value;if(pw==="000000"){location.href="axis-dashboard.html";}else{$("ax-err").hidden=false;$("ax-pw").value="";$("ax-pw").focus();}'
+        '});})();</script>')
+
+# DISC-593: Axis Corporate Portal Dashboard – the page reached after a successful login on axis-portal.html. Sample data, non-functional (every link → wip.html).
+AXD_BRAND = ('<div class="axd-brand"><svg width="30" height="26" viewBox="0 0 34 30" aria-hidden="true"><path d="M17 0 L34 30 H24 L17 17 L10 30 H0 Z" fill="#fff"/></svg>'
+             '<span class="axd-nm">AXIS BANK</span><span class="axd-sep"></span><span class="axd-pa">POWER ACCESS</span></div>')
+AXD_MENU = [   # (label, svg path d, page) – pages that are built; the rest open the Work in progress page
+    ("Dashboard", "M4 13h7V4H4zM13 20h7v-9h-7zM4 20h7v-5H4zM13 4v5h7V4z", "axis-dashboard.html"),
+    ("Authorization", "M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z", "axis-authorization.html"),
+    ("Transaction Reports", "M4 20V10M10 20V4M16 20v-7M20 20H3", ""),
+    ("Balance Enquiry", "M12 3v18M7 6h8a2.5 2.5 0 0 1 0 5H7m0 0h10a2.5 2.5 0 0 1 0 5H7", ""),
+    ("Statement Enquiry", "M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4", ""),
+    ("Authorization Pending Summary", "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z", ""),
+    ("E-Collection Report", "M4 5h16v14H4zM4 9h16M8 13h8M8 16h5", ""),
+    ("Create Report Builder", "M5 4h10l4 4v12H5zM12 11v6M9 14h6", ""),
+    ("List Report Builder", "M5 4h10l4 4v12H5zM8 11h8M8 14h8M8 17h5", ""),
+    ("Beneficiary Authorization", "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 8l2 2 4-4", ""),
+    ("Rejected Report", "M4 5h16v14H4zM4 9h16M9 13l6 4M15 13l-6 4", ""),
+]
+def axd_side(active):
+    out = '<aside class="axd-side">'
+    for label, d, page in AXD_MENU:
+        cur = label == active
+        href = '#' if cur else (page or 'wip.html')
+        attr = ' class="on" aria-current="page"' if cur else ''
+        out += (f'<a href="{href}"{attr}>'
+                f'<svg viewBox="0 0 24 24"><path d="{d}"/></svg><span>{label}</span></a>')
+    return out + '</aside>'
+# DISC-599: the Axis portal shell (maroon header + hover-expanding left menu) shared by the Dashboard and Authorization pages
+def axd_shell(title, active, main, last_login="2026-12-02 09:18:59"):
+    return (f'<header class="axd-top">{AXD_BRAND}<div class="axd-title">{title}</div>'
+            '<div class="axd-r"><span>Session Timer: <b id="axd-timer">10:00</b></span><span>|</span>'
+            f'<span>Last Login: <b>{last_login}</b></span>'
+            '<span class="axd-aa" title="Font size">A A</span>'
+            '<span class="axd-user" title="Account"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg> &#9662;</span></div></header>'
+            '<div class="axd-wrap">' + axd_side(active) + f'<main class="axd-main">{main}</main></div>'
+            '<div class="axd-note">Prototype screen – recreated for the LAMF LOS. Sample data.</div>'
+            '<script>(function(){var t=600,el=document.getElementById("axd-timer");setInterval(function(){if(t<=0)return;t--;'
+            'var m=Math.floor(t/60),s=t%60;el.textContent=m+":"+(s<10?"0":"")+s;},1000);})();</script>')
+def axd_card(title, cols, rows, va=True, empty="No records"):
+    th = ''.join(f'<th class="{c[1]}">{c[0]}</th>' for c in cols)
+    if rows:
+        body = ''.join('<tr>' + ''.join(f'<td class="{cols[i][1]}">{v}</td>' for i, v in enumerate(r)) + '</tr>' for r in rows)
+    else:
+        body = f'<tr><td colspan="{len(cols)}" class="axd-empty">{empty}</td></tr>'
+    return (f'<div class="axd-card"><div class="axd-ch"><span>{title}</span>'
+            + ('<a class="axd-va" href="wip.html">View All</a>' if va else '')
+            + f'</div><table class="axd-tb"><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>')
+def axd_calendar():
+    # December 2026 – 1st is a Tuesday (today). Weekend cells (Sun/Sat) in maroon; the 1st highlighted.
+    weeks = [[0, 0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18, 19],
+             [20, 21, 22, 23, 24, 25, 26], [27, 28, 29, 30, 31, 0, 0]]
+    head = ''.join(f'<th>{d}</th>' for d in ['S', 'M', 'T', 'W', 'T', 'F', 'S'])
+    body = ''
+    for wk in weeks:
+        body += '<tr>'
+        for i, day in enumerate(wk):
+            if not day:
+                body += '<td></td>'; continue
+            cls = ('today ' if day == 1 else '') + ('we' if i in (0, 6) else '')
+            body += f'<td class="{cls.strip()}"><span class="axd-day">{day}</span></td>'
+        body += '</tr>'
+    opts_m = ''.join(f'<option{" selected" if m == "Dec" else ""}>{m}</option>' for m in
+                     ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])
+    return ('<div class="axd-cal"><h3>System Calendar</h3><div class="axd-cal-nav">'
+            '<button type="button" class="axd-ar" aria-label="Previous month">&lsaquo;</button>'
+            f'<select aria-label="Month">{opts_m}</select><select aria-label="Year"><option>2026</option></select>'
+            '<button type="button" class="axd-ar" aria-label="Next month">&rsaquo;</button></div>'
+            f'<table class="axd-cg"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+def axis_dash_body():
+    # BATCH-WISE / ACCOUNT-WISE / TRANSACTION-WISE tabs over the batch table + the "Total Records" row
+    main_tabs = ('<div class="axd-card"><div class="axd-tabs"><button type="button" class="on">BATCH-WISE</button>'
+                 '<button type="button" onclick="location.href=\'wip.html\'">ACCOUNT-WISE</button>'
+                 '<button type="button" onclick="location.href=\'wip.html\'">TRANSACTION-WISE</button></div>'
+                 '<div class="axd-trow"><span class="axd-tot">Total Records - <b>10</b></span>'
+                 '<a class="axd-va" href="wip.html">View All</a></div>'
+                 '<table class="axd-tb"><thead><tr><th>BATCH ID</th><th>FILE NAME</th><th>RECORDS</th><th class="r">TOTAL AMOUNT</th></tr></thead><tbody>'
+                 + ''.join('<tr><td>%s</td><td>%s</td><td>%s</td><td class="r">%s</td></tr>' % r for r in
+                           [('1583', 'FILE1583', '1', '₹ 87,345'), ('1592', 'FILE1592', '1', '₹ 5,000'),
+                            ('1598', 'FILE1598', '1', '₹ 5,000'), ('1604', 'FILE1604', '1', '₹ 8,231.18'),
+                            ('1606', 'FILE1606', '1', '₹ 28,231.18'), ('1608', 'FILE1608', '1', '₹ 28,231.18')])
+                 + '</tbody></table></div>')
+    today_tx = axd_card("Today's Transactions", [('Details', ''), ('Amount', 'r')],
+                        [('IMPS transfer to Azhagarsamy Subburaj', '₹ 47,346.18')])
+    today_rc = axd_card("Today's Receipts", [('Details', ''), ('Amount', 'r')], [('details', '₹ 0')])
+    processed = axd_card("Processed Today", [('Details', ''), ('Amount', 'r')], [])
+    time_left = axd_card("Time Left", [('Payment Mode', ''), ('Time Left', 'r')],
+                         [('NEFT', '10:51:48'), ('RTGS', '10:51:48')])
+    expired = axd_card("Expired Transaction", [('Payment Mode', ''), ('Count', 'r')], [])
+    news = ('<div class="axd-card" style="padding:16px"><div class="axd-news"><h3>News</h3>'
+            '<a href="wip.html">URGENT <span>&rsaquo;</span></a>'
+            '<a href="wip.html">corporate portal sanity <span>&rsaquo;</span></a>'
+            '<a href="wip.html">ProPlus ADFS Integration <span>&rsaquo;</span></a></div></div>')
+    promo = ('<div class="axd-promo"><button type="button" class="axd-pa2 l" aria-label="Previous">&lsaquo;</button>'
+             '<div class="axd-pc"><div class="b"><svg width="34" height="28" viewBox="0 0 34 30"><path d="M17 0 L34 30 H24 L17 17 L10 30 H0 Z" fill="#fff"/></svg>AXIS BANK</div>'
+             '<div class="s">PAYCONNECT</div></div>'
+             '<button type="button" class="axd-pa2 r" aria-label="Next">&rsaquo;</button></div>')
+    return axd_shell('DASHBOARD', 'Dashboard',
+        '<div class="axd-alert"><span>If you suspect that there has been an unauthorized transaction in your account, please contact our Customer Care immediately.</span></div>'
+        '<div class="axd-cc"><label for="axd-corp">Corporate Code</label>'
+        '<select id="axd-corp"><option>DEMOCORP321</option></select></div>'
+        '<div class="axd-grid"><div>'
+        + main_tabs
+        + '<div class="axd-two">' + today_tx + today_rc + '</div>'
+        + '<div class="axd-three">' + processed + time_left + expired + '</div>'
+        + '</div><div class="axd-side-r">' + axd_calendar() + news + promo + '</div></div>',
+        last_login='2026-12-01 12:07:45')
+
+# DISC-599: Axis Corporate Portal – Authorization (left menu → Authorization). Three tabs: BATCH-WISE, ACCOUNT-WISE,
+# TRANSACTION-WISE, each with the bottom action bar (Approve / Reject / Hold / Txn On Hold). SAMPLE data only –
+# the beneficiary names and the account numbers of the UAT screenshots are replaced (DISC-544).
+AX_BATCHES = [   # (Batch Id, File Name, Records, Total Amount, Created On)
+    ('1619', 'FILE1619', 1, '47,346.18', '01-12-2026'), ('1618', 'FILE1618', 1, '4,77,344.00', '26-11-2026'),
+    ('1616', 'FILE1616', 1, '4,88,200.00', '26-11-2026'), ('1615', 'FILE1615', 1, '8,86,720.00', '26-11-2026'),
+    ('1614', 'FILE1614', 1, '9,43,360.00', '26-11-2026'), ('1613', 'FILE1613', 1, '9,71,680.00', '26-11-2026'),
+    ('1606', 'FILE1606', 1, '28,231.18', '18-11-2026'), ('1604', 'FILE1604', 1, '8,231.18', '18-11-2026'),
+    ('1598', 'FILE1598', 1, '5,000.00', '17-11-2026'), ('1592', 'FILE1592', 1, '5,000.00', '17-11-2026'),
+]
+AX_ACCOUNTS = [   # (Account Number, Account Name, Available Balance) – SAMPLE
+    ('921030000000197', 'DEMOCORP SAMPLE PARK A/C', '3,35,428.92'),
+    ('922020000000708', 'DEMOCORP SAMPLE TRADING LLP', '0'),
+    ('913020000000091', 'DEMOCORP SAMPLE SERVICES LIMITED', '0'),
+]
+# (Beneficiary Name, Payment Mode, Corporate Ref No, Batch ID, Transaction Amount, Beneficiary Code,
+#  Beneficiary Account No, Beneficiary IFSC Code, Beneficiary Bank Name, Bank Transaction ID, File Name, Expiry Date)
+AX_TXNS = [
+    ('Ravi Sample Kumar', 'IMPS', 'E6i3hyedCUD6', '1619', '47,346.18', 'A000000050', '269200000011', 'ICIC0002692', 'ICICI BANK LTD', 'CA1201538167', 'FILE1619', '16-12-2026'),
+    ('Ravi Sample Kumar', 'IMPS', 'EavEjNubnZSS', '1618', '4,77,344.00', 'A000000050', '269200000011', 'ICIC0002692', 'ICICI BANK LTD', 'CA1201534524', 'FILE1618', '11-12-2026'),
+    ('Ravi Sample Kumar', 'IMPS', '0BYag4RXdxdd', '1616', '4,88,200.00', 'A000000050', '269200000011', 'ICIC0002692', 'ICICI BANK LTD', 'CA1201534499', 'FILE1616', '11-12-2026'),
+    ('Ravi Sample Kumar', 'RTGS', '6NnbPKj04krT', '1615', '8,86,720.00', 'A000000050', '269200000011', 'ICIC0002692', 'ICIC', 'CR0007515471', 'FILE1615', '11-12-2026'),
+    ('Ravi Sample Kumar', 'RTGS', '8W61FOL3oKqg', '1614', '9,43,360.00', 'A000000050', '269200000011', 'ICIC0002692', 'ICIC', 'CR0007515470', 'FILE1614', '11-12-2026'),
+    ('Ravi Sample Kumar', 'RTGS', 'CfGMwQrkgRYW', '1613', '9,71,680.00', 'A000000050', '269200000011', 'ICIC0002692', 'ICIC', 'CR0007515469', 'FILE1613', '11-12-2026'),
+    ('Meera Test Devi', 'IMPS', 'V9XG4FKXXWAG', '1606', '28,231.18', 'A000000024', '17480000006542', 'HDFC0002377', 'HDFC BANK LTD', 'CA1201533766', 'FILE1606', '03-12-2026'),
+    ('Meera Test Devi', 'IMPS', 'auAtdNd1DAUu', '1604', '8,231.18', 'A000000024', '17480000006542', 'HDFC0002377', 'HDFC BANK LTD', 'CA1201533764', 'FILE1604', '03-12-2026'),
+    ('Test Bene', 'NEFT', 'UAT20LQO0CJ', '1598', '5,000.00', 'UATBENE01', '17480000006542', 'HDFC0002377', 'HDFC BANK LTD', 'CN0204499230', 'FILE1598', '02-12-2026'),
+    ('Test Bene', 'NEFT', 'UAT20LQO0CK', '1592', '5,000.00', 'UATBENE01', '17480000006542', 'HDFC0002377', 'HDFC BANK LTD', 'CN0204499231', 'FILE1592', '02-12-2026'),
+]
+AX_TXN_COLS = ['SL.No', 'Corporate Code', 'Beneficiary Name', 'Payment Mode', 'Corporate Ref No', 'Batch ID',
+    'Corporate Account No', 'Transaction Amount', 'Beneficiary Code', 'Beneficiary Account No', 'Beneficiary IFSC Code',
+    'Beneficiary Bank Name', 'Beneficiary Mobile Number', 'Bank Transaction ID', 'Value Date', 'Transaction Description',
+    'Transaction Status', 'File Name', 'Authorizer 1', 'Authorized1 Date', 'Authorizer 2', 'Authorized2 Date',
+    'Authorizer 3', 'Authorized3 Date', 'Authorizer 4', 'Authorized4 Date', 'Verified By', 'Verified Date', 'Bene Lei',
+    'Remit Lei', 'Remit Lei Cust Typ', 'Remit Lei Expiry Dt', 'Expiry Date', 'Cheque Number', 'Payable location',
+    'Print Location', 'Extra 1', 'Extra 2', 'Extra 3', 'Extra 4', 'Extra 5', 'User Id', 'User Department',
+    'Authorizer 5', 'Authorized5 Date']
+AX_TOTAL = '38,61,112.54'
+AX_CORP = 'DEMOCORP321'
+
+def ax_sum(cards):
+    return '<div class="axa-sum">' + ''.join(f'<div><span>{t}</span><b id="{i}">{v}</b></div>' for t, v, i in cards) + '</div>'
+
+def axis_auth_body():
+    xlsx = ('<a class="axa-xlsx" href="wip.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5z" fill="none" stroke="#1d7044" stroke-width="1.6"/>'
+            '<path d="M9 12l6 6M15 12l-6 6" stroke="#1d7044" stroke-width="1.8" stroke-linecap="round"/></svg>XLSX</a>')
+    search = '<input class="axa-search" type="search" placeholder="Search" aria-label="Search">'
+    pager = lambda n: ('<div class="axa-pager"><span>Items per page:</span>'
+        '<select aria-label="Items per page"><option>10</option><option>20</option><option>50</option></select>'
+        f'<span class="axa-of">1 &ndash; {n} of {n}</span>'
+        '<button type="button" class="axa-ar" aria-label="Previous page" disabled>&lsaquo;</button>'
+        '<button type="button" class="axa-ar" aria-label="Next page" disabled>&rsaquo;</button></div>')
+    # BATCH-WISE
+    brows = ''.join(
+        f'<tr><td class="c"><input type="checkbox" class="axa-cb" data-amt="{a.replace(",", "")}" aria-label="Select batch {b}"></td>'
+        f'<td>{i + 1}</td><td>{AX_CORP}</td><td><a class="axa-lk" href="wip.html">{b}</a></td><td>{fn}</td><td>{r}</td>'
+        f'<td class="r">&#8377; {a}</td><td>{d}</td><td>Pending for authorization</td></tr>'
+        for i, (b, fn, r, a, d) in enumerate(AX_BATCHES))
+    batch = ('<div class="axa-tab" data-t="batch">'
+        + ax_sum([('Selected Batches:', '0', 'axa-selb'), ('Selected Batch Amount:', '&#8377; 0', 'axa-selba'),
+                  ('Total Batches:', str(len(AX_BATCHES)), ''), ('Total Batch Amount:', '&#8377; ' + AX_TOTAL, '')])
+        + f'<div class="axa-bar">{search}{xlsx}</div>'
+        + '<div class="axa-scroll"><table class="axa-tb"><thead><tr>'
+          '<th class="c"><input type="checkbox" class="axa-all" aria-label="Select all batches"></th>'
+          '<th>Sr.No.</th><th>Corp Code</th><th>Batch Id</th><th>File Name</th><th>Records</th>'
+          '<th class="r">Total Amount</th><th>Created On</th><th>Remark</th></tr></thead>'
+        + f'<tbody>{brows}</tbody></table></div>' + pager(len(AX_BATCHES)) + '</div>')
+    # ACCOUNT-WISE
+    arows = ''.join(
+        f'<tr><td>{i + 1}</td><td>{AX_CORP}</td><td><a class="axa-lk" href="wip.html">{n}</a></td><td>{nm}</td>'
+        '<td class="c"><button type="button" class="axa-fetch" aria-label="Fetch account balance">'
+        '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4M4 13a8 8 0 0 0 14 4" fill="none" stroke="#97144d" stroke-width="1.8" stroke-linecap="round"/>'
+        '<path d="M6 3v4h4M18 21v-4h-4" fill="none" stroke="#97144d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>'
+        f'<td class="r axa-bal">&#8377; {bal}</td></tr>'
+        for i, (n, nm, bal) in enumerate(AX_ACCOUNTS))
+    account = ('<div class="axa-tab" data-t="account" hidden>'
+        + f'<div class="axa-bar">{search}</div>'
+        + '<div class="axa-scroll"><table class="axa-tb"><thead><tr><th>Sr. No.</th><th>Corp Code</th><th>Account Number</th>'
+          '<th>Account Name</th><th class="c">Fetch Account Balance</th><th class="r">Available Balance</th></tr></thead>'
+        + f'<tbody>{arows}</tbody></table></div>' + pager(len(AX_ACCOUNTS)) + '</div>')
+    # TRANSACTION-WISE – every column of the UAT grid; only the ones with data are filled, the rest are blank
+    def txn_row(i, t):
+        nm, mode, ref, bid, amt, bcode, bacc, ifsc, bank, btid, fn, exp = t
+        vals = [str(i + 1), AX_CORP, nm, mode, ref, bid, '922020000000708', '&#8377; ' + amt, bcode, bacc, ifsc, bank,
+                '', btid, '', 'Pending for authorization', 'PENDING FOR AUTHORIZATION', fn]
+        vals += [''] * 14 + [exp] + [''] * 12
+        cells = ''.join(f'<td class="{"r" if AX_TXN_COLS[k] == "Transaction Amount" else ""}">{v}</td>' for k, v in enumerate(vals))
+        return (f'<tr><td class="c"><input type="checkbox" class="axa-cb" data-amt="{amt.replace(",", "")}" aria-label="Select transaction {i + 1}"></td>{cells}</tr>')
+    trows = ''.join(txn_row(i, t) for i, t in enumerate(AX_TXNS))
+    tbar = ('<div class="axa-bar axa-bar2">' + search
+        + '<span class="axa-pl">Pagination Limit <select aria-label="Pagination limit"><option>30</option><option>50</option><option>100</option></select></span>'
+        + '<span class="axa-pg"><a href="wip.html">|&laquo;</a><a href="wip.html">&laquo;</a><a class="axa-pgc" href="wip.html">1/1</a><a href="wip.html">&raquo;</a><a href="wip.html">&raquo;|</a></span>'
+        + xlsx + '<label class="axa-adv"><input type="checkbox">Advance Search</label>'
+        + '<a class="axa-menu" href="wip.html" aria-label="Column settings"><span></span><span></span><span></span></a></div>')
+    txn = ('<div class="axa-tab" data-t="txn" hidden>'
+        + ax_sum([('Selected Transactions:', '0', 'axa-selt'), ('Selected Transactions Amount:', '&#8377; 0', 'axa-selta'),
+                  ('Total Transactions:', f'0/{len(AX_TXNS)}', 'axa-tott'), ('Total Transactions Amount:', '&#8377; ' + AX_TOTAL, '')])
+        + tbar
+        + '<div class="axa-scroll axa-wide"><table class="axa-tb"><thead><tr>'
+          '<th class="c"><input type="checkbox" class="axa-all" aria-label="Select all transactions"></th>'
+        + ''.join(f'<th class="axa-sort">{c}<i></i></th>' for c in AX_TXN_COLS)
+        + f'</tr></thead><tbody>{trows}</tbody></table></div></div>')
+    # DISC-600: each action opens the INFORMATION confirmation, then Submit shows the Success pop-up
+    # DISC-601: Reject also asks for Remarks (UAT 02-12-2026); rem=1 marks the actions that show the Remarks box
+    acts = [('approve', 'approving', 'Approved', '&#10004; Approve', 0), ('reject', 'rejecting', 'Rejected', '&#10006; Reject', 1),
+            ('hold', 'holding', 'Held', '&#10074;&#10074; Hold', 0), ('txnhold', 'putting on hold', 'Put On Hold', '&#10074;&#10074; Txn On Hold', 0)]
+    actions = ('<div class="axa-acts">'
+        + ''.join(f'<button type="button" class="axa-act" data-act="{k}" data-ing="{ing}" data-done="{done}" data-rem="{rem}">{label}</button>'
+                  for k, ing, done, label, rem in acts)
+        + '</div>'
+        '<div class="axa-ov" id="axa-info" hidden><div class="axa-dlg">'
+        '<div class="axa-dh"><span><i class="axa-i">i</i>INFORMATION</span>'
+        '<button type="button" class="axa-x" id="axa-info-x" aria-label="Close">&times;</button></div>'
+        '<div class="axa-db" id="axa-info-b"></div>'
+        '<div class="axa-rem" id="axa-rem" hidden><label for="axa-rem-t">Remarks</label>'
+        '<textarea id="axa-rem-t" rows="3"></textarea></div>'
+        '<div class="axa-df"><button type="button" class="axa-sub" id="axa-submit">Submit</button>'
+        '<button type="button" class="axa-can" id="axa-cancel">Cancel</button></div></div></div>'
+        '<div class="axa-ov" id="axa-ok" hidden><div class="axa-dlg axa-okd">'
+        '<div class="axa-tick"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#b8e3bd" stroke-width="4"/>'
+        '<path d="M30 52l14 14 27-30" fill="none" stroke="#7ac37f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+        '<h2>Success!</h2><p id="axa-ok-b"></p>'
+        '<button type="button" class="axa-sub axa-okb" id="axa-ok-btn">OK</button></div></div>')
+    main = ('<div class="axd-cc"><label for="axa-corp">Corporate Code</label>'
+        '<select id="axa-corp"><option>DEMOCORP321</option></select></div>'
+        '<div class="axa-card"><div class="axa-tabs" role="tablist">'
+        '<button type="button" role="tab" class="on" data-t="batch" aria-selected="true">BATCH-WISE</button>'
+        '<button type="button" role="tab" data-t="account" aria-selected="false">ACCOUNT-WISE</button>'
+        '<button type="button" role="tab" data-t="txn" aria-selected="false">TRANSACTION-WISE</button></div>'
+        + batch + account + txn + '</div>' + actions
+        + """<script>(function(){
+  var $=function(i){return document.getElementById(i);};
+  var inr=function(n){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});};
+  document.querySelectorAll('.axa-tabs button').forEach(function(b){b.onclick=function(){
+    document.querySelectorAll('.axa-tabs button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});
+    document.querySelectorAll('.axa-tab').forEach(function(p){p.hidden=p.dataset.t!==b.dataset.t;});
+  };});
+  // the Selected… cards follow the ticked rows, as in the UAT
+  function sync(tab){
+    var box=document.querySelector('.axa-tab[data-t="'+tab+'"]'); if(!box) return;
+    var cbs=[].slice.call(box.querySelectorAll('.axa-cb')), on=cbs.filter(function(c){return c.checked;});
+    var amt=on.reduce(function(a,c){return a+parseFloat(c.dataset.amt||0);},0);
+    var all=box.querySelector('.axa-all'); if(all){all.checked=cbs.length>0&&on.length===cbs.length;}
+    if(tab==='batch'){$('axa-selb').textContent=on.length;$('axa-selba').innerHTML='&#8377; '+(amt?inr(amt):'0');}
+    else{$('axa-selt').textContent=on.length;$('axa-selta').innerHTML='&#8377; '+(amt?inr(amt):'0');
+         $('axa-tott').textContent=on.length+'/'+cbs.length;}
+  }
+  document.querySelectorAll('.axa-tab').forEach(function(box){
+    var tab=box.dataset.t;
+    box.querySelectorAll('.axa-cb').forEach(function(c){c.onchange=function(){sync(tab);};});
+    var all=box.querySelector('.axa-all');
+    if(all){all.onchange=function(){box.querySelectorAll('.axa-cb').forEach(function(c){c.checked=all.checked;});sync(tab);};}
+  });
+  // Fetch Account Balance – the prototype shows the balance after a short spin
+  document.querySelectorAll('.axa-fetch').forEach(function(b){b.onclick=function(){
+    var cell=b.closest('tr').querySelector('.axa-bal'), old=cell.innerHTML;
+    b.classList.add('spin'); cell.textContent='Fetching…';
+    setTimeout(function(){b.classList.remove('spin');cell.innerHTML=old;},1200);
+  };});
+  // DISC-600: Approve / Reject / Hold / Txn On Hold → INFORMATION confirmation → Submit → Success pop-up
+  function cur(){var t=document.querySelector('.axa-tabs button.on').dataset.t;
+    return {t:t,box:document.querySelector('.axa-tab[data-t=\"'+t+'\"]')};}
+  var info=$('axa-info'), okd=$('axa-ok'), pending=null;
+  function show(d,on){d.hidden=!on;document.body.classList.toggle('axa-locked',on);}
+  document.querySelectorAll('.axa-act').forEach(function(b){b.onclick=function(){
+    var c=cur(); if(c.t==='account'){ $('axa-info-b').textContent='Please use the BATCH-WISE or TRANSACTION-WISE tab to '+b.dataset.act+'.'; $('axa-rem').hidden=true; info.querySelector('.axa-dlg').classList.remove('axa-left'); pending=null; show(info,true); return; }
+    var cbs=[].slice.call(c.box.querySelectorAll('.axa-cb')).filter(function(x){return x.checked;});
+    var noun=c.t==='batch'?'batch':'transaction';
+    if(!cbs.length){ $('axa-info-b').textContent='Please select at least one '+noun+'.'; $('axa-rem').hidden=true; info.querySelector('.axa-dlg').classList.remove('axa-left'); pending=null; show(info,true); return; }
+    var amt=cbs.reduce(function(a,x){return a+parseFloat(x.dataset.amt||0);},0);
+    var word=cbs.length>1?(c.t==='batch'?'batches':'transactions'):noun;
+    $('axa-info-b').innerHTML='You are '+b.dataset.ing+' '+cbs.length+' '+word+
+      ' with amount of <b>&#8377; '+inr(amt)+'</b>';
+    var rem=b.dataset.rem==='1';   // DISC-601: Reject asks for Remarks
+    $('axa-rem').hidden=!rem; $('axa-rem-t').value=''; info.querySelector('.axa-dlg').classList.toggle('axa-left',rem);
+    pending={n:cbs.length,done:b.dataset.done,noun:noun,tab:c.t}; show(info,true);
+    if(rem) setTimeout(function(){$('axa-rem-t').focus();},50);
+  };});
+  $('axa-info-x').onclick=$('axa-cancel').onclick=function(){show(info,false);};
+  $('axa-submit').onclick=function(){
+    show(info,false); if(!pending) return;
+    $('axa-ok-b').textContent='Success..'+pending.n+' '+(pending.noun==='batch'?'Batches':'Transactions')+' '+pending.done;
+    show(okd,true);
+  };
+  $('axa-ok-btn').onclick=function(){
+    show(okd,false);
+    if(pending){var box=document.querySelector('.axa-tab[data-t=\"'+pending.tab+'\"]');
+      box.querySelectorAll('.axa-cb, .axa-all').forEach(function(c){c.checked=false;}); sync(pending.tab); pending=null;}
+  };
+})();</script>""")
+    return axd_shell('AUTHORIZATION', 'Authorization', main)
+
+# DISC-603: Learning module – Home → Learning Module → LOS / LMS → Overall journey or module-wise; each module
+# opens its own player page learning/<slug>.html. Data (modules and video links) in tools/learning.py.
+from learning import LEARN, all_modules, find as learn_find
+
+def _play(big=False):
+    r = 26 if big else 20
+    return (f'<svg class="lrn-play{" big" if big else ""}" viewBox="0 0 64 64" aria-hidden="true">'
+            f'<circle cx="32" cy="32" r="{r}" fill="#FFC20E"/><path d="M27 23l15 9-15 9z" fill="#111"/></svg>')
+
+def learning_body(home):
+    tabs = ''.join(
+        f'<button type="button" class="lrn-tab{" on" if i == 0 else ""}" data-s="{key}" role="tab" '
+        f'aria-selected="{"true" if i == 0 else "false"}">{html.escape(label.split(" – ")[0])}'
+        f'<span>{html.escape(label.split(" – ")[1])}</span></button>'
+        for i, (key, label, _c, _o, _m) in enumerate(LEARN))
+    panes = ''
+    for i, (key, label, cls, overall, mods) in enumerate(LEARN):
+        oslug, otitle, omin, odesc, osrc = overall
+        cards = ''.join(
+            f'<a class="lrn-card" href="learning/{slug}.html"><span class="lrn-n">{n:02d}</span>'
+            f'<span class="lrn-c-t">{html.escape(title)}</span>'
+            f'<span class="lrn-c-d">{html.escape(desc)}</span>'
+            f'<span class="lrn-c-f">{_play()}<em>{html.escape(mins) if mins else "Video to be added"}</em></span></a>'
+            for n, (slug, title, mins, desc, src) in enumerate(mods, 1))
+        panes += (f'<div class="lrn-pane {cls}" data-s="{key}"{"" if i == 0 else " hidden"}>'
+                  f'<a class="lrn-overall" href="learning/{oslug}.html">{_play(True)}'
+                  f'<span><b>{html.escape(otitle)}</b><small>{html.escape(odesc)}</small></span>'
+                  f'<em>{html.escape(omin) if omin else "Video to be added"}</em></a>'
+                  f'<h3 class="lrn-h">Module wise</h3><div class="lrn-grid">{cards}</div></div>')
+    return (f'<header class="home-top">{LOGO.format(home=home)}</header>'
+            '<main class="home lrn-main">'
+            '<p class="home-kicker">Shriram Credit · Loan Against Mutual Funds</p>'
+            '<h1>Learning Module</h1>'
+            '<p class="home-sub">Walkthrough videos of the LAMF systems. Pick a system, then watch the overall '
+            'journey or go module by module.</p>'
+            f'<div class="lrn-tabs" role="tablist">{tabs}</div>{panes}'
+            '<p class="lrn-note">The videos are not recorded yet – each module opens its page with a placeholder '
+            'until the recording is added.</p></main>'
+            '<script>(function(){document.querySelectorAll(".lrn-tab").forEach(function(b){b.onclick=function(){'
+            'document.querySelectorAll(".lrn-tab").forEach(function(x){var on=x===b;x.classList.toggle("on",on);'
+            'x.setAttribute("aria-selected",on);});'
+            'document.querySelectorAll(".lrn-pane").forEach(function(p){p.hidden=p.dataset.s!==b.dataset.s;});};});})();</script>')
+
+def _learn_embed(src):
+    """DISC-604: turn a link pasted as it is copied into one that can be embedded.
+    Google Drive  .../file/d/<ID>/view?usp=sharing  → .../file/d/<ID>/preview
+    YouTube       watch?v=<ID> / youtu.be/<ID>      → youtube.com/embed/<ID>
+    OneDrive / SharePoint embed links already carry action=embedview and are left as they are."""
+    m = re.search(r"drive\.google\.com/file/d/([\w-]+)", src)
+    if m:
+        return f"https://drive.google.com/file/d/{m.group(1)}/preview"
+    m = re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]+)", src)
+    if m:
+        return f"https://www.youtube.com/embed/{m.group(1)}"
+    return src
+
+def learning_video_body(slug):
+    rows = all_modules()
+    idx = [r[2] for r in rows].index(slug)
+    key, label, _sl, title, mins, desc, src, is_overall = rows[idx]
+    sibs = [r for r in rows if r[0] == key]
+    k = [r[2] for r in sibs].index(slug)
+    prev_, next_ = (sibs[k - 1] if k else None), (sibs[k + 1] if k + 1 < len(sibs) else None)
+    if not src:
+        player = ('<div class="lrn-ph"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="52" height="40" rx="5" '
+                  'fill="none" stroke="#9aa0a6" stroke-width="3"/><path d="M27 25l14 7-14 7z" fill="#9aa0a6"/></svg>'
+                  '<b>Video to be added</b><small>The recording for this module has not been uploaded yet.</small></div>')
+    elif src.startswith('http'):
+        player = (f'<div class="lrn-frame"><iframe src="{html.escape(_learn_embed(src), quote=True)}" title="{html.escape(title, quote=True)}" '
+                  'allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen" '
+                  'allowfullscreen loading="lazy"></iframe></div>')
+    else:
+        player = f'<video class="lrn-vid" controls preload="metadata" src="../{html.escape(src, quote=True)}"></video>'
+    nav = ''
+    if prev_:
+        nav += f'<a class="lrn-nav" href="{prev_[2]}.html">&lsaquo; {html.escape(prev_[3])}</a>'
+    if next_:
+        nav += f'<a class="lrn-nav r" href="{next_[2]}.html">{html.escape(next_[3])} &rsaquo;</a>'
+    return (f'<header class="home-top">{LOGO.format(home="../index.html")}</header>'
+            '<main class="home lrn-main lrn-vp">'
+            f'<a class="lrn-back" href="../learning.html">&larr; Learning Module</a>'
+            f'<p class="home-kicker">{html.escape(label)}</p>'
+            f'<h1>{html.escape(title)}</h1>'
+            f'<p class="home-sub">{html.escape(desc)}</p>'
+            f'{player}'
+            f'<div class="lrn-navs">{nav}</div></main>')
 
 def screens_body(home, link):
     items = "\n".join(f'<li><a href="{link(n)}">{html.escape(n)}</a></li>' for n in PAGES)
@@ -1159,6 +1620,22 @@ with open(os.path.join(ROOT, "index.html"), "w") as f:
     f.write(PAGE.format(title="LAMF Online Journey", cls="page-home",
                         body=home_body("index.html", "SCCL_LAMF_LOS_PRD.html", "screens.html", "communications.html", "calculator.html",
                                        "internal-communications.html", "brd.html")))
+with open(os.path.join(ROOT, "axis-portal.html"), "w") as f:   # DISC-593
+    f.write(PAGE.format(title="Axis Bank Corporate Portal", cls="page-axis", body=axis_body()))
+with open(os.path.join(ROOT, "axis-dashboard.html"), "w") as f:   # DISC-593: reached after login on axis-portal.html
+    f.write(PAGE.format(title="Axis Bank Corporate Portal – Dashboard", cls="page-axis-dash", body=axis_dash_body()))
+# DISC-603: Learning module hub + one player page per module
+if "learn" not in HIDE:
+    with open(os.path.join(ROOT, "learning.html"), "w") as f:
+        f.write(PAGE.format(title="LAMF – Learning Module", cls="page-home page-learn", body=learning_body("index.html")))
+    os.makedirs(os.path.join(ROOT, "learning"), exist_ok=True)
+    for _r in all_modules():
+        with open(os.path.join(ROOT, "learning", _r[2] + ".html"), "w") as f:
+            f.write(PAGE.format(title="LAMF – Learning – " + _r[3], cls="page-home page-learn",
+                                body=learning_video_body(_r[2])).replace('="assets/', '="../assets/'))
+    print(f"learning.html + {len(all_modules())} learning pages written")
+with open(os.path.join(ROOT, "axis-authorization.html"), "w") as f:   # DISC-599: left menu → Authorization
+    f.write(PAGE.format(title="Axis Bank Corporate Portal – Authorization", cls="page-axis-dash page-axis-auth", body=axis_auth_body()))
 GATE_ON = False   # DISC-482: access gate switched off – the site is open to everyone again (rework later); set True to turn it back on for brd.html
 GATE = '<script src="assets/gate.js?v=2"></script>\n</head>'   # ?v=N – raise N after a gate.js change so browsers load the new copy   # DISC-477: SCCL mail ID + OTP + admin approval – brd.html only for now (trial)
 with open(os.path.join(ROOT, "brd.html"), "w") as f:
@@ -1218,7 +1695,7 @@ SITE_ACCESS = (LOGO.format(home="index.html") + '<main class="lk"><h1 id="ac-h">
               'i.type=i.type===\'password\'?\'text\':\'password\';this.textContent=i.type===\'password\'?\'👁\':\'🙈\';">👁</button></div>'
               '<p class="lk-err" id="lk-err" role="alert"></p><button type="submit" id="lk-go" disabled>Continue</button></form>'
               '<p class="lk-no" id="ac-no" hidden></p></main>'
-              '<script src="assets/access.js?v=3"></script><script>(function(){'
+              '<script src="assets/access.js?v=4"></script><script>(function(){'
               'var A=window.LAMF_ACCESS,P=new URLSearchParams(location.search),md=P.get("m")||"",q=P.get("next")||"",nx="index.html";'
               'try{var u=q&&new URL(q,location.href);if(u&&u.origin===location.origin&&/\/lamf-journey\//.test(u.pathname)&&!/\/access\.html/.test(u.pathname))nx=u.href;}catch(e){}'
               'var nm=A.names[md]||"";if(nm){document.getElementById("ac-h").textContent=nm+" – Access";document.title="LAMF – "+nm+" – Access";}'
@@ -1302,7 +1779,7 @@ CLOUD = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LAMF Online Journey</title>
-<script src="assets/access.js?v=3"></script>
+<script src="assets/access.js?v=4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
