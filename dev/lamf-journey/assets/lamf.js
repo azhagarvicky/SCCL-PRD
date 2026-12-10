@@ -560,19 +560,19 @@
   const calcPopup = (k) => {
     const c = CALC(k); if (!c) return;
     const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
-    document.body.insertAdjacentHTML('beforeend', `<div class="overlay calc-ov"><div class="modal calc-q">
-      <button type="button" class="calc-x" data-x aria-label="Close">${ICON.close || '✕'}</button>
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay cq-ov"><div class="modal cq-panel">
+      <button type="button" class="cq-x" data-x aria-label="Close">${ICON.close || '✕'}</button>
       <span class="pill">How this is calculated</span>
-      <h3>${c.t}</h3>${c.s ? `<p class="calc-sub">${c.s}</p>` : ''}
-      ${c.inputs && c.inputs.length ? `<h4>Inputs</h4><table class="calc-t">${c.inputs.map((x) => row(x[0], x[1])).join('')}</table>` : ''}
-      <h4>Formula</h4><p class="calc-f">${c.formula}</p>
-      ${c.table ? `<h4>${c.tlabel}</h4><table class="calc-t calc-l"><tr><th>${c.table[0]}</th><th>${c.table[1]}</th></tr>${c.table[2]}</table>` : ''}
-      ${c.work && c.work.length ? `<h4>Working</h4><table class="calc-t">${c.work.map((x) => row(x[0], '= ' + x[1])).join('')}</table>` : ''}
-      ${c.round ? `<h4>Rounding</h4><p class="calc-f">${c.round}</p>` : ''}
-      <div class="calc-out"><span>Shown on the page</span><b>${c.out}</b></div>
-      <p class="calc-note">Prototype review aid – this panel is not part of the live journey.</p>
+      <h3>${c.t}</h3>${c.s ? `<p class="cq-sub">${c.s}</p>` : ''}
+      ${c.inputs && c.inputs.length ? `<h4>Inputs</h4><table class="cq-t">${c.inputs.map((x) => row(x[0], x[1])).join('')}</table>` : ''}
+      <h4>Formula</h4><p class="cq-f">${c.formula}</p>
+      ${c.table ? `<h4>${c.tlabel}</h4><table class="cq-t cq-l"><tr><th>${c.table[0]}</th><th>${c.table[1]}</th></tr>${c.table[2]}</table>` : ''}
+      ${c.work && c.work.length ? `<h4>Working</h4><table class="cq-t">${c.work.map((x) => row(x[0], '= ' + x[1])).join('')}</table>` : ''}
+      ${c.round ? `<h4>Rounding</h4><p class="cq-f">${c.round}</p>` : ''}
+      <div class="cq-out"><span>Shown on the page</span><b>${c.out}</b></div>
+      <p class="cq-note">Prototype review aid – this panel is not part of the live journey.</p>
     </div></div>`);
-    const ov = document.querySelector('.calc-ov');
+    const ov = document.querySelector('.cq-ov');
     document.body.classList.add('modal-open'); document.documentElement.classList.add('modal-open');
     const shut = () => { ov.remove(); document.body.classList.remove('modal-open'); document.documentElement.classList.remove('modal-open'); };
     ov.querySelector('[data-x]').onclick = shut;

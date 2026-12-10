@@ -2018,32 +2018,33 @@ body.axa-locked { overflow: hidden; }
 .mp-wm em { font-size: 27px; font-weight: 800; color: #1C2E6B; font-style: normal; letter-spacing: -.5px; }
 .mp-wm i { font-size: 8.5px; font-style: normal; letter-spacing: 1.6px; color: #1C2E6B; margin-top: 3px; }
 
-/* ---- “?” calculation explainer (DISC-621) – prototype review aid ---------------------------------------- */
+/* ---- “?” calculation explainer (DISC-621) – prototype review aid. All classes use the cq- prefix:
+   calc-* collided with the Calculator page and broke its results layout (DISC-626) ---------------------------------------- */
 .cq{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:5px;padding:0;
   border:1px solid #c7c7c7;border-radius:50%;background:#fff;color:#777;font:700 10px/1 inherit;cursor:pointer;
   vertical-align:middle;transition:background .15s,color .15s,border-color .15s}
 .cq:hover,.cq:focus-visible{background:#FFCB08;border-color:#E0AE00;color:#1a1a1a;outline:none}
 .offer-row .cq,.cl-hero .cq{margin-left:6px}
-.modal.calc-q{position:relative;width:560px;max-width:calc(100vw - 32px);max-height:86vh;overflow:auto;
+.modal.cq-panel{position:relative;width:560px;max-width:calc(100vw - 32px);max-height:86vh;overflow:auto;
   padding:26px 26px 20px;text-align:left}
-.calc-x{position:absolute;top:14px;right:14px;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
-.calc-x svg{width:22px;height:22px;display:block}
-.modal.calc-q .pill{display:inline-block;padding:4px 11px;border-radius:999px;background:#FFF4CC;color:#7a5c00;
+.cq-x{position:absolute;top:14px;right:14px;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.cq-x svg{width:22px;height:22px;display:block}
+.modal.cq-panel .pill{display:inline-block;padding:4px 11px;border-radius:999px;background:#FFF4CC;color:#7a5c00;
   font-size:11.5px;font-weight:700}
-.modal.calc-q h3{margin:10px 0 2px;font-size:20px}
-.calc-sub{margin:0 0 4px;color:#666;font-size:12.5px;line-height:1.45}
-.modal.calc-q h4{margin:18px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a}
-.calc-t{width:100%;border-collapse:collapse;font-size:13px}
-.calc-t td,.calc-t th{padding:6px 0;border-bottom:1px dashed #e4e4e4;vertical-align:top;text-align:left}
-.calc-t th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#8a8a8a;border-bottom:1px solid #ddd}
-.calc-t td:last-child,.calc-t th:last-child{text-align:right;white-space:nowrap;padding-left:14px;font-weight:600}
-.calc-t.calc-l td:first-child{color:#444;font-weight:400}
-.calc-f{margin:0;font-size:13.5px;line-height:1.5;color:#222}
-.calc-out{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:13px 16px;
+.modal.cq-panel h3{margin:10px 0 2px;font-size:20px}
+.cq-sub{margin:0 0 4px;color:#666;font-size:12.5px;line-height:1.45}
+.modal.cq-panel h4{margin:18px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a}
+.cq-t{width:100%;border-collapse:collapse;font-size:13px}
+.cq-t td,.cq-t th{padding:6px 0;border-bottom:1px dashed #e4e4e4;vertical-align:top;text-align:left}
+.cq-t th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#8a8a8a;border-bottom:1px solid #ddd}
+.cq-t td:last-child,.cq-t th:last-child{text-align:right;white-space:nowrap;padding-left:14px;font-weight:600}
+.cq-t.cq-l td:first-child{color:#444;font-weight:400}
+.cq-f{margin:0;font-size:13.5px;line-height:1.5;color:#222}
+.cq-out{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:13px 16px;
   border-radius:10px;background:#FFF9E6;border:1px solid #FFE896}
-.calc-out span{font-size:12.5px;color:#7a5c00}
-.calc-out b{font-size:18px}
-.calc-note{margin:12px 0 0;font-size:11.5px;color:#999}
+.cq-out span{font-size:12.5px;color:#7a5c00}
+.cq-out b{font-size:18px}
+.cq-note{margin:12px 0 0;font-size:11.5px;color:#999}
 
 /* DISC-623: the Meri Pehchaan CTA must look disabled while the field is incomplete – otherwise a green,
    hand-cursor button that does nothing reads as a broken screen. Standing rule: disabled CTA = not-allowed. */
