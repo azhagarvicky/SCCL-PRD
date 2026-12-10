@@ -2241,3 +2241,48 @@ body.axa-locked { overflow: hidden; }
   .nj.nj-2col, .nj-offer, .nj-terms, .nj-loan { grid-template-columns: 1fr; }
   .nj-hero h1 { font-size: 28px } .nj-foot { flex-direction: column; align-items: stretch } .nj-foot .nj-cta { width: 100% }
 }
+
+/* ==== the assistant in the revamped journey (DISC-628) ==================================================
+   njb- prefix: rv- belongs to the review Comments panel and calc- to the Calculator (DISC-626 / 627). */
+#njb { position: fixed; right: 20px; bottom: 76px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.njb-launch { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px 0 14px; border: 0;
+  border-radius: 23px; background: #1a1a1a; color: #fff; font: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.26); }
+.njb-launch:hover { background: #000; }
+.njb-launch svg { width: 21px; height: 21px; }
+#njb.on .njb-launch { display: none; }
+.njb-tip { position: relative; max-width: 260px; padding: 11px 30px 11px 14px; border-radius: 12px 12px 4px 12px;
+  background: var(--yellow); color: #1a1a1a; font-size: 13px; line-height: 1.45; font-weight: 600; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+.njb-tipx { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 17px; line-height: 1;
+  color: #6b5600; cursor: pointer; padding: 2px 4px; }
+.njb-panel { width: 372px; max-width: calc(100vw - 32px); height: 520px; max-height: calc(100vh - 150px);
+  display: flex; flex-direction: column; border-radius: 16px; background: #fff; overflow: hidden;
+  border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.22); }
+.njb-panel header { display: flex; align-items: center; gap: 11px; padding: 13px 14px; background: #1a1a1a; color: #fff; }
+.njb-av { width: 32px; height: 32px; border-radius: 50%; background: var(--yellow); color: #1a1a1a; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+.njb-panel header b { display: block; font-size: 14px; }
+.njb-panel header em { display: block; font-size: 11px; font-style: normal; color: #b9b9b9; margin-top: 1px; }
+.njb-x { margin-left: auto; border: 0; background: none; color: #fff; font-size: 21px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.njb-log { flex: 1; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #fafafa; }
+.njb-m { max-width: 86%; padding: 10px 13px; border-radius: 13px; font-size: 13.2px; line-height: 1.55; }
+.njb-m.bot { align-self: flex-start; background: #fff; border: 1px solid #ececec; border-bottom-left-radius: 4px; color: #222; }
+.njb-m.me { align-self: flex-end; background: #1a1a1a; color: #fff; border-bottom-right-radius: 4px; }
+.njb-m ul { margin: 7px 0 0; padding-left: 18px; } .njb-m li { margin: 3px 0; }
+.njb-typing { display: flex; gap: 4px; padding: 13px; }
+.njb-typing i { width: 6px; height: 6px; border-radius: 50%; background: #c4c4c4; animation: njb-b 1s infinite; }
+.njb-typing i:nth-child(2) { animation-delay: .15s } .njb-typing i:nth-child(3) { animation-delay: .3s }
+@keyframes njb-b { 0%,60%,100% { opacity: .35; transform: translateY(0) } 30% { opacity: 1; transform: translateY(-3px) } }
+.njb-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; }
+.njb-chips button { border: 1px solid #dcdcdc; background: #fff; border-radius: 15px; padding: 6px 12px;
+  font: inherit; font-size: 12px; color: #333; cursor: pointer; }
+.njb-chips button:hover { border-color: var(--yellow); background: #FFFCF0; }
+.njb-ask { display: flex; gap: 8px; padding: 11px 12px 6px; }
+.njb-ask input { flex: 1; height: 40px; padding: 0 13px; border: 1px solid #dcdcdc; border-radius: 20px; font: inherit; font-size: 13.5px; }
+.njb-ask input:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255,203,8,.22); }
+.njb-ask button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--yellow); color: #1a1a1a;
+  font-size: 17px; cursor: pointer; flex: none; }
+.njb-foot { margin: 0; padding: 0 14px 11px; font-size: 10.5px; color: #a0a0a0; line-height: 1.4; }
+@media (max-width: 560px) { #njb { right: 12px; left: 12px; bottom: 70px; align-items: stretch; }
+  .njb-panel { width: auto; height: 70vh; } .njb-launch { align-self: flex-end; } .njb-tip { align-self: flex-end; } }

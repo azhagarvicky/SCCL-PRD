@@ -105,6 +105,7 @@ TPL = """<!doctype html>
 <body>
 <script src="assets/lamf.js"></script>
 <script src="assets/revamp.js"></script>
+<script src="assets/revamp-bot.js"></script>
 <script>{code}</script>
 <script src="assets/review.js"></script>
 <script src="assets/colresize.js"></script>

@@ -27,7 +27,7 @@ REMOVE = {
     "internal": ["internal-communications.html", "internal"],   # DISC-577: production shows customer communications only
     "axis": ["axis-portal.html", "axis-dashboard.html", "axis-authorization.html"],
     "learn": ["learning.html", "learning"],
-    "revamp": ["R*.html", "assets/revamp.js"],   # DISC-627: the revamped journey is a proposal – dev only until the owner releases it   # DISC-603: learning module held back until the videos are recorded   # DISC-593: Axis portal reference mock held back on production
+    "revamp": ["R*.html", "assets/revamp.js", "assets/revamp-bot.js"],   # DISC-627: the revamped journey is a proposal – dev only until the owner releases it   # DISC-603: learning module held back until the videos are recorded   # DISC-593: Axis portal reference mock held back on production
     "lms": ["lms.html", "lms-screens.html", "lms-access.html", "lms-app", "LMS_PRD.html", "prd-assets/lms", "assets/lms-lock.js"],
 }
 
