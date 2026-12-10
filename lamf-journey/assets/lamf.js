@@ -2742,5 +2742,7 @@
     devnav();
   }
 
-  window.LAMF = { BANK_DEMO, T, render, renderPRD, withModal, loader, SEL_DEFAULT, SCREENS, FLOW, BEHAVIOUR, OTP_RULES, OTP_ERR, MOBILE_ERR, FUNDS, F, PORTFOLIO, CUSTOMER };
+  // DISC-627: the revamped journey (assets/revamp.js) builds its own screens from the same data and chrome
+  window.LAMF = { BANK_DEMO, T, render, renderPRD, withModal, loader, SEL_DEFAULT, SCREENS, FLOW, BEHAVIOUR, OTP_RULES, OTP_ERR, MOBILE_ERR, FUNDS, F, PORTFOLIO, CUSTOMER,
+    header, img, rs, inr, AMT, UNITS, LIMIT, ICON, go, store, K, processingFee, logoLink };
 })();

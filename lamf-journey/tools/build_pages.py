@@ -79,6 +79,21 @@ PAGES = {
  "23) Loan Application Submitted Page": "LAMF.render(LAMF.T.submitted())",
  "24) Your Loans Page": "LAMF.render(LAMF.T.loanSubmitted())",
 }
+# DISC-627: the revamped journey – the same application in 9 screens instead of 24 stages (assets/revamp.js)
+REVAMP_PAGES = {
+ "R1) Revamp – Start": "LAMF.render(REVAMP.T.start())",
+ "R2) Revamp – Your details": "LAMF.render(REVAMP.T.details())",
+ "R3) Revamp – Fetching your portfolio": "LAMF.render(REVAMP.T.fetching())",
+ "R4) Revamp – Your offer": "LAMF.render(REVAMP.T.offer())",
+ "R5) Revamp – Review and confirm": "LAMF.render(REVAMP.T.review())",
+ "R6) Revamp – Verify yourself": "LAMF.render(REVAMP.T.verify())",
+ "R7) Revamp – Pledge and sign": "LAMF.render(REVAMP.T.sign())",
+ "R8) Revamp – Application submitted": "LAMF.render(REVAMP.T.submitted())",
+ "R9) Revamp – Your loans": "LAMF.render(REVAMP.T.loans())",
+}
+if "revamp" not in os.environ.get("LAMF_HIDE", "").split(","):   # HIDE itself is built further down
+    PAGES.update(REVAMP_PAGES)
+
 TPL = """<!doctype html>
 <html lang="en">
 <head>
@@ -89,6 +104,7 @@ TPL = """<!doctype html>
 </head>
 <body>
 <script src="assets/lamf.js"></script>
+<script src="assets/revamp.js"></script>
 <script>{code}</script>
 <script src="assets/review.js"></script>
 <script src="assets/colresize.js"></script>
@@ -1136,6 +1152,7 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             + (f'<a class="home-cta" href="{prd}">Open the PRD document →</a>' if "lms" in HIDE else '<a class="home-cta" href="#prd-pop">Open the PRD document →</a>')   # DISC-535: pop-up with LOS PRD / LMS PRD
             + ('' if "brd" in HIDE else f'<a class="home-cta" href="{brd}">Open BRD document →</a>')
             + f'<a class="home-cta" href="{journey}">LOS →</a>'   # DISC-531 renamed from "Start the LAMF journey"; DISC-578: opens the journey directly again (DISC-571 product type pop-up removed)
+            + ('' if "revamp" in HIDE else f'<a class="home-cta" href="{quote("R1) Revamp – Start.html")}">LOS – revamped journey →</a>')   # DISC-627
             + (f'<a class="home-cta" href="{comms}">Communications →</a>' if "internal" in HIDE else '<a class="home-cta" href="#comms-pop">Communications →</a>')   # DISC-577: production – customer communications only
             + ('' if "calc" in HIDE else f'<a class="home-cta" href="{calc}">Calculator →</a>')
             + ('' if "lms" in HIDE else '<a class="home-cta" href="lms-screens.html">LMS →</a>')

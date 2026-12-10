@@ -44,7 +44,8 @@ def module_of(rel):
         return 'journey'
     if name in ('lms-screens.html', 'lms.html'):
         return 'lms'
-    if name == 'screens.html' or name.startswith('charges-payment') or name.startswith('charges-receipt') or re.match(r'^\d+(\.\d+)*\) ', name):
+    if name == 'screens.html' or name.startswith('charges-payment') or name.startswith('charges-receipt') or re.match(r'^\d+(\.\d+)*\) ', name) \
+            or re.match(r'^R\d+\) Revamp', name):   # DISC-627: the revamped journey is part of the LOS module
         return 'journey'
     return None
 
@@ -80,7 +81,7 @@ def bust():
     """DISC-551: cache-busting – links to the shared assets get ?v=<content hash>, so a browser always loads the latest
     lamf.js / lamf.css … after a push (an old cached lamf.js kept showing the old Mock Customer Check pop-up)."""
     import hashlib
-    names = ['lamf.js', 'lamf.css', 'flow.js', 'flow.css', 'prd.css', 'review.js', 'colresize.js', 'calc.js', 'screens.js', 'prd-body.js']
+    names = ['lamf.js', 'revamp.js', 'lamf.css', 'flow.js', 'flow.css', 'prd.css', 'review.js', 'colresize.js', 'calc.js', 'screens.js', 'prd-body.js']
     ver = {}
     for nm in names:
         p = os.path.join(ROOT, 'assets', nm)

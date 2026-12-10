@@ -2119,3 +2119,125 @@ body.axa-locked { overflow: hidden; }
 .dlr-dots i:nth-child(4) { top: 30px; left: 0 }
 @keyframes dlr-spin { to { transform: rotate(360deg) } }
 .dlr p { margin: 0; font-size: 17px; color: #1f1f1f; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+/* ==== LOS – revamped journey (DISC-627) ================================================================
+   The same application in 9 screens. Every class carries the nj- prefix (DISC-626). */
+.nj { max-width: 980px; margin: 0 auto; padding: 26px 20px 80px; }
+.nj.nj-wide { max-width: 1180px; }
+.nj.nj-2col { display: grid; grid-template-columns: 1fr 440px; gap: 40px; align-items: start; }
+.nj-steps { display: flex; justify-content: center; gap: 0; max-width: 680px; margin: 22px auto 0; padding: 0 20px; }
+.nj-steps span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative;
+  font-size: 11px; font-weight: 600; color: #9a9a9a; text-align: center; }
+.nj-steps span::before { content: ""; position: absolute; top: 13px; left: -50%; width: 100%; height: 2px; background: #e6e6e6; }
+.nj-steps span:first-child::before { display: none; }
+.nj-steps i { width: 26px; height: 26px; border-radius: 50%; background: #eee; color: #888; font-style: normal;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; position: relative; z-index: 1; }
+.nj-steps b { font-weight: 600; white-space: nowrap; }
+.nj-steps span svg { width: 15px; height: 15px; }
+.nj-steps span.on i { background: var(--yellow); color: #1a1a1a; }
+.nj-steps span.done i { background: #12753B; color: #fff; }
+.nj-steps span.on, .nj-steps span.done { color: #1a1a1a; }
+.nj-steps span.done::before, .nj-steps span.on::before { background: #12753B; }
+.nj-hero h1 { font-size: 38px; line-height: 1.15; margin: 10px 0 14px; }
+.nj-hero p { font-size: 16px; color: #555; line-height: 1.6; margin: 0 0 18px; max-width: 460px; }
+.nj-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.nj-pts li { position: relative; padding-left: 26px; font-size: 15px; color: #333; }
+.nj-pts li::before { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 8px;
+  border: solid #12753B; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.nj-card { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 26px 28px 28px;
+  box-shadow: 0 2px 14px rgba(0,0,0,.05); }
+.nj-card.nj-mid { max-width: 620px; margin: 0 auto; }
+.nj-card h2 { font-size: 23px; margin: 0 0 6px; }
+.nj-card h3 { font-size: 17px; margin: 0 0 4px; }
+.nj-sub { margin: 0 0 18px; font-size: 14px; color: #666; line-height: 1.55; }
+.nj-f { display: block; margin: 0 0 16px; }
+.nj-f span { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 600; color: #444; }
+.nj-f input { width: 100%; height: 50px; padding: 0 15px; border: 1px solid #d3d8e0; border-radius: 10px;
+  font: inherit; font-size: 16px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.nj-f input:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255,203,8,.25); }
+.nj-hint { margin: -8px 0 14px; font-size: 12.5px; color: #777; }
+.nj-hint.nj-demo { color: #7a5b00; background: #FFF8E1; border: 1px solid #e6cf86; border-radius: 8px; padding: 5px 10px; display: inline-block; }
+.nj-link { color: #1668dc; cursor: pointer; }
+.nj-err { margin: 0 0 12px; font-size: 13px; color: #B42318; min-height: 1px; }
+.nj-chk { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 18px; font-size: 13.5px; color: #444; line-height: 1.5; cursor: pointer; }
+.nj-chk input { width: 18px; height: 18px; margin-top: 1px; flex: none; cursor: pointer; accent-color: #12753B; }
+.nj-cta { width: 100%; height: 52px; border: 0; border-radius: 10px; background: var(--yellow); color: #1a1a1a;
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.nj-cta:hover { filter: brightness(.96); }
+.nj-cta.off { background: #ececec; color: #9a9a9a; cursor: not-allowed; }
+.nj-cta.ghost { background: #fff; border: 1px solid #d3d8e0; font-weight: 600; }
+.nj-note { margin: 14px 0 0; font-size: 12px; color: #8a8a8a; line-height: 1.5; }
+/* R3 progress */
+.nj-prog { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 16px; }
+.nj-prog li { display: flex; align-items: center; gap: 13px; font-size: 14.5px; color: #aaa; transition: color .25s; }
+.nj-prog li i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #e2e2e2; flex: none; position: relative; }
+.nj-prog li.on { color: #1a1a1a; font-weight: 600; }
+.nj-prog li.on i { border-color: var(--yellow); border-top-color: transparent; animation: nj-spin .7s linear infinite; }
+.nj-prog li.done { color: #12753B; }
+.nj-prog li.done i { border-color: #12753B; background: #12753B; }
+.nj-prog li.done i::after { content: ""; position: absolute; left: 5px; top: 2px; width: 5px; height: 10px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@keyframes nj-spin { to { transform: rotate(360deg) } }
+/* R4 offer */
+.nj-offer { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.nj-cap { font-size: 13px; font-weight: 600; color: #666; }
+.nj-lim h2 { font-size: 36px; margin: 4px 0 18px; }
+.nj-lim input[type=range] { width: 100%; height: 6px; -webkit-appearance: none; appearance: none; border-radius: 4px;
+  background: linear-gradient(90deg, var(--yellow) var(--p, 100%), #e9e9e9 var(--p, 100%)); cursor: pointer; }
+.nj-lim input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--yellow); box-shadow: 0 1px 4px rgba(0,0,0,.25); cursor: grab; }
+.nj-lim input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff;
+  border: 3px solid var(--yellow); box-shadow: 0 1px 4px rgba(0,0,0,.25); cursor: grab; }
+.nj-mm { display: flex; justify-content: space-between; margin-top: 7px; font-size: 12px; color: #888; }
+.nj-terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #eee; }
+.nj-terms dt { font-size: 12px; color: #777; margin-bottom: 3px; } .nj-terms dd { margin: 0; font-size: 16px; font-weight: 700; }
+.nj-funds h3 span { font-size: 12.5px; font-weight: 600; color: #777; margin-left: 6px; }
+.nj-flist { list-style: none; margin: 0; padding: 0; max-height: 430px; overflow: auto; }
+.nj-fund { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-bottom: 1px solid #f0f0f0; }
+.nj-fund label { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; cursor: pointer; }
+.nj-fund input { width: 18px; height: 18px; flex: none; cursor: pointer; accent-color: #12753B; }
+.nj-fn { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nj-fn img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.nj-ft { min-width: 0; }
+.nj-fn b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.nj-fn em { display: block; font-size: 11.5px; color: #888; font-style: normal; margin-top: 2px; line-height: 1.35; }
+.nj-fv { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.nj-fund.ne { opacity: .5 } .nj-fund.ne label { cursor: not-allowed }
+.nj-foot { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  margin-top: 22px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+  box-shadow: 0 -2px 16px rgba(0,0,0,.07); }
+.nj-foot span { display: block; font-size: 12px; color: #777; } .nj-foot b { font-size: 22px; }
+.nj .rs { display: inline; }
+.nj-foot b, .nj-lim h2, .nj-fv, .nj-loan b, .nj-mm span, .nj-rows dd { white-space: nowrap; }
+.nj-foot .nj-cta { width: 260px; }
+/* R5 / R8 summary rows */
+.nj-rows { margin: 0 0 20px; }
+.nj-rows > div { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0; border-bottom: 1px dashed #eaeaea; }
+.nj-rows dt { font-size: 14px; color: #666; } .nj-rows dd { margin: 0; font-size: 14.5px; font-weight: 700; text-align: right; }
+/* R6 / R7 check lists */
+.nj-checks, .nj-sign { list-style: none; margin: 0 0 20px; padding: 0; }
+.nj-checks li, .nj-sign li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+.nj-checks li > div, .nj-sign li > div { flex: 1; min-width: 0; }
+.nj-checks b, .nj-sign b { display: block; font-size: 14.5px; }
+.nj-checks em, .nj-sign em { display: block; font-size: 12.5px; color: #888; font-style: normal; margin-top: 2px; }
+.nj-checks small { display: block; font-size: 12px; color: #aaa; margin-top: 3px; }
+.nj-ci { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #e2e2e2; flex: none; position: relative; }
+.nj-checks li.done .nj-ci, .nj-sign li.done::before { background: #12753B; border-color: #12753B; }
+.nj-checks li.done .nj-ci::after { content: ""; position: absolute; left: 6px; top: 3px; width: 5px; height: 10px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.nj-go { height: 36px; padding: 0 16px; border: 1px solid #d3d8e0; border-radius: 8px; background: #fff;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex: none; }
+.nj-go:disabled { color: #12753B; border-color: #cfe6d5; background: #f3faf5; cursor: default; }
+/* R8 / R9 */
+.nj-done { text-align: center } .nj-done .nj-rows { text-align: left }
+.nj-tick { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin-bottom: 12px;
+  border-radius: 50%; background: #e9f6ee; }
+.nj-tick svg { width: 32px; height: 32px; color: #12753B; }
+.nj-loan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 6px 0 20px; }
+.nj-loan div { padding: 14px 16px; border-radius: 12px; background: #f8f9fb; }
+.nj-loan span { display: block; font-size: 12px; color: #777; } .nj-loan b { font-size: 19px; }
+.nj-acts { display: flex; gap: 12px } .nj-acts .nj-cta { width: auto; flex: 1 }
+@media (max-width: 900px) {
+  .nj.nj-2col, .nj-offer, .nj-terms, .nj-loan { grid-template-columns: 1fr; }
+  .nj-hero h1 { font-size: 28px } .nj-foot { flex-direction: column; align-items: stretch } .nj-foot .nj-cta { width: 100% }
+}
