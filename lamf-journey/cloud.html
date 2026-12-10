@@ -2028,32 +2028,33 @@ body.axa-locked { overflow: hidden; }
 .mp-wm em { font-size: 27px; font-weight: 800; color: #1C2E6B; font-style: normal; letter-spacing: -.5px; }
 .mp-wm i { font-size: 8.5px; font-style: normal; letter-spacing: 1.6px; color: #1C2E6B; margin-top: 3px; }
 
-/* ---- “?” calculation explainer (DISC-621) – prototype review aid ---------------------------------------- */
+/* ---- “?” calculation explainer (DISC-621) – prototype review aid. All classes use the cq- prefix:
+   calc-* collided with the Calculator page and broke its results layout (DISC-626) ---------------------------------------- */
 .cq{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:5px;padding:0;
   border:1px solid #c7c7c7;border-radius:50%;background:#fff;color:#777;font:700 10px/1 inherit;cursor:pointer;
   vertical-align:middle;transition:background .15s,color .15s,border-color .15s}
 .cq:hover,.cq:focus-visible{background:#FFCB08;border-color:#E0AE00;color:#1a1a1a;outline:none}
 .offer-row .cq,.cl-hero .cq{margin-left:6px}
-.modal.calc-q{position:relative;width:560px;max-width:calc(100vw - 32px);max-height:86vh;overflow:auto;
+.modal.cq-panel{position:relative;width:560px;max-width:calc(100vw - 32px);max-height:86vh;overflow:auto;
   padding:26px 26px 20px;text-align:left}
-.calc-x{position:absolute;top:14px;right:14px;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
-.calc-x svg{width:22px;height:22px;display:block}
-.modal.calc-q .pill{display:inline-block;padding:4px 11px;border-radius:999px;background:#FFF4CC;color:#7a5c00;
+.cq-x{position:absolute;top:14px;right:14px;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.cq-x svg{width:22px;height:22px;display:block}
+.modal.cq-panel .pill{display:inline-block;padding:4px 11px;border-radius:999px;background:#FFF4CC;color:#7a5c00;
   font-size:11.5px;font-weight:700}
-.modal.calc-q h3{margin:10px 0 2px;font-size:20px}
-.calc-sub{margin:0 0 4px;color:#666;font-size:12.5px;line-height:1.45}
-.modal.calc-q h4{margin:18px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a}
-.calc-t{width:100%;border-collapse:collapse;font-size:13px}
-.calc-t td,.calc-t th{padding:6px 0;border-bottom:1px dashed #e4e4e4;vertical-align:top;text-align:left}
-.calc-t th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#8a8a8a;border-bottom:1px solid #ddd}
-.calc-t td:last-child,.calc-t th:last-child{text-align:right;white-space:nowrap;padding-left:14px;font-weight:600}
-.calc-t.calc-l td:first-child{color:#444;font-weight:400}
-.calc-f{margin:0;font-size:13.5px;line-height:1.5;color:#222}
-.calc-out{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:13px 16px;
+.modal.cq-panel h3{margin:10px 0 2px;font-size:20px}
+.cq-sub{margin:0 0 4px;color:#666;font-size:12.5px;line-height:1.45}
+.modal.cq-panel h4{margin:18px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a}
+.cq-t{width:100%;border-collapse:collapse;font-size:13px}
+.cq-t td,.cq-t th{padding:6px 0;border-bottom:1px dashed #e4e4e4;vertical-align:top;text-align:left}
+.cq-t th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#8a8a8a;border-bottom:1px solid #ddd}
+.cq-t td:last-child,.cq-t th:last-child{text-align:right;white-space:nowrap;padding-left:14px;font-weight:600}
+.cq-t.cq-l td:first-child{color:#444;font-weight:400}
+.cq-f{margin:0;font-size:13.5px;line-height:1.5;color:#222}
+.cq-out{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;padding:13px 16px;
   border-radius:10px;background:#FFF9E6;border:1px solid #FFE896}
-.calc-out span{font-size:12.5px;color:#7a5c00}
-.calc-out b{font-size:18px}
-.calc-note{margin:12px 0 0;font-size:11.5px;color:#999}
+.cq-out span{font-size:12.5px;color:#7a5c00}
+.cq-out b{font-size:18px}
+.cq-note{margin:12px 0 0;font-size:11.5px;color:#999}
 
 /* DISC-623: the Meri Pehchaan CTA must look disabled while the field is incomplete – otherwise a green,
    hand-cursor button that does nothing reads as a broken screen. Standing rule: disabled CTA = not-allowed. */
@@ -2811,19 +2812,19 @@ body.prd { background: #F4F5F6; color: #111; }
   const calcPopup = (k) => {
     const c = CALC(k); if (!c) return;
     const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
-    document.body.insertAdjacentHTML('beforeend', `<div class="overlay calc-ov"><div class="modal calc-q">
-      <button type="button" class="calc-x" data-x aria-label="Close">${ICON.close || '✕'}</button>
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay cq-ov"><div class="modal cq-panel">
+      <button type="button" class="cq-x" data-x aria-label="Close">${ICON.close || '✕'}</button>
       <span class="pill">How this is calculated</span>
-      <h3>${c.t}</h3>${c.s ? `<p class="calc-sub">${c.s}</p>` : ''}
-      ${c.inputs && c.inputs.length ? `<h4>Inputs</h4><table class="calc-t">${c.inputs.map((x) => row(x[0], x[1])).join('')}</table>` : ''}
-      <h4>Formula</h4><p class="calc-f">${c.formula}</p>
-      ${c.table ? `<h4>${c.tlabel}</h4><table class="calc-t calc-l"><tr><th>${c.table[0]}</th><th>${c.table[1]}</th></tr>${c.table[2]}</table>` : ''}
-      ${c.work && c.work.length ? `<h4>Working</h4><table class="calc-t">${c.work.map((x) => row(x[0], '= ' + x[1])).join('')}</table>` : ''}
-      ${c.round ? `<h4>Rounding</h4><p class="calc-f">${c.round}</p>` : ''}
-      <div class="calc-out"><span>Shown on the page</span><b>${c.out}</b></div>
-      <p class="calc-note">Prototype review aid – this panel is not part of the live journey.</p>
+      <h3>${c.t}</h3>${c.s ? `<p class="cq-sub">${c.s}</p>` : ''}
+      ${c.inputs && c.inputs.length ? `<h4>Inputs</h4><table class="cq-t">${c.inputs.map((x) => row(x[0], x[1])).join('')}</table>` : ''}
+      <h4>Formula</h4><p class="cq-f">${c.formula}</p>
+      ${c.table ? `<h4>${c.tlabel}</h4><table class="cq-t cq-l"><tr><th>${c.table[0]}</th><th>${c.table[1]}</th></tr>${c.table[2]}</table>` : ''}
+      ${c.work && c.work.length ? `<h4>Working</h4><table class="cq-t">${c.work.map((x) => row(x[0], '= ' + x[1])).join('')}</table>` : ''}
+      ${c.round ? `<h4>Rounding</h4><p class="cq-f">${c.round}</p>` : ''}
+      <div class="cq-out"><span>Shown on the page</span><b>${c.out}</b></div>
+      <p class="cq-note">Prototype review aid – this panel is not part of the live journey.</p>
     </div></div>`);
-    const ov = document.querySelector('.calc-ov');
+    const ov = document.querySelector('.cq-ov');
     document.body.classList.add('modal-open'); document.documentElement.classList.add('modal-open');
     const shut = () => { ov.remove(); document.body.classList.remove('modal-open'); document.documentElement.classList.remove('modal-open'); };
     ov.querySelector('[data-x]').onclick = shut;
