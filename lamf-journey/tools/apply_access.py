@@ -81,7 +81,7 @@ def bust():
     """DISC-551: cache-busting – links to the shared assets get ?v=<content hash>, so a browser always loads the latest
     lamf.js / lamf.css … after a push (an old cached lamf.js kept showing the old Mock Customer Check pop-up)."""
     import hashlib
-    names = ['lamf.js', 'revamp.js', 'lamf.css', 'flow.js', 'flow.css', 'prd.css', 'review.js', 'colresize.js', 'calc.js', 'screens.js', 'prd-body.js']
+    names = ['lamf.js', 'revamp.js', 'revamp-bot.js', 'lamf.css', 'flow.js', 'flow.css', 'prd.css', 'review.js', 'colresize.js', 'calc.js', 'screens.js', 'prd-body.js']
     ver = {}
     for nm in names:
         p = os.path.join(ROOT, 'assets', nm)
