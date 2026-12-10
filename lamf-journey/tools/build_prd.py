@@ -659,7 +659,7 @@ MODULES = [
                'It shows the credit limit worked out from the eligible mutual fund portfolio, the interest rate, processing fee and tenure, '
                'the total portfolio value and every mutual fund fetched from MF Central. Every time the customer lands on this page a green toast “Portfolio fetched successfully” is shown and disappears after 3 seconds. The customer clicks Start Application to continue to the mutual fund selection (location access Sl. No 17.1, then Sl. No 17). '
                'The 18 to 70 years age limit (from the DOB entered in Sl. No 4) is checked on this page. '
-               'The offer card comes from the LMS: a product created by the OPS Maker, approved by the OPS Checker and then enabled for SCCL LOS by the OPS Checker is shown as a card – Interest Rate and Tenure in Months (min – max) are taken from the LMS product; Credit Limit and Processing Fee are calculated by the LOS (LMS PRD INT-L01). '
+               'The offer card comes from the LMS: a product created by the OPS Maker, approved by the OPS Checker and then enabled for SCCL LOS by the OPS Checker (and within its validity – an expired or unmapped product shows no card) is shown as a card – Interest Rate and Tenure in Months (min – max) are taken from the LMS product; Credit Limit and Processing Fee are calculated by the LOS (LMS PRD INT-L01). '
                'The customer was created as a client in the LMS when the portfolio was fetched from MF Central (Sl. No 13): the verified PAN details of Sl. No 4 (Name as per PAN, DOB, PAN) with a Client ID (first letter of the first name + 9 digits) – until then the LOS only keeps them (LMS PRD INT-L03). '
                'Clicking Start Application on a product card creates the LAN (loan application number) in the LOS; it is kept in the LOS only and reaches the LMS as a DRAFT when Continue is clicked on the Application Summary (Sl. No 18, LMS PRD INT-L04). '
                'Written from the prototype screen – to be checked against UAT ' + pend('P-23') + '</p>'
@@ -674,7 +674,7 @@ MODULES = [
                    ('Mobile strip', 'Masked mobile number (e.g. +919XXXX1623), number of securities and total value (e.g. 13 Security • ₹ 12,04,62,749.99)'),
                    ('Fund cards', 'One card per mutual fund: AMC logo, fund name, “Folio No.”, “No. of Units”, “Current Value”'),
                    ('Validation messages', 'Red tag at the top of the product card: “Applicant must be between 18 to 70 years of age.” – when the customer’s age is outside 18 to 70; “Minimum ₹ 10,000 credit limit required” – when the credit limit is below ₹ 10,000'),
-                   ('Success toast', '“Portfolio fetched successfully” – shown at the bottom of the page every time the customer lands on this page; “Portfolio refreshed successfully” after Refresh Portfolio (Sl. No 16.2). Disappears automatically after 3 seconds'),
+                   ('Success toast', '“Portfolio fetched successfully” – shown at the bottom of the page only when the portfolio has just been fetched from MF Central; “Portfolio refreshed successfully” when it has just been refreshed (Sl. No 16.2). Disappears automatically after 3 seconds and is not shown again on a reload or on coming back to this page'),
                ])
                + drop_off([
                    ('When', 'The customer leaves the journey on this page without clicking Start Application'),
@@ -698,22 +698,31 @@ MODULES = [
         (img('f16-offer.png'), spec(Field_Name='Product card', Field_Type='Card',
             Action='Shows the loan offer: Credit Limit (clickable), Interest Rate, Processing Fee, Tenure in Months and the Start Application CTA (there is no KFS document row on the card – UAT 29-11-2026). Each element is described below.'), OK),
         (img('f16-cl.png'), spec(Field_Name='Credit Limit', Field_Type='Amount (hyperlink) – in the product card',
-            Value_Type='₹ (X) – amount in Indian format, e.g. ₹ 6,19,13,200',
-            Action='Shows the maximum credit limit worked out from the eligible portfolio. The amount is clickable (the cursor turns into a hand on hover): on click, the customer is taken to the How is it calculated page with the All Portfolio tab selected (Sl. No 16.1).',
-            Note='How X (the credit limit) is calculated will be shared by the owner ' + pend('P-25')), OK),
+            Value_Type='₹ (X) – amount in Indian format, e.g. ₹ 5,19,98,881',
+            Action='Shows the maximum credit limit worked out by the SCCL BRE from the fetched portfolio. The amount is clickable (the cursor turns into a hand on hover): on click, the customer is taken to the How is it calculated page with the All Portfolio tab selected (Sl. No 16.1).',
+            Note='<b>SCCL BRE (owner, 06-12-2026):</b> the customer selects the AMCs in MF Central and the holdings of those AMCs are fetched. The BRE is then applied to the fetched portfolio:'
+              '<ol><li>Each holding is checked against the SCCL list of funds approved for the LAMF journey and marked <b>eligible</b> or <b>non-eligible</b>.</li>'
+              '<li>Each eligible holding gets the LTV % of its fund category.</li>'
+              '<li><b>Credit limit = the sum of (current value &times; LTV %) of every eligible holding</b> – the same figure as “Credit Limit Available” on the How is it calculated page (Sl. No 16.1), where every step is set out.</li></ol>'
+              'Example: an equity fund of ₹ 1,00,000 at 45% gives ₹ 45,000 and a debt fund of ₹ 1,00,000 at 75% gives ₹ 75,000, so the credit limit is ₹ 1,20,000. '
+              '<b>LTV % (owner, 06-12-2026):</b> equity funds <b>45%</b>, debt funds <b>75%</b>. The category is set per fund by the BRE, not by the fund’s name – in the UAT portfolio the 45% funds are HSBC Small Cap, Nippon India Taiwan Equity, Whiteoak Large &amp; Mid Cap and Canara Robeco Large Cap, while Kotak Corporate Bond, SBI Savings, Edelweiss NIFTY PSU Bond, <b>Axis Quant</b> and the <b>ICICI Prudential Global Stable Equity (FOF)</b> are all at 75%. '
+              'Where the list of approved funds and each fund’s category are maintained is to be confirmed ' + pend('P-25')), OK),
         (img('f16-tip-rate.png'), spec(Field_Name='Interest Rate', Field_Type='Display value with hover message – in the product card',
-            Value_Type='(X)% p.a. – X is 10.5 (shown as 10.50% p.a.)',
+            Value_Type='(X)% p.a. – X is the <b>Rate of Interest</b> of the LMS product mapped to the SCCL LOS (e.g. 10.5, shown as 10.50% p.a.)',
             Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “The interest rate applicable to your loan. Interest is charged only on the amount you withdraw from your sanctioned credit limit.”'), OK),
         (img('f16-tip-fee.png'), spec(Field_Name='Processing Fee', Field_Type='Display value with hover message – in the product card',
             Value_Type='₹ (X) – amount in Indian format, worked out on the sanctioned limit (shown without GST):'
               '<table class="mini"><tr><th>Sanctioned limit</th><th>Processing fee</th></tr>'
-              '<tr><td>Up to ₹ 10 lakh</td><td>1% of the sanctioned limit or ₹ 999, whichever is higher, + GST</td></tr>'
-              '<tr><td>₹ 10 lakh to ₹ 50 lakh</td><td>0.8% of the sanctioned limit + GST</td></tr>'
-              '<tr><td>More than ₹ 50 lakh</td><td>0.5% of the sanctioned limit + GST</td></tr></table>'
-              'e.g. credit limit ₹ 6,19,13,200 (more than ₹ 50 lakh) → 0.5% = ₹ 3,09,566. Exactly ₹ 10 lakh is taken in the first slab and exactly ₹ 50 lakh in the second ' + pend('P-25'),
-            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal. Taxes, if applicable, will be charged extra.”'), OK),
+              '<tr><td>Below ₹ 1,50,000</td><td>₹ 1,499 (flat)</td></tr>'
+              '<tr><td>₹ 1,50,000 to ₹ 10,00,000</td><td>1% of the credit limit</td></tr>'
+              '<tr><td>Above ₹ 10,00,000 to ₹ 50,00,000</td><td>0.8% of the credit limit</td></tr>'
+              '<tr><td>Above ₹ 50,00,000</td><td>0.5% of the credit limit</td></tr></table>'
+              'It is worked out on the <b>credit limit shown on this card</b>, is <b>inclusive of Lien Marking, Lien Removal and Stamp Duty</b> and is <b>exclusive of GST</b>. '
+              'Exactly ₹ 1,50,000 and exactly ₹ 10,00,000 fall in the 1% slab and exactly ₹ 50,00,000 in the 0.8% slab. '
+              'e.g. credit limit ₹ 6,19,13,200 (above ₹ 50,00,000) → 0.5% = ₹ 3,09,566 (owner, 06-12-2026)',
+            Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “A one-time processing fee charged on your sanctioned loan limit at the time of loan disbursal, inclusive of Lien Marking, Lien Removal and Stamp Duty. Taxes, if applicable, will be charged extra.”'), OK),
         (img('f16-tip-tenure.png'), spec(Field_Name='Tenure in Months', Field_Type='Display value with hover message – in the product card',
-            Value_Type='(X) – (Y): minimum – maximum tenure of the LMS product (e.g. 12 - 72); one value when the product has one tenure',
+            Value_Type='(X) – (Y): the <b>minimum and the maximum</b> of the tenure list of the LMS product mapped to the SCCL LOS (e.g. the product allows 12, 24, 36, 48, 60, 72 months → <b>12 - 72</b>); one value when the product has a single tenure',
             Action='Display only. On hover the cursor turns into a hand (as on Start Application) and (tap on mobile) the message is shown: “The repayment period applicable to your loan facility. The tenure shown is indicative and subject to the terms of your loan agreement.”'), OK),
         (states(('f16-start.png', 'Enabled – age within 18 to 70'), ('f16-offer-age.png', 'Disabled – age outside 18 to 70')),
          spec(Field_Name='Start Application', Field_Type='CTA (Button)',
@@ -723,6 +732,8 @@ MODULES = [
             Validation='“Applicant must be between 18 to 70 years of age.” – shown on this page only, when the age is outside 18 to 70 (customers are not blocked at PAN verification, so they can be tracked), as a red tag at the top of the product card (owner, 29-11-2026); Start Application is disabled.'), OK),
         (img('f16-minlimit.png'), spec(Field_Name='Minimum credit limit', Field_Type='Validation message (red tag on the product card)',
             Validation='“Minimum ₹ 10,000 credit limit required” – when the credit limit worked out from the portfolio is below ₹ 10,000 (minimum credit limit ₹ 10,000, maximum ₹ 2,00,00,000), shown as a red tag at the top of the product card; the card has no Start Application CTA, so the customer cannot continue (UAT screenshot, 29-11-2026).'), OK),
+        (img('f16-noproduct.png'), spec(Field_Name='No product card', Field_Type='Condition – product card not shown',
+            Condition='A product card is shown only for an LMS product that is Active, mapped to SCCL LOS (Update Product Access Policy) and within its validity (Valid From – Valid Till). When the product has expired or is not mapped to SCCL LOS, no product card is shown – the page shows the title and the portfolio only, and there is no Start Application (UAT screenshot, 01-12-2026; LMS PRD INT-L01).'), OK),
         (img('f16-tpv.png'), spec(Field_Name='Total Portfolio Value', Field_Type='Display value',
             Action='Total current value of all the mutual funds fetched – display only.'), OK),
         (img('f16-lu.png'), spec(Field_Name='Last updated / Refresh portfolio', Field_Type='Display date and time + hyperlink',
@@ -731,7 +742,7 @@ MODULES = [
             Action='Masked mobile number, number of securities and total value – display only.'), OK),
         (states(('f16-toast.png', 'After the portfolio is fetched'), ('f16-toast-refresh.png', 'After Refresh Portfolio')),
          spec(Field_Name='Portfolio success toast', Field_Type='Toast message (green, bottom of the page)',
-            Action='“Portfolio fetched successfully” is shown every time the customer lands on this page – after the portfolio is fetched (Sl. No 12 – 15), on coming back from How is it calculated (Sl. No 16.1), on logging in again, or on reloading the page. Right after Refresh Portfolio (Sl. No 16.2) the toast reads “Portfolio refreshed successfully”.',
+            Action='“Portfolio fetched successfully” is shown only when the customer reaches this page straight after the portfolio has been fetched from MF Central (Sl. No 12 – 15). Right after Refresh Portfolio (Sl. No 16.2) the toast reads “Portfolio refreshed successfully”. It is shown once and then not again – reloading the page, coming back from How is it calculated (Sl. No 16.1) or logging in again shows no toast.',
             Condition='Disappears automatically after 3 seconds.'), OK),
         (img('f16-fund.png'), spec(Field_Name='Fund card', Field_Type='Display card (one per fund)',
             Action='AMC logo, fund name, Folio No., No. of Units and Current Value of each fund – display only.'), OK),
@@ -744,6 +755,24 @@ MODULES = [
       'desc': ('<p>Opened by clicking the Credit Limit amount on the Curated Offers page (Sl. No 16). '
                'It explains the credit limit: total portfolio value, minus the non-eligible portfolio, gives the eligible portfolio and the credit limit available. '
                'Three tabs list the funds – All, Eligible Portfolio and Non-Eligible Portfolio; non-eligible funds carry a “Not Eligible” strip and a credit limit of ₹ 0.</p>'
+               '<p><b>Calculation (owner, 08-12-2026).</b> Nothing on this page is a fixed figure – every value is worked out from the fetched portfolio. '
+               'The owner shared the MF Central mock fund list on 08-12-2026; it holds one row per holding with <b>ISIN</b>, <b>Scheme Name</b>, <b>AMC</b>, '
+               '<b>Fund Type</b> (Equity / Debt), <b>Eligible</b> (Y / N), <b>NAV</b>, <b>LTV %</b> and <b>No of Units</b>. '
+               'The <b>fund name</b>, <b>Folio No.</b>, <b>Pledgeable Units</b> and the <b>NAV</b> are shown or used on this page; the NAV is not displayed but drives the calculation:</p>'
+               '<ul><li><b>Current Value</b> (per fund) = Pledgeable Units &times; NAV</li>'
+               '<li><b>Credit Limit</b> (per fund) = Current Value &times; the LTV % of that fund’s category (equity 45%, debt 75%) – a non-eligible fund has no LTV, so its credit limit is ₹ 0</li>'
+               '<li><b>Total Portfolio Value</b> = the sum of every fund’s Current Value</li>'
+               '<li><b>Eligible Portfolio Value</b> = the sum of the eligible funds’ Current Value</li>'
+               '<li><b>Non-Eligible Portfolio Value</b> = the sum of the non-eligible funds’ Current Value</li>'
+               '<li><b>Credit Limit Available</b> = the sum of every fund’s Credit Limit – the same amount as “Your maximum credit limit is” at the top of the page and the Credit Limit on the product card (Sl. No 16)</li></ul>'
+               '<p><b>How the numbers are shown (owner, 08-12-2026) – the rule for the whole journey.</b> '
+               '<b>Units</b> always carry <b>3 decimals</b> (67891.247). An <b>amount</b> – current value, market value, pledge value – always carries '
+               '<b>2 decimals</b>, rounded. A <b>credit limit</b> or <b>Max Limit</b> carries <b>no decimals at all</b>, and the decimals are '
+               '<b>dropped, not rounded</b>: ₹ 12,345.67 is shown as ₹ 12,345. The same rule is applied on the Curated Offers page (Sl. No 16), '
+               'the Mutual Fund Selection page (Sl. No 17) and the Loan details pop up. The <b>Selected Units</b> figure is to be confirmed by the owner ' + pend('P-25') + '</p>'
+               '<p><b>Prototype review aid.</b> On the <b>development site only</b>, every worked-out figure on this page and on the Curated Offers page carries a small <b>?</b>. '
+               'Clicking it opens a panel with the inputs and where each one comes from, the formula, the arithmetic with the real numbers, the rounding applied and the result. '
+               'It is a review aid for the UAT, is not part of the live screen, is not published on production, and is not shown in the screenshots in this document.</p>'
                + screen_content([
                    ('Header', 'Top navigation – see Sl. No 6'),
                    ('Back link', '“Loan Against Mutual Funds” with the back arrow'),
@@ -761,13 +790,13 @@ MODULES = [
         (img('f161-back.png'), spec(Field_Name='Loan Against Mutual Funds (back)', Field_Type='Back link',
             Action='On click, the customer returns to the Curated Offers page (Sl. No 16).'), OK),
         (img('f161-rows.png'), spec(Field_Name='Credit limit calculation', Field_Type='Display values',
-            Action='Total Portfolio Value − Non-Eligible Portfolio Value = Eligible Portfolio Value; Credit Limit Available is worked out from the eligible value – display only.'), OK),
+            Action='Display only, all four worked out from the fund list. <b>Total Portfolio Value</b> = the sum of every fund’s Current Value. <b>Non-Eligible Portfolio Value</b> = the sum of the Current Value of the non-eligible funds, shown with a minus sign. <b>Eligible Portfolio Value</b> = the sum of the Current Value of the eligible funds (Total − Non-Eligible). <b>Credit Limit Available</b> = the sum of every fund’s Credit Limit, and the same amount is shown as “Your maximum credit limit is” at the top.'), OK),
         (states(('f161-tabs.png', 'All'), ('f161-tabs-el.png', 'Eligible Portfolio'), ('f161-tabs-ne.png', 'Non-Eligible Portfolio')),
          spec(Field_Name='Tabs', Field_Type='Tabs',
             Action='On click, the fund list shows all funds, only eligible funds (sorted by credit limit) or only non-eligible funds; the selected tab is highlighted.',
             Condition='All is selected by default.'), OK),
         (img('f161-card.png'), spec(Field_Name='Fund card', Field_Type='Display card',
-            Action='Pledgeable Units, Current Value and Credit Limit of the fund – display only.'), OK),
+            Action='Display only. <b>Fund name</b>, <b>Folio No.</b> and <b>Pledgeable Units</b> are fetched from MF Central, as is the <b>NAV</b> (used in the calculation, not shown). <b>Current Value</b> = Pledgeable Units &times; NAV. <b>Credit Limit</b> = Current Value &times; the LTV % of the fund’s category (equity 45%, debt 75%).'), OK),
         (img('f161-ne.png'), spec(Field_Name='Not Eligible fund', Field_Type='Display card with strip',
             Action='A fund that cannot be pledged shows the “Not Eligible” strip and Credit Limit ₹ 0.'), OK),
       ],
@@ -777,7 +806,8 @@ MODULES = [
       'shot': img('screen-16-2.png'),
       'func': 'Customer refreshing the linked mutual fund portfolio',
       'desc': ('<p>Opened by clicking Refresh portfolio on the Curated Offers page. The pop up asks the customer to refresh all linked portfolios to see the current value of the investments and continue. '
-               'Refresh Portfolio refreshes the portfolio and returns to the Curated Offers page with the toast “Portfolio refreshed successfully”. When the pop up is shown automatically is to be confirmed ' + pend('P-23') + '</p>'
+               'Refresh Portfolio takes the customer back to MF Central to fetch the portfolio again – the MF Central redirection pop up opens (Sl. No 7) and the MF Central steps run again, including the 6-digit MF Central OTP and selecting the AMCs (Sl. No 8 – 11); this is the same for every product; '
+               'the journey then returns to the Curated Offers page with the new “Last updated” time and the toast “Portfolio refreshed successfully”. When the pop up is shown automatically is to be confirmed ' + pend('P-23') + '</p>'
                + screen_content([
                    ('Title', '“Refresh all linked portfolios to continue”'),
                    ('Text', '“Please refresh your portfolio to view the current value of your investments and continue with the application.”'),
@@ -788,7 +818,7 @@ MODULES = [
       'status': WIP,
       'fields': [
         (img('f162-box.png'), spec(Field_Name='Refresh Portfolio', Field_Type='Hyperlink',
-            Action='On click, the linked portfolio is refreshed: the pop up closes, the customer stays on the Curated Offers page, “Last updated” shows the date and time of this refresh and the green toast “Portfolio refreshed successfully” is shown for 3 seconds (Sl. No 16).'), OK),
+            Action='On click, the customer is taken back to MF Central to fetch the portfolio again: the MF Central redirection pop up opens (Sl. No 7) and the MF Central steps run again – the 6-digit MF Central OTP and selecting the AMCs are asked every time, for every product (Sl. No 8 – 11). The journey then returns to the Curated Offers page of the same product, where “Last updated” shows the date and time of this refresh and the green toast “Portfolio refreshed successfully” is shown for 3 seconds (Sl. No 16).'), OK),
         ('', spec(Field_Name='(X) Close icon', Field_Type='Icon',
             Action='On click, the pop up closes and the customer stays on the Curated Offers page.'), OK),
       ],
@@ -842,7 +872,16 @@ MODULES = [
                + drop_off([
                    ('When', 'The customer leaves the journey on this page'),
                    ('On return', 'After logging in again, the ongoing application pop up is shown (Sl. No 17.3) ' + pend('P-24')),
-               ])),
+               ])
+               + '<p><b>What each value on a fund card means (owner, 06-12-2026):</b></p>'
+               '<ul><li><b>Fund name</b> and <b>Folio No.</b> – as fetched from MF Central.</li>'
+               '<li><b>No of Units</b> – the units the customer holds that are <b>eligible</b>; the BRE has already left out units that are pledged elsewhere.</li>'
+               '<li><b>Current Value</b> = No of Units × NAV (net asset value).</li>'
+               '<li><b>Max Limit</b> = Current Value × the LTV % of that fund\u2019s category (equity 45%, debt 75%) – the most that can be borrowed against that fund.</li>'
+               '<li><b>Selected Amount</b> – what the customer chooses to borrow against that fund, up to its Max Limit. Editable on each card.</li>'
+               '<li><b>Select All</b> – selects every fund in the list.</li>'
+               '<li><b>No. of funds selected</b> – how many funds have an amount selected.</li>'
+               '<li><b>Current market value of units selected for pledging</b> – the market value of the units that will actually be pledged. The prototype takes it as Selected Amount ÷ LTV % per fund, added up (₹ 65,000 at 75% → ₹ 86,666.67, as the UAT); the exact formula is to be given by the owner ' + pend('P-24') + '</li></ul>'),
       'data': ('<b>Loan Amount Selected:</b> amount<br><br>'
                '<b>Funds Selected:</b> fund name, folio no., selected amount, units – per fund<br><br>'
                '<b>Market Value of Units Selected:</b> amount<br><br>'
@@ -870,13 +909,19 @@ MODULES = [
       'sl': '17.1',
       'shot': img('screen-17-1.png'),
       'func': 'Browser asking the customer for location access',
-      'desc': ('<p>When the customer starts the application, the browser asks for permission to read the location. '
-               'Allow or Just this Time opens the Mutual Fund Selection page (Sl. No 17); Block shows the location disabled view (Sl. No 17.2). '
-               'The pop up is the browser’s own; its look depends on the browser.</p>'
+      'desc': ('<p>Start Application on the Curated Offers page (Sl. No 16) takes the customer to the <b>Mutual Fund Selection page</b> (Sl. No 17). '
+               'The LOS first checks whether location access is already given: if it is, the page opens normally; if it is not, <b>this is the same page with the browser’s location pop up on top of it</b> – not a separate page. '
+               'Allowing opens the Mutual Fund Selection page (Sl. No 17). Refusing shows the location disabled view (Sl. No 17.2), and the customer <b>cannot go further with the application</b> until access is given. '
+               'Closing the pop up with the (X) counts as not allowed and also shows Sl. No 17.2 – the difference is that the browser will ask again, while a refusal is remembered. '
+               'The pop up is the <b>browser’s own</b>, so its wording, layout and position follow the browser the customer is using – the LOS cannot change it. '
+               'The two the business uses (UAT, 06-12-2026): <b>Chrome</b> stacks three full-width buttons – “Allow while visiting the site”, “Allow this time”, “Never allow”; '
+               '<b>Edge</b> puts three buttons in a row – “Block”, “Just this Time”, “Allow”. The prototype shows whichever of the two matches the browser it is opened in.</p>'
                + screen_content([
                    ('Title', '“uatlamf.shriramcredit.in wants to”'),
                    ('Text', '“Know your location”'),
-                   ('Buttons', '“Block”, “Just this Time”, “Allow”'),
+                   ('Buttons – Chrome', '“Allow while visiting the site”, “Allow this time”, “Never allow” (stacked)'),
+                   ('Buttons – Edge', '“Block”, “Just this Time”, “Allow” (in a row)'),
+                   ('Close icon', '(X) at the top right – closing it without choosing counts as <b>not allowed</b> (Sl. No 17.2)'),
                ])),
       'data': ('<b>Location Permission:</b><ul><li>Allowed</li><li>Allowed this time</li><li>Blocked</li></ul><br>'
                '<b>Customer Location:</b> latitude, longitude<br><br>'
@@ -884,15 +929,15 @@ MODULES = [
       'status': WIP,
       'fields': [
         (img('f171-perm.png'), spec(Field_Name='Location permission', Field_Type='Browser pop up',
-            Action='Allow / Just this Time: the location is captured and the Mutual Fund Selection page opens. Block: the location disabled view opens (Sl. No 17.2).'), OK),
+            Action='Allowing (Chrome “Allow while visiting the site” / “Allow this time”, Edge “Allow” / “Just this Time”): the location is captured and the Mutual Fund Selection page opens (Sl. No 17). Refusing (Chrome “Never allow”, Edge “Block”) or closing with the (X): the location disabled view opens (Sl. No 17.2) and the application cannot go further. Once the customer has refused, Start Application goes straight to Sl. No 17.2 – the browser does not ask again.'), OK),
       ],
     },
     {
       'sl': '17.2',
       'shot': img('screen-17-2.png'),
       'func': 'Mutual Fund Selection page when location access is blocked',
-      'desc': ('<p>When the customer blocks location access, the Mutual Fund Selection page shows a message asking for location access and Continue to apply stays disabled. '
-               'Refresh asks for the location again (Sl. No 17.1).</p>'
+      'desc': ('<p>When location access is not given – refused or the pop up closed – the Mutual Fund Selection page is shown <b>blurred behind a dark overlay</b> with a message asking for location access, and Continue to apply stays disabled. '
+               'Clicking <b>Refresh</b> opens the ongoing application pop up (Sl. No 17.3).</p>'
                + screen_content([
                    ('Message', '“Kindly provide location access in order to proceed with the loan application.” with “Refresh”'),
                    ('CTA', '“Continue to apply ₹ amount” – disabled'),
@@ -901,7 +946,7 @@ MODULES = [
       'status': WIP,
       'fields': [
         (img('f172-toast.png'), spec(Field_Name='Location message', Field_Type='Message with hyperlink',
-            Action='On clicking Refresh, the browser location pop up is shown again (Sl. No 17.1).'), OK),
+            Action='On clicking Refresh, the ongoing application pop up is shown (Sl. No 17.3).'), OK),
         (img('f172-cta.png'), spec(Field_Name='Continue to apply', Field_Type='CTA (Button) – disabled',
             Condition='Stays disabled until location access is given.'), OK),
       ],
@@ -910,8 +955,9 @@ MODULES = [
       'sl': '17.3',
       'shot': img('screen-17-3.png'),
       'func': 'Customer with an ongoing application choosing to continue it',
-      'desc': ('<p>A customer who already has an application in progress is asked whether to continue it. '
-               'Yes, Continue opens the Mutual Fund Selection page (Sl. No 17); No, Take me to the dashboard returns to the Curated Offers page (Sl. No 16). '
+      'desc': ('<p>Shown over the blurred page after Refresh (Sl. No 17.2), and to a customer who already has an application in progress. '
+               '<b>Yes, Continue</b> checks the location again: if access has since been given the Mutual Fund Selection page opens (Sl. No 17); if it is still refused the page stays blurred with the Refresh message (Sl. No 17.2); if the pop up had only been closed, the browser asks again (Sl. No 17.1). '
+               '<b>No, Take me to the dashboard</b> returns to the Curated Offers page (Sl. No 16). '
                'When exactly this pop up is shown is to be confirmed ' + pend('P-24') + '</p>'
                + screen_content([
                    ('Text', '“You have an ongoing loan application, would you like to proceed further with it?”'),
@@ -1007,7 +1053,7 @@ MODULES = [
  },
  {
   'title': 'Module 10 – KYC Verification',
-  'screens': 'Screen 16.1) KYC Verification Page · 16.2) View details pop up · 16.3) Email OTP pop up · 16.4) Email verified · 16.5.1 – 16.5.7) Aadhaar verification with DigiLocker (Digio) · 16.5.8) Getting status · 16.5.9) Aadhaar verified',
+  'screens': 'Screen 16.1) KYC Verification Page · 16.2) View details pop up · 16.3) Email OTP pop up · 16.4) Email verified · 16.5.1 – 16.5.4) Aadhaar verification with DigiLocker (Digio / Meri Pehchaan) · 16.5.4.1 – 16.5.4.4) DigiLocker consent and the hand back to Digio · 16.5.5 – 16.5.7) Documents fetched and back to the LOS · 16.5.8) Getting status · 16.5.9) Aadhaar verified',
   'rows': [
     {
       'sl': '19',
@@ -1119,13 +1165,15 @@ MODULES = [
     {
       'sl': '19.5',
       'shot': img('screen-19-5.png'),
-      'func': 'DigiLocker – customer entering the Aadhaar number',
-      'desc': ('<p>DigiLocker page (third party). The customer enters the 12 digit Aadhaar number and clicks Next.</p>'
+      'func': 'DigiLocker sign in (Meri Pehchaan) – customer entering the Aadhaar number',
+      'desc': ('<p>The DigiLocker sign in runs on the government’s <b>Meri Pehchaan</b> single sign-on, shown inside the Digio gateway (third party). '
+               'The customer enters the Aadhaar or VID number and clicks Next.</p>'
                + screen_content([
-                   ('Title', '“Sign up” – “It takes just a minute”'),
-                   ('Field', '“Enter your Aadhaar Number” – 3 boxes of 4 digits'),
-                   ('Text', '“DigiLocker uses Aadhaar to enable authentic document access”'),
-                   ('CTA', '“Next”; link “Try another way”'),
+                   ('Logo', 'Meri Pehchaan – National Single Sign-On'),
+                   ('Title', '“Digio”'),
+                   ('Text', '“You are about to link your DigiLocker account with Digio application of Digiotech Solutions Pvt. Ltd.. You will be signed up for DigiLocker account if it does not exist.”'),
+                   ('Field', '“Enter Aadhaar or VID Number*” – one masked field with an eye icon to show or hide it'),
+                   ('CTA', '“Next”; link “Return to Digio” below the card'),
                ])),
       'data': 'Not captured by the LOS (entered on DigiLocker)',
       'status': WIP,
@@ -1133,12 +1181,15 @@ MODULES = [
     {
       'sl': '19.6',
       'shot': img('screen-19-6.png'),
-      'func': 'DigiLocker – customer entering the Aadhaar OTP',
-      'desc': ('<p>DigiLocker page (third party). An OTP is sent to the mobile number linked to the Aadhaar; the customer enters it and clicks Submit.</p>'
+      'func': 'DigiLocker sign in (Meri Pehchaan) – customer entering the Aadhaar OTP',
+      'desc': ('<p>An OTP is sent to the mobile number linked to the Aadhaar; the customer enters it and clicks Continue. '
+               'Continue stays disabled until six digits are entered.</p>'
                + screen_content([
-                   ('Title', '“Verify Aadhaar OTP”'),
-                   ('Text', '“DigiLocker has sent you an OTP to your registered mobile (xxxxxx1623)”; “Please enter OTP to complete verification”'),
-                   ('CTA', '“Submit”; “Didn’t get the OTP? Resend OTP”'),
+                   ('Title', '“Digio”'),
+                   ('Text', '“DigiLocker has sent you an OTP to your registered mobile (xxxxxx1623)”'),
+                   ('Field', 'One masked OTP field with an eye icon to show or hide it'),
+                   ('Note', '“Wait few minutes for the OTP, do not refresh or close!”'),
+                   ('CTA', '“Continue”; link “Return to Digio” below the card'),
                ])),
       'data': 'Not captured by the LOS (entered on DigiLocker)',
       'status': WIP,
@@ -1146,14 +1197,84 @@ MODULES = [
     {
       'sl': '19.7',
       'shot': img('screen-19-7.png'),
-      'func': 'DigiLocker – customer entering the Security PIN',
-      'desc': ('<p>DigiLocker page (third party), shown when the customer is already registered with DigiLocker. The customer enters the 6 digit Security PIN and clicks Done.</p>'
+      'func': 'DigiLocker sign in (Meri Pehchaan) – customer entering the Security PIN',
+      'desc': ('<p>Shown when the customer is already registered with DigiLocker. The customer enters the 6 digit DigiLocker Security PIN and clicks Continue, '
+               'which opens the DigiLocker consent form (Sl. No 19.7.1).</p>'
                + screen_content([
-                   ('Title', '“You are already registered with DigiLocker”'),
-                   ('Field', '“Please enter your 6 digit Security PIN to Signin” – 6 boxes; “Forgot my PIN”'),
-                   ('CTA', '“Done”'),
+                   ('Title', '“You are already registered with DigiLocker.”'),
+                   ('Text', '“Please enter your 6 digit DigiLocker Security PIN”'),
+                   ('Field', 'One masked field with an eye icon to show or hide it'),
+                   ('Link', '“Forgot security PIN?”'),
+                   ('CTA', '“Continue”; link “Return to Digio” below the card'),
                ])),
       'data': 'Not captured by the LOS (entered on DigiLocker)',
+      'status': WIP,
+    },
+    {
+      'sl': '19.7.1',
+      'shot': img('screen-19-7-1.png'),
+      'func': 'DigiLocker consent form – customer allowing the documents to be shared',
+      'desc': ('<p>DigiLocker’s own consent form (consent.digilocker.gov.in, third party), opened after the Security PIN. '
+               'The customer <b>ticks the two issued documents</b> – the Aadhaar Card and the PAN Verification Record – and clicks <b>Allow</b>; '
+               'DigiLocker then processes the request (Sl. No 19.7.2). <b>Deny</b> ends the consent and returns to the Digio gateway (Sl. No 19.4). '
+               'Select all ticks or unticks both documents. The consent validity date is <b>today + 30 days</b>, worked out at the time, '
+               'and can be changed with Edit ' + pend('P-26') + '</p>'
+               + screen_content([
+                   ('Header', 'DigiLocker logo and a green shield tick'),
+                   ('Lead', '“Please provide your consent to share the following with Shriram Credit:”'),
+                   ('Documents', '“Issued Documents (2)” with “Select all”; “Aadhaar Card ( XX0326 )” and “PAN Verification Record ( XXA8195B )”, each with a tick box'),
+                   ('Profile information', '“Name, Date of Birth, Gender”'),
+                   ('Consent validity date', '“(Today + 30 days)” with the date and “Edit”'),
+                   ('Purpose', '“Mutual fund account opening”'),
+                   ('Text', '“Consent validity is subject to applicable laws.”; “By clicking \'Allow\', you are giving consent to share with Shriram Credit .”'),
+                   ('CTAs', '“Deny” and “Allow”'),
+               ])),
+      'data': 'Not captured by the LOS (given on DigiLocker)',
+      'status': WIP,
+      'fields': [
+        (img('f1971-docs.png'), spec(Field_Name='Issued Documents', Field_Type='Tick boxes',
+            Action='The customer ticks the Aadhaar Card and the PAN Verification Record; “Select all” ticks or unticks both and shows the part-selected dash when only one is ticked.',
+            Condition='Both documents have to be ticked before Allow can be clicked – until then Allow is pale and the cursor is not-allowed ' + pend('P-26')), OK),
+        (img('f1971-btns.png'), spec(Field_Name='Deny / Allow', Field_Type='CTA (Buttons)',
+            Action='Allow sends the consent and DigiLocker processes the request (Sl. No 19.7.2). Deny ends the consent and the customer is taken back to the Digio gateway (Sl. No 19.4) ' + pend('P-26')), OK),
+      ],
+    },
+    {
+      'sl': '19.7.2',
+      'shot': img('screen-19-7-2.png'),
+      'func': 'DigiLocker processing the consent',
+      'desc': ('<p>DigiLocker page (third party). No action is needed from the customer; the page moves on by itself.</p>'
+               + screen_content([
+                   ('Logo', 'DigiLocker'),
+                   ('Message', '“Processing your Request” – “please wait....”'),
+               ])),
+      'data': 'No data captured',
+      'status': WIP,
+    },
+    {
+      'sl': '19.7.3',
+      'shot': img('screen-19-7-3.png'),
+      'func': 'DigiLocker handing back to the requester',
+      'desc': ('<p>DigiLocker page (third party). The customer is sent back to Digio automatically; the Continue button is there only if the redirection does not happen.</p>'
+               + screen_content([
+                   ('Logo', 'DigiLocker'),
+                   ('Message', '“Redirecting back to Requester...”'),
+                   ('CTA', '“Continue”'),
+                   ('Note', '“Please click continue if you are not automatically redirected.”'),
+               ])),
+      'data': 'No data captured',
+      'status': WIP,
+    },
+    {
+      'sl': '19.7.4',
+      'shot': img('screen-19-7-4.png'),
+      'func': 'Digio taking the customer back from DigiLocker',
+      'desc': ('<p>Digio page (third party). A loader while Digio picks the journey back up; it then fetches the documents (Sl. No 19.8).</p>'
+               + screen_content([
+                   ('Loader', 'Four blue dots'),
+                   ('Message', '“Redirecting from Digilocker...”'),
+               ])),
+      'data': 'No data captured',
       'status': WIP,
     },
     {
@@ -1387,9 +1508,10 @@ COMPLETED_COLUMNS = [
 ]
 
 PENDING = [
- ('P-25', 'Curated Offers', 'Sl. No 16 – product card: (a) how the Credit Limit (X) is calculated – to be shared by the owner; (b) Processing Fee slabs at the boundaries: is a sanctioned limit of exactly ₹ 10 lakh in the first slab (1% / ₹ 999) or the second (0.8%), and exactly ₹ 50 lakh in the second (0.8%) or the third (0.5%)? The PRD and prototype take ₹ 10 lakh in the first and ₹ 50 lakh in the second. (c) Is the fee rounded to the nearest rupee?'),
+ ('P-26', 'Module 10', 'Sl. No 19.7.1 – the DigiLocker consent form, built from the UAT screenshots of 08-12-2026. Three points to confirm. (a) <b>Purpose</b>: two of the three screenshots show “Mutual fund account opening” and the third shows “Know Your Customer” – which one does the live LAMF journey send, and does the customer ever see the other? (b) <b>Consent validity date</b>: the same two screenshots show “(Today + 30 days)” while the third shows “(Today)”; the prototype works out today + 30 days. What does Edit let the customer change it to, and is there a maximum? (c) <b>Allow and Deny</b>: the prototype keeps Allow disabled until both documents are ticked (the owner described the journey as selecting Aadhaar and PAN and then clicking Allow) – please confirm, or say what the live form does when only one or neither is ticked. And where does <b>Deny</b> take the customer: back to the Digio gateway as in the prototype, back to the LOS KYC page, or to a failure screen?'),
+ ('P-25', 'Curated Offers', 'Sl. No 16 – product card. Answered by the owner on 06-12-2026: the card is built from the LMS product mapped to the SCCL LOS – Interest Rate from its Rate of Interest, Tenure in Months from the minimum and maximum of its tenure list, and the Credit Limit from the SCCL BRE (eligible funds × the LTV % of their category). The Processing Fee slabs are confirmed as below ₹ 1,50,000 → ₹ 1,499 flat, ₹ 1,50,000 – ₹ 10,00,000 → 1%, above ₹ 10,00,000 – ₹ 50,00,000 → 0.8%, above ₹ 50,00,000 → 0.5%, on the credit limit shown on the card, inclusive of Lien Marking, Lien Removal and Stamp Duty and exclusive of GST. The LTV % is confirmed as equity 45% and debt 75%, and the category of each fund in the UAT portfolio was confirmed from the Mutual Fund Selection screenshots of 06-12-2026 (Axis Quant and the ICICI global FOF are at 75%, not 45%). The MF Central mock fund list shared on 08-12-2026 carries, per holding, ISIN, Scheme Name, AMC, Fund Type, Eligible, NAV, LTV % and No of Units – and every NAV in it matches the prototype exactly. Still open: (a) where the list of approved funds and each fund’s category are maintained (LMS or the BRE) – the mock file carries Fund Type, Eligible and LTV % alongside the MF Central fields, so it needs confirming which of those three come from MF Central and which the SCCL BRE adds; (b) whether each fund’s credit limit is rounded down to the rupee – the prototype does, which is what the UAT Credit Limit figures show (e.g. ₹ 71,59,227.04 × 75% = ₹ 53,69,420.28, shown as ₹ 53,69,420) – and how the processing fee is rounded. The <b>total</b> is settled: the owner confirmed on 08-12-2026 that Credit Limit Available is the plain sum of the fund credit limits, with no further rounding.'),
  ('P-24', 'Modules 8 – 10', 'Sl. No 17 – 19.12 (Mutual Fund Selection, Loan Application Summary, KYC Verification) are written from the prototype screens. Please share the UAT screenshots and confirm: (a) when the ongoing application pop up (17.3) is shown; (b) messages for a loan amount or fund amount outside the limits (17.4, 17.5) and for an invalid email (19); (c) email OTP resend timer, attempts and wrong OTP message (19.2); (d) what is shown if the Aadhaar status is not received in time (19.11); (e) the Photo Verification and Bank Details steps (19.12 onwards).'),
- ('P-23', 'Curated Offers', 'Sl. No 16 – 16.3 are written from the prototype screens. Please share the UAT screenshots of the Curated Offers page, How is it calculated, the Refresh portfolio pop up and the drop off view, and confirm: (a) when the Refresh pop up is shown automatically, and whether Refresh Portfolio asks for an MF Central OTP before refreshing (the prototype refreshes in place and shows “Portfolio refreshed successfully”, as in the UAT screenshot of 12-10-2026); (b) what Discard does in the drop off view; (c) whether a returning customer always lands on the drop off view; (d) what the KFS document link on the product card opens; (e) how long each banner ticker message stays before the next one scrolls up (prototype: 3 seconds).'),
+ ('P-23', 'Curated Offers', 'Sl. No 16 – 16.3 are written from the prototype screens. Please share the UAT screenshots of the Curated Offers page, How is it calculated, the Refresh portfolio pop up and the drop off view, and confirm: (a) when the Refresh pop up is shown automatically (confirmed 01-12-2026: Refresh Portfolio goes back through the MF Central redirection pop up and the MF Central OTP and AMC selection are asked again, for every product); (b) what Discard does in the drop off view; (c) whether a returning customer always lands on the drop off view; (d) what the KFS document link on the product card opens; (e) how long each banner ticker message stays before the next one scrolls up (prototype: 3 seconds).'),
  ('P-21', 'Module 4', 'Sl. No 7.1 (LOS page) – what exactly happens on Refresh (MF Central checked again and the redirection pop up shown again, or something else), and can the customer change the mobile number or PAN from here? (The MF Central OTP part of this question is answered – see P-22.)'),
  ('P-20', 'Top Navigation', 'Sl. No 6.1 – credit score pop up when there is no valid score. Experian scores run from 300 to 900, so a score below 300 is not returned; instead the response can carry no score for (a) a customer with no or too little credit history (new to credit), (b) no record found for the mobile number / PAN, or (c) the Experian call failing or timing out. Please check on UAT (e.g. with a new-to-credit customer) or with the tech team what the live journey does in each case: is the Credit Score icon still shown, what does the pop up show (e.g. “Score not available”, a blank meter, or an error), and does the journey continue as normal?'),
  ('P-18', 'Curated Offers', 'Curated Offers page: the 18 to 70 years age limit (from the DOB entered on the PAN Details page) is validated on this page, not on PAN Details, so customers outside the limit are not blocked at PAN verification and can be tracked. Message confirmed by the owner: “Applicant must be between 18 to 70 years of age.” (DISC-139). Position confirmed (DISC-581): a red tag at the top of the product card, as the “Minimum ₹ 10,000 credit limit required” message. Still to confirm: whether Start Application is disabled (prototype) or not shown (as on the minimum credit limit card).'),
