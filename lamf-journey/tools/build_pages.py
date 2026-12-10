@@ -104,17 +104,19 @@ TPL = """<!doctype html>
 </head>
 <body>
 <script src="assets/lamf.js"></script>
-<script src="assets/revamp.js"></script>
-<script src="assets/revamp-bot.js"></script>
-<script>{code}</script>
+{revamp}<script>{code}</script>
 <script src="assets/review.js"></script>
 <script src="assets/colresize.js"></script>
 </body>
 </html>
 """
+# DISC-630: the revamp scripts are referenced only when the revamped journey is part of the build –
+# production removes those two files, and a page may not link to a file that is not there.
+REVAMP_JS = "" if "revamp" in os.environ.get("LAMF_HIDE", "").split(",") else (
+    '<script src="assets/revamp.js"></script>\n<script src="assets/revamp-bot.js"></script>\n')
 for name, code in PAGES.items():
     with open(os.path.join(ROOT, name + ".html"), "w") as f:
-        f.write(TPL.format(title=html.escape(name), code=code))
+        f.write(TPL.format(title=html.escape(name), code=code, revamp=REVAMP_JS))
 from urllib.parse import quote
 
 # Home page (index.html) and screen list (screens.html). Same markup for the local
