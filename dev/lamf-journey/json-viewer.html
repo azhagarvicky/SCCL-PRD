@@ -310,6 +310,14 @@
     background: var(--surface-2); border: 1px dashed var(--line); border-radius: 5px; padding: 2px 8px; color: var(--muted);
   }
 
+  .str-more {
+    display: inline; margin: 0 2px; padding: 0 6px; font-family: var(--font-ui); font-size: 11px;
+    color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px;
+    line-height: 1.4; vertical-align: baseline;
+  }
+  .row .v { word-break: break-word; overflow-wrap: anywhere; }
+  #st-unwrap { color: var(--accent); }
+
   /* stats */
   .stats { padding: 14px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-bottom: 14px; }
@@ -378,6 +386,7 @@
       </select>
     </label>
     <label class="check"><input type="checkbox" id="sortkeys"> Sort keys</label>
+    <label class="check" title="A log often carries a whole JSON document inside a string, e.g. &quot;body&quot;: &quot;{\&quot;id\&quot;:1}&quot;. With this on, those strings are parsed and shown as real structure instead of one escaped line."><input type="checkbox" id="unwrap" checked> Expand nested JSON</label>
     <span class="sep"></span>
     <button id="btn-sample">Load sample</button>
     <button id="btn-file">Open file…</button>
@@ -429,6 +438,7 @@
     <span>Nodes <span class="num" id="st-nodes">0</span></span>
     <span>Depth <span class="num" id="st-depth">0</span></span>
     <span>Parsed in <span class="num" id="st-time">0.0 ms</span></span>
+    <span id="st-unwrap"></span>
     <span class="note" id="st-note"></span>
   </div>
 </div>
@@ -491,6 +501,7 @@
   var KEY_INDENT = 'jsonbench.indent.v1';
   var KEY_SORT = 'jsonbench.sort.v1';
   var KEY_TAB = 'jsonbench.tab.v1';
+  var KEY_UNWRAP = 'jsonbench.unwrap.v1';
 
   var $ = function (id) { return document.getElementById(id); };
   var input = $('input'), gutter = $('gutter');
@@ -524,6 +535,41 @@
     var v = $('indent').value;
     return v === 'tab' ? '\t' : parseInt(v, 10);
   }
+  /* A log line often carries a whole JSON document inside a string value – "body": "{\"a\":1}" –
+     and the tree then shows one unreadable escaped blob. With the toggle on, any string that is itself
+     valid JSON (an object or an array) is parsed and shown as real structure. The raw text is never
+     changed: this only affects what is displayed, and the status rail says how many were expanded. */
+  var unwrapCount = 0;
+  function looksJson(s) {
+    if (typeof s !== 'string' || s.length < 2) return false;
+    var t = s.trim();
+    if (!t) return false;
+    var a = t.charAt(0), b = t.charAt(t.length - 1);
+    return (a === '{' && b === '}') || (a === '[' && b === ']');
+  }
+  function deepParse(v, depth) {
+    depth = depth || 0;
+    if (depth > 12) return v;
+    if (Array.isArray(v)) return v.map(function (x) { return deepParse(x, depth + 1); });
+    if (v && typeof v === 'object') {
+      var out = {};
+      for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)) out[k] = deepParse(v[k], depth + 1);
+      return out;
+    }
+    if (looksJson(v)) {
+      try {
+        var parsed = JSON.parse(v);
+        if (parsed && typeof parsed === 'object') { unwrapCount++; return deepParse(parsed, depth + 1); }
+      } catch (e) {}
+    }
+    return v;
+  }
+  // what the right-hand pane shows: the parsed value, with embedded JSON expanded when asked for
+  function shown(v) {
+    unwrapCount = 0;
+    return $('unwrap').checked ? deepParse(v, 0) : v;
+  }
+
   function ordered(v) {
     if (!$('sortkeys').checked) return v;
     var walk = function (x) {
@@ -645,9 +691,19 @@
     }
     return '';
   }
+  var STR_CLIP = 220;
   function leafHTML(v) {
     var t = typeOf(v);
-    if (t === 'string') return '<span class="v s-str">' + esc(JSON.stringify(v)) + '</span>';
+    if (t === 'string') {
+      // show the text itself, not its escaped form – \"value\" is noise when you are reading a log
+      var safe = v.replace(/\n/g, '\u21b5 ').replace(/\t/g, '\u2192 ').replace(/\r/g, '');
+      if (safe.length > STR_CLIP) {
+        return '<span class="v s-str">"' + esc(safe.slice(0, STR_CLIP)) + '</span>' +
+          '<button type="button" class="str-more" data-full="' + esc(v) + '">… ' +
+          (safe.length - STR_CLIP).toLocaleString() + ' more</button><span class="v s-str">"</span>';
+      }
+      return '<span class="v s-str">"' + esc(safe) + '"</span>';
+    }
     if (t === 'number') return '<span class="v s-num">' + esc(String(v)) + '</span>';
     if (t === 'boolean') return '<span class="v s-bool">' + v + '</span>';
     return '<span class="v s-null">null</span>';
@@ -931,6 +987,7 @@
       $('st-depth').textContent = '0';
       $('st-time').textContent = '0.0 ms';
       $('btn-goto').disabled = true;
+      $('st-unwrap').textContent = '';
       drawGutter(0);
       showEmpty();
       return;
@@ -964,13 +1021,16 @@
 
   function renderAll() {
     if (!state.ok) return;
-    var v = ordered(state.value);
-    renderTree(v);
-    renderPretty(state.value);
-    renderMin(state.value);
-    renderStats(state.value, state.raw, state.ms);
+    var disp = shown(state.value), n = unwrapCount;
+    state.shown = disp;
+    renderTree(ordered(disp));
+    renderPretty(disp);
+    renderMin(disp);
+    renderStats(disp, state.raw, state.ms);
     $('st-nodes').textContent = state.nodes.toLocaleString();
     $('st-depth').textContent = String(state.depth);
+    $('st-unwrap').textContent = n
+      ? n.toLocaleString() + (n === 1 ? ' nested JSON string expanded' : ' nested JSON strings expanded') : '';
   }
 
   var timer = null;
@@ -1007,15 +1067,16 @@
   }
   function currentOutput() {
     if (!state.ok) return null;
-    if (state.view === 'min') return JSON.stringify(ordered(state.value));
+    var v = state.shown === undefined ? state.value : state.shown;   // what the pane is showing
+    if (state.view === 'min') return JSON.stringify(ordered(v));
     if (state.view === 'stats') {
-      var s = walkStats(state.value);
+      var s = walkStats(v);
       return 'values: ' + s.nodes + '\nobject keys: ' + s.keys + '\nmax depth: ' + s.depth +
         '\nlargest array: ' + s.biggest + '\ninput size: ' + fmtBytes(byteLen(state.raw)) +
-        '\nminified: ' + fmtBytes(byteLen(JSON.stringify(state.value))) +
+        '\nminified: ' + fmtBytes(byteLen(JSON.stringify(v))) +
         '\n' + Object.keys(s.counts).map(function (k) { return k + ': ' + s.counts[k]; }).join('\n');
     }
-    return JSON.stringify(ordered(state.value), null, indentOpt());
+    return JSON.stringify(ordered(v), null, indentOpt());
   }
 
   /* ---------- toolbar wiring ---------- */
@@ -1069,6 +1130,22 @@
   $('sortkeys').addEventListener('change', function () {
     store(KEY_SORT, $('sortkeys').checked ? '1' : '0');
     renderAll();
+  });
+  $('unwrap').addEventListener('change', function () {
+    store(KEY_UNWRAP, $('unwrap').checked ? '1' : '0');
+    renderAll();
+    note($('unwrap').checked ? 'Nested JSON expanded' : 'Showing the strings as they are');
+  });
+  // a clipped string opens in place
+  views.tree.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.str-more') : null;
+    if (!b) return;
+    e.stopPropagation();
+    var full = b.getAttribute('data-full') || '';
+    var span = document.createElement('span');
+    span.className = 'v s-str';
+    span.textContent = full.replace(/\n/g, '\u21b5 ').replace(/\t/g, '\u2192 ') + '"';
+    b.parentNode.replaceChild(span, b);
   });
   $('btn-expand').addEventListener('click', function () { setAll(true); });
   $('btn-collapse').addEventListener('click', function () { setAll(false); });
@@ -1133,6 +1210,7 @@
   var savedIndent = load(KEY_INDENT);
   if (savedIndent === '2' || savedIndent === '4' || savedIndent === 'tab') $('indent').value = savedIndent;
   if (load(KEY_SORT) === '1') $('sortkeys').checked = true;
+  if (load(KEY_UNWRAP) === '0') $('unwrap').checked = false;
   var savedTab = load(KEY_TAB);
   setView(tabs[savedTab] ? savedTab : 'tree');
   var draft = load(KEY_DRAFT);
