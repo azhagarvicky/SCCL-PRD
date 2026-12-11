@@ -30,7 +30,7 @@ def module_of(rel):
         return 'lms'
     if d:
         return None
-    if name in ('index.html', 'learning.html'):   # DISC-588 / DISC-603: a sign-in is needed, any module
+    if name in ('index.html', 'learning.html', 'json-viewer.html'):   # DISC-588 / 603 / 633: a sign-in is needed, any module
         return 'home'
     if name in ('SCCL_LAMF_LOS_PRD.html', 'LMS_PRD.html') or name.startswith('flowchart'):   # DISC-556 / 558 flowcharts under the PRD access
         return 'prd'
