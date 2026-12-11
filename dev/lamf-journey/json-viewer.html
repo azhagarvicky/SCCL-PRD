@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="assets/access.js?v=4" data-m="home"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAMF – JSON / log viewer</title>
+<meta name="claude:search" content="A two-pane JSON parser and viewer. Paste or drop JSON on the left and it parses as you type, pointing at the exact line and column of any syntax error; the right pane shows a collapsible tree, a pretty-printed version with chosen indent, a minified version, and counts of nodes, types and depth. Buttons copy the output or a node's path. Also called a JSON formatter, validator, beautifier, prettifier or tree viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout: fixed instrument panel — header, toolbar, two scrolling panes side by side, status rail at the foot. */
+  :root {
+    --bg: #eceff0;
+    --surface: #ffffff;
+    --surface-2: #e2e8e8;
+    --line: #ccd6d6;
+    --line-soft: #dde4e4;
+    --text: #13201f;
+    --muted: #596a68;
+    --accent: #0a6b60;
+    --accent-ink: #ffffff;
+    --accent-soft: #d2e7e3;
+    --good: #1c6b37;
+    --warn: #8a5607;
+    --bad: #a62a20;
+    --bad-soft: #f7dedb;
+
+    --s-key: #0a5f72;
+    --s-str: #1d6b37;
+    --s-num: #8a4a07;
+    --s-bool: #7a3ca8;
+    --s-null: #78857f;
+    --s-punct: #8d9a97;
+
+    --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+    --font-ui: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c1413;
+      --surface: #111c1a;
+      --surface-2: #17241f;
+      --line: #26403a;
+      --line-soft: #1d302b;
+      --text: #e3ebe8;
+      --muted: #8ba39d;
+      --accent: #4fd1b8;
+      --accent-ink: #06211d;
+      --accent-soft: #123b34;
+      --good: #63cf89;
+      --warn: #e0ab4a;
+      --bad: #ff8d7c;
+      --bad-soft: #3a1d1a;
+
+      --s-key: #67c7e0;
+      --s-str: #86d79e;
+      --s-num: #e8b273;
+      --s-bool: #c6a3ef;
+      --s-null: #7c908b;
+      --s-punct: #6d817c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c1413;
+    --surface: #111c1a;
+    --surface-2: #17241f;
+    --line: #26403a;
+    --line-soft: #1d302b;
+    --text: #e3ebe8;
+    --muted: #8ba39d;
+    --accent: #4fd1b8;
+    --accent-ink: #06211d;
+    --accent-soft: #123b34;
+    --good: #63cf89;
+    --warn: #e0ab4a;
+    --bad: #ff8d7c;
+    --bad-soft: #3a1d1a;
+
+    --s-key: #67c7e0;
+    --s-str: #86d79e;
+    --s-num: #e8b273;
+    --s-bool: #c6a3ef;
+    --s-null: #7c908b;
+    --s-punct: #6d817c;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 14px 18px 12px;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+
+  /* header */
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h1 .dot { color: var(--accent); }
+  header p { margin: 0; color: var(--muted); font-size: 12.5px; }
+  header .spacer { flex: 1 1 auto; }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 5px;
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  /* toolbar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .toolbar .sep { width: 1px; align-self: stretch; background: var(--line-soft); margin: 0 2px; }
+  .toolbar .spacer { flex: 1 1 auto; }
+  button, select {
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 500;
+  }
+  button:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  label.check {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  label.check input { accent-color: var(--accent); margin: 0; }
+  .toolbar label.field { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+
+  /* panes */
+  .panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    min-height: 0;
+  }
+  .pane {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .pane.drag { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent-soft); }
+  .pane-head {
+    display: flex; align-items: center; gap: 4px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--surface-2);
+    min-height: 38px;
+  }
+  .pane-head h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--muted); margin: 0 6px 0 2px; font-weight: 600;
+  }
+  .pane-head .spacer { flex: 1 1 auto; }
+  .tab {
+    background: transparent; border: 1px solid transparent; border-radius: 5px;
+    padding: 4px 9px; font-size: 12.5px; color: var(--muted);
+  }
+  .tab[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); font-weight: 500; }
+  .mini {
+    background: transparent; border: 1px solid var(--line); border-radius: 5px;
+    padding: 3px 8px; font-size: 12px; color: var(--muted);
+  }
+
+  /* editor */
+  .editor { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
+  .gutter {
+    overflow: hidden;
+    padding: 10px 8px 10px 10px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--s-punct);
+    background: var(--surface-2);
+    border-right: 1px solid var(--line-soft);
+    user-select: none;
+    min-width: 44px;
+  }
+  .gutter span { display: block; }
+  .gutter span.err { color: var(--bad); font-weight: 600; background: var(--bad-soft); }
+  #input {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
+    padding: 10px 12px;
+    border: 0;
+    resize: none;
+    background: var(--surface);
+    color: var(--text);
+    white-space: pre;
+    overflow: auto;
+    tab-size: 2;
+    min-height: 0;
+  }
+  #input:focus { outline: none; }
+  #input::placeholder { color: var(--s-punct); }
+
+  /* output */
+  .views { min-height: 0; position: relative; }
+  .view { display: none; height: 100%; overflow: auto; }
+  .view.on { display: block; }
+  pre.code {
+    margin: 0; padding: 12px 14px;
+    font-family: var(--font-mono); font-size: 13px; line-height: 1.55;
+    white-space: pre; tab-size: 2;
+  }
+  .s-key { color: var(--s-key); }
+  .s-str { color: var(--s-str); }
+  .s-num { color: var(--s-num); }
+  .s-bool { color: var(--s-bool); font-weight: 500; }
+  .s-null { color: var(--s-null); font-style: italic; }
+  .s-punct { color: var(--s-punct); }
+
+  /* error card */
+  .error-card { padding: 14px; }
+  .error-card .title {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 600; color: var(--bad); margin-bottom: 4px;
+  }
+  .error-card .msg { font-size: 13px; color: var(--text); margin: 0 0 10px; }
+  .error-card .where { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .error-card pre {
+    margin: 0 0 12px; padding: 10px 12px;
+    background: var(--surface-2); border: 1px solid var(--line-soft); border-left: 3px solid var(--bad);
+    border-radius: 6px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5;
+    overflow-x: auto; white-space: pre;
+  }
+  .error-card pre .caret { color: var(--bad); font-weight: 700; }
+  .hints { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
+  .hints li { margin-bottom: 3px; }
+
+  .empty { padding: 28px 18px; color: var(--muted); max-width: 46ch; }
+  .empty h3 { font-family: var(--font-display); font-size: 16px; color: var(--text); margin: 0 0 6px; }
+  .empty p { margin: 0 0 8px; font-size: 13px; }
+
+  /* tree */
+  .tree { padding: 10px 12px; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; }
+  .node { position: relative; }
+  .kids { margin-left: 13px; border-left: 1px dotted var(--line); padding-left: 6px; }
+  .row { display: flex; align-items: flex-start; gap: 4px; border-radius: 4px; padding: 0 2px; }
+  .row:hover { background: var(--surface-2); }
+  .twisty {
+    flex: 0 0 auto; width: 16px; height: 18px; padding: 0; margin-top: 1px;
+    background: transparent; border: 0; color: var(--muted); font-size: 10px; line-height: 18px; text-align: center;
+  }
+  .twisty.leaf { visibility: hidden; }
+  .row .k { color: var(--s-key); }
+  .row .idx { color: var(--s-punct); }
+  .row .v { word-break: break-word; }
+  .row .meta { color: var(--muted); font-size: 11.5px; font-family: var(--font-ui); margin-left: 2px; }
+  .row .preview { color: var(--s-punct); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 36ch; }
+  .copypath {
+    flex: 0 0 auto; margin-left: auto; opacity: 0; background: transparent; border: 1px solid var(--line);
+    border-radius: 4px; font-size: 10.5px; padding: 0 5px; color: var(--muted); font-family: var(--font-ui);
+  }
+  .row:hover .copypath, .copypath:focus-visible { opacity: 1; }
+  .more {
+    margin: 2px 0 2px 19px; font-family: var(--font-ui); font-size: 12px;
+    background: var(--surface-2); border: 1px dashed var(--line); border-radius: 5px; padding: 2px 8px; color: var(--muted);
+  }
+
+  /* stats */
+  .stats { padding: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .tile { background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 7px; padding: 9px 11px; }
+  .tile .n { font-family: var(--font-mono); font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile .l { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+  .stats h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0 0 8px; }
+  table.types { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.types th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 4px; }
+  table.types td { padding: 3px 0; border-top: 1px solid var(--line-soft); font-variant-numeric: tabular-nums; }
+  table.types td.name { font-family: var(--font-mono); }
+  table.types td.num { text-align: right; width: 7ch; font-family: var(--font-mono); }
+  table.types td.bar { width: 45%; padding-left: 10px; }
+  table.types .fill { height: 7px; border-radius: 3px; background: var(--accent); min-width: 1px; }
+
+  /* status rail */
+  .status {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 6px 10px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-weight: 600; font-size: 12px; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-2);
+  }
+  .pill.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+  .pill.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: var(--bad-soft); }
+  .pill .led { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .status .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+  .status .spacer { flex: 1 1 auto; }
+  .status .note { color: var(--accent); }
+
+  .home-link { color: var(--accent); text-decoration: none; font-size: 12.5px; }
+  .home-link:hover { text-decoration: underline; }
+
+  @media (max-width: 860px) {
+    .app { padding: 12px; gap: 8px; height: auto; min-height: 100%; }
+    .panes { grid-template-columns: minmax(0, 1fr); }
+    .pane { min-height: 46vh; }
+    header p { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>JSON / log viewer<span class="dot">.</span></h1>
+    <p>Parses as you type, and points at the character that broke it.</p>
+    <span class="spacer"></span>
+    <p><a class="home-link" href="index.html">← LAMF prototype</a></p>
+    <p><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to format</p>
+  </header>
+
+  <div class="toolbar">
+    <button id="btn-format" class="primary">Format</button>
+    <button id="btn-minify">Minify</button>
+    <span class="sep"></span>
+    <label class="field" for="indent">Indent
+      <select id="indent">
+        <option value="2">2 spaces</option>
+        <option value="4">4 spaces</option>
+        <option value="tab">Tab</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="sortkeys"> Sort keys</label>
+    <span class="sep"></span>
+    <button id="btn-sample">Load sample</button>
+    <button id="btn-file">Open file…</button>
+    <input type="file" id="file" accept=".json,.txt,.geojson,application/json,text/plain" hidden>
+    <button id="btn-clear">Clear</button>
+    <span class="spacer"></span>
+    <button id="btn-copy">Copy output</button>
+  </div>
+
+  <div class="panes">
+    <section class="pane" id="pane-in" aria-label="JSON input">
+      <div class="pane-head">
+        <h2>Input</h2>
+        <span class="spacer"></span>
+        <button class="mini" id="btn-goto" disabled>Go to error</button>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"><span>1</span></div>
+        <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"
+          placeholder='Paste JSON here, drop a .json file on this pane, or load the sample.&#10;&#10;{ "ok": true }'></textarea>
+      </div>
+    </section>
+
+    <section class="pane" aria-label="Parsed output">
+      <div class="pane-head" role="tablist" aria-label="Output view">
+        <button class="tab" role="tab" id="tab-tree" aria-selected="true" aria-controls="view-tree">Tree</button>
+        <button class="tab" role="tab" id="tab-pretty" aria-selected="false" aria-controls="view-pretty">Formatted</button>
+        <button class="tab" role="tab" id="tab-min" aria-selected="false" aria-controls="view-min">Minified</button>
+        <button class="tab" role="tab" id="tab-stats" aria-selected="false" aria-controls="view-stats">Stats</button>
+        <span class="spacer"></span>
+        <button class="mini" id="btn-expand">Expand all</button>
+        <button class="mini" id="btn-collapse">Collapse</button>
+      </div>
+      <div class="views">
+        <div class="view on" id="view-tree" role="tabpanel" aria-labelledby="tab-tree"></div>
+        <div class="view" id="view-pretty" role="tabpanel" aria-labelledby="tab-pretty"></div>
+        <div class="view" id="view-min" role="tabpanel" aria-labelledby="tab-min"></div>
+        <div class="view" id="view-stats" role="tabpanel" aria-labelledby="tab-stats"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="status" role="status" aria-live="polite">
+    <span class="pill" id="pill"><span class="led"></span><span id="pill-text">Empty</span></span>
+    <span id="st-where"></span>
+    <span class="spacer"></span>
+    <span>Cursor <span class="num" id="st-cursor">1:1</span></span>
+    <span>Size <span class="num" id="st-size">0 B</span></span>
+    <span>Nodes <span class="num" id="st-nodes">0</span></span>
+    <span>Depth <span class="num" id="st-depth">0</span></span>
+    <span>Parsed in <span class="num" id="st-time">0.0 ms</span></span>
+    <span class="note" id="st-note"></span>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SAMPLE = [
+    '{',
+    '  "network": "Bay Area Mesonet",',
+    '  "generated_at": "2026-12-11T08:15:00Z",',
+    '  "units": { "temp": "degC", "wind": "m/s", "pressure": "hPa" },',
+    '  "stations": [',
+    '    {',
+    '      "id": "KSFO-AWOS",',
+    '      "name": "San Francisco Intl",',
+    '      "elevation_m": 4,',
+    '      "active": true,',
+    '      "tags": ["airport", "asos"],',
+    '      "latest": {',
+    '        "temp": 11.4,',
+    '        "wind": { "speed": 6.2, "gust": 9.8, "dir_deg": 285 },',
+    '        "pressure": 1014.2,',
+    '        "visibility_km": null',
+    '      },',
+    '      "qc_flags": []',
+    '    },',
+    '    {',
+    '      "id": "MTDC1",',
+    '      "name": "Mount Diablo Summit",',
+    '      "elevation_m": 1173,',
+    '      "active": true,',
+    '      "tags": ["ridge", "raws"],',
+    '      "latest": {',
+    '        "temp": 3.8,',
+    '        "wind": { "speed": 17.5, "gust": 24.1, "dir_deg": 310 },',
+    '        "pressure": 886.4,',
+    '        "visibility_km": 40',
+    '      },',
+    '      "qc_flags": ["gust_above_advisory"]',
+    '    },',
+    '    {',
+    '      "id": "BRKL2",',
+    '      "name": "Berkeley Marina",',
+    '      "elevation_m": 2,',
+    '      "active": false,',
+    '      "tags": ["coastal"],',
+    '      "latest": null,',
+    '      "qc_flags": ["offline_since_2026-11-30"]',
+    '    }',
+    '  ],',
+    '  "observer": "M. Nu\\u00f1ez",',
+    '  "notes": "Gusts above 15 m/s trigger a \\"wind advisory\\" review.\\tQC pending.",',
+    '  "page": { "next_cursor": null, "count": 3 }',
+    '}'
+  ].join('\n');
+
+  var KEY_DRAFT = 'jsonbench.draft.v1';
+  var KEY_INDENT = 'jsonbench.indent.v1';
+  var KEY_SORT = 'jsonbench.sort.v1';
+  var KEY_TAB = 'jsonbench.tab.v1';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('input'), gutter = $('gutter');
+  var views = { tree: $('view-tree'), pretty: $('view-pretty'), min: $('view-min'), stats: $('view-stats') };
+  var tabs = { tree: $('tab-tree'), pretty: $('tab-pretty'), min: $('tab-min'), stats: $('tab-stats') };
+  var state = { ok: false, value: undefined, err: null, raw: '', nodes: 0, depth: 0, ms: 0, view: 'tree' };
+
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function esc(s) {
+    return String(s).replace(/[&<>]/g, function (c) { return c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'; });
+  }
+  function fmtBytes(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB';
+  }
+  function byteLen(s) {
+    try { return new TextEncoder().encode(s).length; } catch (e) { return s.length; }
+  }
+  function typeOf(v) {
+    if (v === null) return 'null';
+    if (Array.isArray(v)) return 'array';
+    var t = typeof v;
+    return t === 'object' ? 'object' : t;
+  }
+
+  /* ---------- indent + key order ---------- */
+  function indentOpt() {
+    var v = $('indent').value;
+    return v === 'tab' ? '\t' : parseInt(v, 10);
+  }
+  function ordered(v) {
+    if (!$('sortkeys').checked) return v;
+    var walk = function (x) {
+      if (Array.isArray(x)) return x.map(walk);
+      if (x && typeof x === 'object') {
+        var out = {}, keys = Object.keys(x).sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; });
+        for (var i = 0; i < keys.length; i++) out[keys[i]] = walk(x[keys[i]]);
+        return out;
+      }
+      return x;
+    };
+    return walk(v);
+  }
+
+  /* ---------- error location ---------- */
+  function locate(raw, message) {
+    var pos = null, line = null, col = null;
+    var m = /at position (\d+)/i.exec(message);
+    if (m) pos = parseInt(m[1], 10);
+    var lc = /line (\d+) column (\d+)/i.exec(message);
+    if (lc) { line = parseInt(lc[1], 10); col = parseInt(lc[2], 10); }
+    if (pos === null && line !== null) {
+      var lines = raw.split('\n'), p = 0;
+      for (var i = 0; i < line - 1 && i < lines.length; i++) p += lines[i].length + 1;
+      pos = p + (col - 1);
+    }
+    if (pos !== null && line === null) {
+      var upto = raw.slice(0, Math.max(0, Math.min(pos, raw.length)));
+      var parts = upto.split('\n');
+      line = parts.length;
+      col = parts[parts.length - 1].length + 1;
+    }
+    if (line === null) {
+      // Last resort: Safari-style messages with no position at all.
+      line = 1; col = 1; pos = 0;
+    }
+    return { pos: pos === null ? 0 : pos, line: line, col: col };
+  }
+
+  function hintsFor(raw, loc, message) {
+    var out = [];
+    var lines = raw.split('\n');
+    var text = lines[loc.line - 1] || '';
+    var before = raw.slice(0, loc.pos);
+    var ch = raw.charAt(loc.pos);
+    if (/,\s*$/.test(before.replace(/\s+$/, '')) && /^[\s]*[}\]]/.test(raw.slice(loc.pos))) {
+      out.push('A comma sits before the closing bracket. JSON allows no trailing comma.');
+    }
+    if (/'/.test(text)) out.push("This line uses single quotes. JSON strings need double quotes.");
+    if (/^\s*\/\//.test(text) || /\/\*/.test(text)) out.push('Comments are not valid JSON. Remove them, or use JSON5 elsewhere.');
+    if (/[{,]\s*[A-Za-z_$][\w$]*\s*:/.test(text)) out.push('Keys must be quoted: {"key": value}, not {key: value}.');
+    if (/\bNaN\b|\bInfinity\b|\bundefined\b/.test(text)) out.push('NaN, Infinity and undefined are not JSON values. Use null or a number.');
+    if (/Unexpected end/i.test(message)) out.push('The document ends early. A bracket or quote is still open.');
+    if (ch === '' && raw.trim() !== '') out.push('Nothing follows this point. Check for a missing closing bracket.');
+    if (/^\s*$/.test(raw)) out.push('The input is empty.');
+    if (!out.length) out.push('Compare this line against the one above it: most breaks are a missing comma, quote or bracket.');
+    return out;
+  }
+
+  /* ---------- highlighter ---------- */
+  var TOK = /"(?:\\u[0-9a-fA-F]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  function highlight(json) {
+    var out = '', last = 0, m;
+    TOK.lastIndex = 0;
+    while ((m = TOK.exec(json)) !== null) {
+      if (m.index > last) out += '<span class="s-punct">' + esc(json.slice(last, m.index)) + '</span>';
+      var tok = m[0], cls;
+      if (tok.charAt(0) === '"') {
+        if (m[1] !== undefined) {
+          var q = tok.replace(/\s*:$/, '');
+          out += '<span class="s-key">' + esc(q) + '</span><span class="s-punct">' + esc(tok.slice(q.length)) + '</span>';
+          last = TOK.lastIndex;
+          continue;
+        }
+        cls = 's-str';
+      } else if (tok === 'null') cls = 's-null';
+      else if (tok === 'true' || tok === 'false') cls = 's-bool';
+      else cls = 's-num';
+      out += '<span class="' + cls + '">' + esc(tok) + '</span>';
+      last = TOK.lastIndex;
+    }
+    if (last < json.length) out += '<span class="s-punct">' + esc(json.slice(last)) + '</span>';
+    return out;
+  }
+
+  /* ---------- walk for stats ---------- */
+  function walkStats(root) {
+    var counts = { object: 0, array: 0, string: 0, number: 0, boolean: 0, 'null': 0 };
+    var nodes = 0, depth = 0, keys = 0, biggest = 0, strChars = 0;
+    var stack = [{ v: root, d: 1 }];
+    while (stack.length) {
+      var it = stack.pop(), v = it.v, d = it.d;
+      nodes++;
+      if (d > depth) depth = d;
+      var t = typeOf(v);
+      counts[t]++;
+      if (t === 'string') strChars += v.length;
+      if (t === 'array') {
+        if (v.length > biggest) biggest = v.length;
+        for (var i = 0; i < v.length; i++) stack.push({ v: v[i], d: d + 1 });
+      } else if (t === 'object') {
+        var ks = Object.keys(v);
+        keys += ks.length;
+        for (var j = 0; j < ks.length; j++) stack.push({ v: v[ks[j]], d: d + 1 });
+      }
+    }
+    return { counts: counts, nodes: nodes, depth: depth, keys: keys, biggest: biggest, strChars: strChars };
+  }
+
+  /* ---------- tree ---------- */
+  var CHUNK = 200;
+
+  function previewOf(v) {
+    var t = typeOf(v);
+    if (t === 'array') return v.length ? '[ … ]' : '[ ]';
+    if (t === 'object') {
+      var ks = Object.keys(v);
+      return ks.length ? '{ ' + ks.slice(0, 3).map(function (k) { return k; }).join(', ') + (ks.length > 3 ? ', …' : '') + ' }' : '{ }';
+    }
+    return '';
+  }
+  function leafHTML(v) {
+    var t = typeOf(v);
+    if (t === 'string') return '<span class="v s-str">' + esc(JSON.stringify(v)) + '</span>';
+    if (t === 'number') return '<span class="v s-num">' + esc(String(v)) + '</span>';
+    if (t === 'boolean') return '<span class="v s-bool">' + v + '</span>';
+    return '<span class="v s-null">null</span>';
+  }
+  function pathJoin(parent, key, isIndex) {
+    if (isIndex) return parent + '[' + key + ']';
+    return parent + (/^[A-Za-z_$][\w$]*$/.test(key) ? '.' + key : '[' + JSON.stringify(key) + ']');
+  }
+
+  function makeNode(key, value, path, depth, isIndex, autoOpen) {
+    var t = typeOf(value);
+    var branch = (t === 'object' || t === 'array');
+    var node = document.createElement('div');
+    node.className = 'node';
+
+    var row = document.createElement('div');
+    row.className = 'row';
+
+    var tw = document.createElement('button');
+    tw.className = 'twisty' + (branch ? '' : ' leaf');
+    tw.type = 'button';
+    tw.textContent = branch ? '▸' : '';
+    if (branch) {
+      tw.setAttribute('aria-expanded', 'false');
+      tw.title = 'Expand or collapse';
+    } else {
+      tw.tabIndex = -1;
+    }
+    row.appendChild(tw);
+
+    var label = document.createElement('span');
+    if (key !== null) {
+      label.innerHTML = isIndex
+        ? '<span class="idx">' + key + '</span><span class="s-punct">:</span>'
+        : '<span class="k">' + esc(JSON.stringify(key)) + '</span><span class="s-punct">:</span>';
+      row.appendChild(label);
+    }
+
+    if (branch) {
+      var n = t === 'array' ? value.length : Object.keys(value).length;
+      var sum = document.createElement('span');
+      sum.className = 'preview';
+      sum.textContent = previewOf(value);
+      row.appendChild(sum);
+      var meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = t === 'array'
+        ? n + (n === 1 ? ' item' : ' items')
+        : n + (n === 1 ? ' key' : ' keys');
+      row.appendChild(meta);
+    } else {
+      var leaf = document.createElement('span');
+      leaf.innerHTML = leafHTML(value);
+      row.appendChild(leaf);
+    }
+
+    var cp = document.createElement('button');
+    cp.className = 'copypath';
+    cp.type = 'button';
+    cp.textContent = 'path';
+    cp.title = 'Copy ' + path;
+    cp.addEventListener('click', function (e) {
+      e.stopPropagation();
+      copyText(path, 'Copied ' + path);
+    });
+    row.appendChild(cp);
+
+    node.appendChild(row);
+
+    if (branch) {
+      var kids = document.createElement('div');
+      kids.className = 'kids';
+      kids.hidden = true;
+      node.appendChild(kids);
+      var built = false, shown = 0;
+
+      var build = function () {
+        var entries = t === 'array'
+          ? value.map(function (v, i) { return [i, v, true]; })
+          : Object.keys(value).map(function (k) { return [k, value[k], false]; });
+        var upto = Math.min(entries.length, shown + CHUNK);
+        for (var i = shown; i < upto; i++) {
+          var e = entries[i];
+          kids.appendChild(makeNode(e[0], e[1], pathJoin(path, e[0], e[2]), depth + 1, e[2], depth + 1 < 2));
+        }
+        shown = upto;
+        var old = kids.querySelector(':scope > .more');
+        if (old) old.remove();
+        if (shown < entries.length) {
+          var more = document.createElement('button');
+          more.className = 'more';
+          more.type = 'button';
+          more.textContent = 'Show ' + Math.min(CHUNK, entries.length - shown) + ' more of ' + entries.length;
+          more.addEventListener('click', function () { build(); });
+          kids.appendChild(more);
+        }
+        built = true;
+      };
+
+      var toggle = function (open) {
+        var want = open === undefined ? kids.hidden : open;
+        if (want && !built) build();
+        kids.hidden = !want;
+        tw.textContent = want ? '▾' : '▸';
+        tw.setAttribute('aria-expanded', want ? 'true' : 'false');
+      };
+      node._toggle = toggle;
+      node._branch = true;
+      tw.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
+      row.addEventListener('click', function () { toggle(); });
+      if (autoOpen) toggle(true);
+    }
+    return node;
+  }
+
+  function renderTree(value) {
+    var host = views.tree;
+    host.textContent = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'tree';
+    wrap.appendChild(makeNode(null, value, '$', 0, false, true));
+    host.appendChild(wrap);
+  }
+
+  function setAll(open) {
+    var budget = 4000, truncated = false;
+    var walk = function (el) {
+      var nodes = el.querySelectorAll(':scope > .node');
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n._branch) {
+          if (budget-- <= 0) { truncated = true; return; }
+          n._toggle(open);
+          if (open) {
+            var kids = n.querySelector(':scope > .kids');
+            if (kids) walk(kids);
+          }
+        }
+      }
+    };
+    var root = views.tree.querySelector('.tree');
+    if (!root) return;
+    walk(root);
+    note(truncated ? 'Stopped after 4,000 nodes — expand the rest by hand.' : '');
+  }
+
+  /* ---------- views ---------- */
+  function renderPretty(value) {
+    var json = JSON.stringify(ordered(value), null, indentOpt());
+    var pre = document.createElement('pre');
+    pre.className = 'code';
+    pre.innerHTML = highlight(json);
+    views.pretty.textContent = '';
+    views.pretty.appendChild(pre);
+  }
+  function renderMin(value) {
+    var json = JSON.stringify(ordered(value));
+    var pre = document.createElement('pre');
+    pre.className = 'code';
+    pre.style.whiteSpace = 'pre-wrap';
+    pre.style.wordBreak = 'break-all';
+    pre.innerHTML = highlight(json);
+    views.min.textContent = '';
+    views.min.appendChild(pre);
+  }
+  function renderStats(value, raw, ms) {
+    var s = walkStats(value);
+    var minified = JSON.stringify(value);
+    var total = s.nodes || 1;
+    var rows = Object.keys(s.counts).map(function (k) {
+      var c = s.counts[k];
+      return '<tr><td class="name">' + k + '</td><td class="num">' + c.toLocaleString() +
+        '</td><td class="num">' + (c / total * 100).toFixed(1) + '%</td><td class="bar"><div class="fill" style="width:' +
+        Math.max(1, (c / total * 100)).toFixed(1) + '%"></div></td></tr>';
+    }).join('');
+    views.stats.innerHTML =
+      '<div class="stats">' +
+        '<div class="tiles">' +
+          tile(s.nodes.toLocaleString(), 'Values') +
+          tile(s.keys.toLocaleString(), 'Object keys') +
+          tile(String(s.depth), 'Max depth') +
+          tile(s.biggest.toLocaleString(), 'Largest array') +
+          tile(fmtBytes(byteLen(raw)), 'Input size') +
+          tile(fmtBytes(byteLen(minified)), 'Minified') +
+          tile(ms.toFixed(1) + ' ms', 'Parse time') +
+          tile(typeOf(value), 'Root type') +
+        '</div>' +
+        '<h3>Values by type</h3>' +
+        '<table class="types"><thead><tr><th>Type</th><th style="text-align:right">Count</th><th style="text-align:right">Share</th><th></th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table>' +
+      '</div>';
+    state.nodes = s.nodes;
+    state.depth = s.depth;
+  }
+  function tile(n, l) {
+    return '<div class="tile"><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + '</div></div>';
+  }
+
+  function showEmpty() {
+    var html = '<div class="empty"><h3>Nothing to parse yet</h3>' +
+      '<p>Paste JSON into the left pane, drop a <code>.json</code> file onto it, or load the sample station feed.</p>' +
+      '<p>Everything runs in this page: no request leaves your browser.</p></div>';
+    views.tree.innerHTML = html;
+    views.pretty.innerHTML = html;
+    views.min.innerHTML = html;
+    views.stats.innerHTML = html;
+  }
+
+  function showError(raw, err) {
+    var loc = locate(raw, err.message);
+    var lines = raw.split('\n');
+    var text = lines[loc.line - 1] || '';
+    var caretPad = Math.max(0, loc.col - 1);
+    var snippet = '';
+    if (loc.line > 1) snippet += esc(String(loc.line - 1).padStart(4) + ' | ' + lines[loc.line - 2]) + '\n';
+    snippet += esc(String(loc.line).padStart(4) + ' | ' + text) + '\n';
+    snippet += '<span class="caret">' + esc(' '.repeat(4) + ' | ' + ' '.repeat(caretPad)) + '^</span>';
+    if (loc.line < lines.length) snippet += '\n' + esc(String(loc.line + 1).padStart(4) + ' | ' + lines[loc.line]);
+
+    var hints = hintsFor(raw, loc, err.message).map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('');
+    var html = '<div class="error-card">' +
+      '<div class="title">Invalid JSON</div>' +
+      '<p class="msg">' + esc(err.message) + '</p>' +
+      '<div class="where">line ' + loc.line + ', column ' + loc.col + ' (character ' + loc.pos + ')</div>' +
+      '<pre>' + snippet + '</pre>' +
+      '<ul class="hints">' + hints + '</ul>' +
+      '</div>';
+    views.tree.innerHTML = html;
+    views.pretty.innerHTML = html;
+    views.min.innerHTML = html;
+    views.stats.innerHTML = html;
+    state.err = loc;
+    $('btn-goto').disabled = false;
+    drawGutter(loc.line);
+  }
+
+  /* ---------- gutter ---------- */
+  var gutterLines = 0, gutterErr = 0;
+  function drawGutter(errLine) {
+    var n = input.value.split('\n').length;
+    var e = errLine || 0;
+    if (n === gutterLines && e === gutterErr) return;
+    gutterLines = n; gutterErr = e;
+    var out = '';
+    for (var i = 1; i <= n; i++) out += '<span' + (i === e ? ' class="err"' : '') + '>' + i + '</span>';
+    gutter.innerHTML = out;
+    gutter.scrollTop = input.scrollTop;
+  }
+  input.addEventListener('scroll', function () { gutter.scrollTop = input.scrollTop; });
+
+  /* ---------- status ---------- */
+  function setPill(kind, text) {
+    var p = $('pill');
+    p.className = 'pill' + (kind ? ' ' + kind : '');
+    $('pill-text').textContent = text;
+  }
+  function note(msg) {
+    $('st-note').textContent = msg || '';
+    if (msg) {
+      clearTimeout(note._t);
+      note._t = setTimeout(function () { $('st-note').textContent = ''; }, 2600);
+    }
+  }
+  function cursorPos() {
+    var upto = input.value.slice(0, input.selectionStart).split('\n');
+    $('st-cursor').textContent = upto.length + ':' + (upto[upto.length - 1].length + 1);
+  }
+
+  /* ---------- parse pipeline ---------- */
+  function parseNow() {
+    var raw = input.value;
+    state.raw = raw;
+    $('st-size').textContent = fmtBytes(byteLen(raw));
+    store(KEY_DRAFT, raw.length > 400000 ? null : raw);
+
+    if (!raw.trim()) {
+      state.ok = false; state.value = undefined; state.err = null;
+      setPill('', 'Empty');
+      $('st-where').textContent = '';
+      $('st-nodes').textContent = '0';
+      $('st-depth').textContent = '0';
+      $('st-time').textContent = '0.0 ms';
+      $('btn-goto').disabled = true;
+      drawGutter(0);
+      showEmpty();
+      return;
+    }
+
+    var t0 = performance.now(), value;
+    try {
+      value = JSON.parse(raw);
+    } catch (err) {
+      state.ok = false; state.value = undefined;
+      state.ms = performance.now() - t0;
+      setPill('bad', 'Invalid');
+      showError(raw, err);
+      $('st-where').textContent = 'line ' + state.err.line + ', column ' + state.err.col;
+      $('st-nodes').textContent = '0';
+      $('st-depth').textContent = '0';
+      $('st-time').textContent = state.ms.toFixed(1) + ' ms';
+      return;
+    }
+    state.ms = performance.now() - t0;
+    state.ok = true; state.value = value; state.err = null;
+    $('btn-goto').disabled = true;
+    drawGutter(0);
+    setPill('ok', 'Valid JSON');
+    $('st-where').textContent = typeOf(value) === 'array'
+      ? 'array of ' + value.length
+      : typeOf(value) === 'object' ? 'object, ' + Object.keys(value).length + ' top-level keys' : typeOf(value) + ' at root';
+    $('st-time').textContent = state.ms.toFixed(1) + ' ms';
+    renderAll();
+  }
+
+  function renderAll() {
+    if (!state.ok) return;
+    var v = ordered(state.value);
+    renderTree(v);
+    renderPretty(state.value);
+    renderMin(state.value);
+    renderStats(state.value, state.raw, state.ms);
+    $('st-nodes').textContent = state.nodes.toLocaleString();
+    $('st-depth').textContent = String(state.depth);
+  }
+
+  var timer = null;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(parseNow, 220);
+    drawGutter(0);
+  }
+
+  /* ---------- tabs ---------- */
+  function setView(name) {
+    state.view = name;
+    Object.keys(views).forEach(function (k) {
+      views[k].classList.toggle('on', k === name);
+      tabs[k].setAttribute('aria-selected', k === name ? 'true' : 'false');
+    });
+    var treeOnly = name === 'tree';
+    $('btn-expand').disabled = !treeOnly;
+    $('btn-collapse').disabled = !treeOnly;
+    store(KEY_TAB, name);
+  }
+  Object.keys(tabs).forEach(function (k) {
+    tabs[k].addEventListener('click', function () { setView(k); });
+  });
+
+  /* ---------- clipboard ---------- */
+  function copyText(text, msg) {
+    try {
+      navigator.clipboard.writeText(text).then(function () { note(msg || 'Copied'); },
+        function () { note('Your browser blocked the copy. Select the text instead.'); });
+    } catch (e) {
+      note('Your browser blocked the copy. Select the text instead.');
+    }
+  }
+  function currentOutput() {
+    if (!state.ok) return null;
+    if (state.view === 'min') return JSON.stringify(ordered(state.value));
+    if (state.view === 'stats') {
+      var s = walkStats(state.value);
+      return 'values: ' + s.nodes + '\nobject keys: ' + s.keys + '\nmax depth: ' + s.depth +
+        '\nlargest array: ' + s.biggest + '\ninput size: ' + fmtBytes(byteLen(state.raw)) +
+        '\nminified: ' + fmtBytes(byteLen(JSON.stringify(state.value))) +
+        '\n' + Object.keys(s.counts).map(function (k) { return k + ': ' + s.counts[k]; }).join('\n');
+    }
+    return JSON.stringify(ordered(state.value), null, indentOpt());
+  }
+
+  /* ---------- toolbar wiring ---------- */
+  $('btn-format').addEventListener('click', function () {
+    clearTimeout(timer);
+    try {
+      var v = JSON.parse(input.value);
+      input.value = JSON.stringify(ordered(v), null, indentOpt());
+      gutterLines = 0;
+      parseNow();
+      note('Formatted');
+    } catch (e) { parseNow(); note('Fix the error first — nothing was changed.'); }
+  });
+  $('btn-minify').addEventListener('click', function () {
+    clearTimeout(timer);
+    try {
+      var v = JSON.parse(input.value);
+      input.value = JSON.stringify(ordered(v));
+      gutterLines = 0;
+      parseNow();
+      note('Minified');
+    } catch (e) { parseNow(); note('Fix the error first — nothing was changed.'); }
+  });
+  $('btn-copy').addEventListener('click', function () {
+    var out = currentOutput();
+    if (out === null) { note('Nothing valid to copy yet.'); return; }
+    copyText(out, 'Copied ' + state.view + ' output');
+  });
+  $('btn-clear').addEventListener('click', function () {
+    input.value = '';
+    gutterLines = 0;
+    parseNow();
+    input.focus();
+  });
+  $('btn-sample').addEventListener('click', function () {
+    input.value = SAMPLE;
+    gutterLines = 0;
+    parseNow();
+    note('Loaded the sample station feed');
+  });
+  $('btn-file').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) readFile(f);
+    e.target.value = '';
+  });
+  $('indent').addEventListener('change', function () {
+    store(KEY_INDENT, $('indent').value);
+    renderAll();
+  });
+  $('sortkeys').addEventListener('change', function () {
+    store(KEY_SORT, $('sortkeys').checked ? '1' : '0');
+    renderAll();
+  });
+  $('btn-expand').addEventListener('click', function () { setAll(true); });
+  $('btn-collapse').addEventListener('click', function () { setAll(false); });
+  $('btn-goto').addEventListener('click', function () {
+    if (!state.err) return;
+    var lines = input.value.split('\n'), p = 0;
+    for (var i = 0; i < state.err.line - 1; i++) p += lines[i].length + 1;
+    var at = p + (state.err.col - 1);
+    input.focus();
+    input.setSelectionRange(at, Math.min(at + 1, input.value.length));
+    var lh = 13 * 1.55;
+    input.scrollTop = Math.max(0, (state.err.line - 6) * lh);
+    gutter.scrollTop = input.scrollTop;
+    cursorPos();
+  });
+
+  function readFile(f) {
+    var r = new FileReader();
+    r.onload = function () {
+      input.value = String(r.result);
+      gutterLines = 0;
+      parseNow();
+      note('Loaded ' + f.name + ' (' + fmtBytes(f.size) + ')');
+    };
+    r.onerror = function () { note('Could not read that file.'); };
+    r.readAsText(f);
+  }
+
+  /* drag and drop onto the input pane */
+  var pane = $('pane-in');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    pane.addEventListener(ev, function (e) { e.preventDefault(); pane.classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    pane.addEventListener(ev, function (e) { e.preventDefault(); pane.classList.remove('drag'); });
+  });
+  pane.addEventListener('drop', function (e) {
+    var dt = e.dataTransfer;
+    if (!dt) return;
+    if (dt.files && dt.files.length) { readFile(dt.files[0]); return; }
+    var txt = dt.getData('text');
+    if (txt) { input.value = txt; gutterLines = 0; parseNow(); }
+  });
+
+  /* editor keys */
+  input.addEventListener('input', schedule);
+  input.addEventListener('keyup', cursorPos);
+  input.addEventListener('click', cursorPos);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var s = input.selectionStart, en = input.selectionEnd;
+      input.value = input.value.slice(0, s) + '  ' + input.value.slice(en);
+      input.setSelectionRange(s + 2, s + 2);
+      schedule();
+    } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      $('btn-format').click();
+    }
+  });
+  /* ---------- boot ---------- */
+  var savedIndent = load(KEY_INDENT);
+  if (savedIndent === '2' || savedIndent === '4' || savedIndent === 'tab') $('indent').value = savedIndent;
+  if (load(KEY_SORT) === '1') $('sortkeys').checked = true;
+  var savedTab = load(KEY_TAB);
+  setView(tabs[savedTab] ? savedTab : 'tree');
+  var draft = load(KEY_DRAFT);
+  input.value = (draft && draft.trim()) ? draft : SAMPLE;
+  parseNow();
+  cursorPos();
+})();
+</script>
+</body>
+</html>

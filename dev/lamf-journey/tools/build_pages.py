@@ -1161,6 +1161,7 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             + ('' if "lms" in HIDE else '<a class="home-cta" href="lms-screens.html">LMS →</a>')
             + ('' if "flowchart" in HIDE else '<a class="home-cta" href="flowchart.html">Flowchart →</a>')   # DISC-556: LOS ↔ LMS swimlane flowchart
             + ('' if "axis" in HIDE else '<a class="home-cta" href="axis-portal.html">Axis Bank Corporate Portal →</a>')
+            + ('' if "json" in HIDE else '<a class="home-cta" href="json-viewer.html">JSON / log viewer →</a>')   # DISC-633
             + ('' if "learn" in HIDE else '<a class="home-cta" href="learning.html">Learning Module →</a>')   # DISC-603   # DISC-593: reference mock of the Axis POWER ACCESS portal   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
             + '</div>' + ('' if "contact" in HIDE else CONTACT) + '</main>'   # DISC-586: production home page without the “Created by …” line
             + ('' if "internal" in HIDE else

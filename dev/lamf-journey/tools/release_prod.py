@@ -14,7 +14,7 @@ that no released page links to a removed one. Committing the result onto `main` 
 """
 import os, re, shutil, subprocess, sys
 
-HIDE = ["brd", "calc", "flowchart", "lms", "internal", "axis", "learn", "revamp"]   # add "contact" to drop the “Created by …” line from the home page (DISC-586, revoked by DISC-587)
+HIDE = ["brd", "calc", "flowchart", "lms", "internal", "axis", "learn", "revamp", "json"]   # add "contact" to drop the “Created by …” line from the home page (DISC-586, revoked by DISC-587)
 # DISC-582: production is open – no mail ID / secret code check on any page except the PRD
 OPEN = ["home", "journey"]   # DISC-618: the LOS journey is open to everyone on production – no mail ID / secret code (the PRD and
 # Customer communications stay locked). DISC-588: the home page stays open on production (it is locked on dev only).
@@ -27,6 +27,7 @@ REMOVE = {
     "internal": ["internal-communications.html", "internal"],   # DISC-577: production shows customer communications only
     "axis": ["axis-portal.html", "axis-dashboard.html", "axis-authorization.html"],
     "learn": ["learning.html", "learning"],
+    "json": ["json-viewer.html"],   # DISC-633: an internal tool, not part of the customer journey
     "revamp": ["R*.html", "assets/revamp.js", "assets/revamp-bot.js"],   # DISC-627: the revamped journey is a proposal – dev only until the owner releases it   # DISC-603: learning module held back until the videos are recorded   # DISC-593: Axis portal reference mock held back on production
     "lms": ["lms.html", "lms-screens.html", "lms-access.html", "lms-app", "LMS_PRD.html", "prd-assets/lms", "assets/lms-lock.js"],
 }
