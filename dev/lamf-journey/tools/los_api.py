@@ -1,116 +1,99 @@
-"""LOS API log (DISC-636). Source file – generates los-api.html.
+"""LOS API log (DISC-636 / DISC-637). Source file – generates los-api.html.
 
-One row per API call the LOS journey makes, in journey order: which page / stage it belongs to, what the
-call is for, and the log itself. "View log" opens the log in a reader with a tree, a formatted and a raw
-view – a raw log line is unreadable, and these calls carry JSON inside JSON, which the reader unwraps.
+One row per API call or event in the LOS journey. The columns are the owner's (14-12-2026):
+
+    Sl. No · Page / Stage · API / Event · Provider · Trigger Point · Description · Log Identifier · Log
+
+"View log" opens the log in a reader with a tree, a formatted and a raw view – a raw log line is
+unreadable, and these responses carry JSON inside JSON, which the reader unwraps.
 
 ADDING A CALL – append to API_LOG, keep it in journey order, then rebuild:
     python3 lamf-journey/tools/build_pages.py
 
     dict(
-      stage  = '02) Enter MF linked Mobile Number',   # the screen it belongs to, as the journey names it
-      name   = 'Send OTP',                            # what the call does, a few words
-      desc   = 'Sent when the customer taps Continue…',
-      method = 'POST',                                # optional
-      url    = '/api/v1/auth/otp/send',               # optional
-      log    = { … }                                  # the log itself: a dict, a list, or a raw string
+      stage      = 'MF Pledge',                 # the page or stage it belongs to
+      name       = 'Lien Status',               # the API / event
+      provider   = 'MF Central',                # who answers: MF Central, Digio, NPCI, the SMS provider…
+      trigger    = 'Lien status check',         # what makes the call happen
+      desc       = 'Fetches scheme-wise lien marking results from RTAs',
+      identifier = 'Lien status response:',     # the marker to grep for in the log file
+      log_file   = 'mf-central-lien-status.log' # tools/api-logs/<file>, the log exactly as it is written
+      # or, for a short one:  log = {...}  – a dict, a list, or a raw string
     )
 
-`log` is normally the request and the response together – use whatever shape the real log has:
-    log = {'request': {...}, 'response': {...}}
-A log that is one long escaped line can be pasted as a plain Python string; the reader parses it.
+The log may be pasted exactly as the server writes it, timestamp and class name and all
+(`17:41:08.882 [thread] INFO  …Service - Lien status response:` then the JSON). The reader keeps that
+line in the Raw view and parses the JSON that follows for the Tree and Formatted views.
 
-NEVER put a real customer's name, PAN, Aadhaar, mobile number, email or account number in here – use the
-journey's sample customer, as everywhere else in the prototype (DISC-544).
+NEVER put a real customer's PAN, Aadhaar, mobile number, email, folio or account number in here, in a
+log file or anywhere else in the repository (DISC-544). Mask them before the log is saved – keep the
+length and keep two different values different, so the log still reads like the real one.
 """
 
 # Each entry: see the docstring above. Everything but `stage`, `name`, `desc` and `log` is optional.
 API_LOG = [
     dict(
-        stage='02) Enter MF linked Mobile Number',
-        name='Send OTP',
-        desc='Sent when the customer taps Continue on the mobile number screen. The LOS asks the SMS '
-             'provider for a 6 digit OTP on the number registered against the mutual funds.',
-        method='POST',
-        url='/api/v1/auth/otp/send',
-        sample=True,
-        log={
-            'request': {
-                'mobile': '9XXXXX1623',
-                'purpose': 'LOGIN',
-                'channel': 'SMS',
-                'template_id': 'SGRCDT-T',
-            },
-            'response': {
-                'responseCode': 200,
-                'headers': {'cache-control': ['no-cache, no-store, max-age=0']},
-                'body': '{"reference_id":"OTP-2026-0001","expires_in":600,"attempts_allowed":3,"status":"SENT"}',
-            },
-        },
-    ),
-    dict(
-        stage='04) Enter PAN Details',
-        name='PAN verification',
-        desc='Sent when the customer taps Continue on the PAN screen. The PAN, the name and the date of '
-             'birth are checked against the income tax records before the portfolio is fetched.',
-        method='POST',
-        url='/api/v1/kyc/pan/verify',
-        sample=True,
-        log={
-            'request': {'pan': 'CBOPA8195B', 'name': 'AZHAGARSAMY', 'dob': '16/08/1990'},
-            'response': {
-                'responseCode': 200,
-                'body': '{"status":"VERIFIED","name_match":true,"dob_match":true,'
-                        '"pan_status":"ACTIVE","verified_at":"2026-12-14T09:12:41Z"}',
-            },
-        },
+        stage='MF Pledge',
+        name='Lien Status',
+        provider='MF Central',
+        trigger='Lien status check',
+        desc='Fetches scheme-wise lien marking results from the RTAs. One request covers every AMC in '
+             'the pledge; each AMC comes back under success or under errors, with a row per scheme and '
+             'folio, so a pledge can be part marked and part rejected.',
+        identifier='Lien status response:',
+        log_file='mf-central-lien-status.log',
+        masked=True,
     ),
 ]
 
-
 def build(ROOT, LOGO, CONTACT, html, json, os):
     """Writes los-api.html. Called from build_pages.py, which passes the helpers it already has."""
-    rows = []
+    here = os.path.dirname(os.path.abspath(__file__))
+    rows, data, masked = [], [], 0
     for i, a in enumerate(API_LOG, 1):
-        api = ''
-        if a.get('method') or a.get('url'):
-            api = ('<span class="api-m">%s</span>' % html.escape(a.get('method', ''))
-                   + '<code>%s</code>' % html.escape(a.get('url', '')))
+        log = a.get('log')
+        if a.get('log_file'):
+            with open(os.path.join(here, 'api-logs', a['log_file'])) as fh:
+                log = fh.read().strip()
+        if a.get('masked'):
+            masked += 1
+        cell = lambda k: html.escape(a.get(k, '') or '')
         rows.append(
             '<tr>'
             '<td class="api-n">%d</td>'
-            '<td class="api-stage">%s%s</td>'
-            '<td class="api-call"><b>%s</b>%s</td>'
+            '<td class="api-stage">%s</td>'
+            '<td class="api-call"><b>%s</b></td>'
+            '<td class="api-prov">%s</td>'
+            '<td class="api-trig">%s</td>'
             '<td class="api-desc">%s</td>'
+            '<td class="api-id"><code>%s</code>%s</td>'
             '<td class="api-act"><button type="button" class="api-btn" data-i="%d">View log</button></td>'
-            '</tr>' % (
-                i,
-                html.escape(a['stage']),
-                '<span class="api-sample">sample</span>' if a.get('sample') else '',
-                html.escape(a['name']),
-                ('<span class="api-api">%s</span>' % api) if api else '',
-                html.escape(a['desc']),
-                i - 1,
-            ))
+            '</tr>' % (i, cell('stage'), cell('name'), cell('provider'), cell('trigger'), cell('desc'),
+                       cell('identifier'),
+                       '<span class="api-sample">masked</span>' if a.get('masked') else '',
+                       i - 1))
+        data.append({'stage': a['stage'], 'name': a['name'], 'provider': a.get('provider', ''),
+                     'trigger': a.get('trigger', ''), 'identifier': a.get('identifier', ''),
+                     'masked': bool(a.get('masked')), 'log': log})
 
-    data = [{'stage': a['stage'], 'name': a['name'], 'method': a.get('method', ''),
-             'url': a.get('url', ''), 'log': a['log']} for a in API_LOG]
-
-    n_sample = sum(1 for a in API_LOG if a.get('sample'))
-    note = ('<p class="api-note"><b>%d of %d rows are sample data</b>, kept only to show the shape of the '
-            'table – they are replaced as the real logs come in.</p>' % (n_sample, len(API_LOG))) if n_sample else ''
+    note = ('<p class="api-note"><b>Customer details in these logs are masked.</b> %d of %d logs are real '
+            'responses with the PAN, mobile number and folio numbers replaced – same length, same shape, '
+            'two different folios still different – so the structure reads exactly as it does in the live '
+            'log while no customer\u2019s details sit in the repository.</p>'
+            % (masked, len(API_LOG))) if masked else ''
 
     body = (
         '<header class="home-top">' + LOGO.format(home='index.html') + '</header>'
         '<main class="api-wrap">'
-        '<p class="home-kicker">Shriram Credit · Loan Against Mutual Funds</p>'
-        '<h1>LOS API log</h1>'
-        '<p class="api-sub">Every call the LOS journey makes, in journey order. '
-        '<b>View log</b> opens the log with a tree, a formatted and a raw view – a log line that carries '
+        '<p class="home-kicker">Shriram Credit \u00b7 Loan Against Mutual Funds</p>'
+        '<h1>LOS API &amp; event log</h1>'
+        '<p class="api-sub">Every API call and event in the LOS journey, in journey order. '
+        '<b>View log</b> opens the log with a tree, a formatted and a raw view \u2013 a log line that carries '
         'JSON inside a string is unwrapped so the values can be read.</p>'
         + note +
         '<div class="api-tablewrap"><table class="api-table">'
-        '<thead><tr><th>Sl. No</th><th>Page / Stage</th><th>API</th><th>Description</th><th>Log</th></tr></thead>'
+        '<thead><tr><th>Sl. No</th><th>Page / Stage</th><th>API / Event</th><th>Provider</th>'
+        '<th>Trigger Point</th><th>Description</th><th>Log Identifier</th><th>Log</th></tr></thead>'
         '<tbody>' + ''.join(rows) + '</tbody></table></div>'
         '</main>'
         '<script>window.API_LOG = ' + json.dumps(data) + ';</script>'
@@ -119,7 +102,7 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
 
     page = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            '<title>LAMF – LOS API log</title>\n'
+            '<title>LAMF \u2013 LOS API &amp; event log</title>\n'
             '<link rel="stylesheet" href="assets/lamf.css">\n</head>\n'
             '<body class="page-screens page-api">' + body + CONTACT +
             '<script src="assets/review.js"></script>\n'

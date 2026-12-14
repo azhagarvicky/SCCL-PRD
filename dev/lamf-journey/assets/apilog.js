@@ -38,10 +38,23 @@
     }
     return v;
   }
-  // a log pasted as one raw string is parsed first, so Tree and Formatted still work
-  function asValue(log) {
-    if (typeof log === 'string') { try { return JSON.parse(log); } catch (e) { return log; } }
-    return log;
+  /* A log is pasted exactly as the server writes it, so the JSON usually sits behind a prefix:
+       17:41:08.882 [sccl_loan-threadpool-lRdDc] INFO  …MFCentralService - Lien status response:
+       { "pan": … }
+     split() keeps that line to show above the views, and hands back the JSON for Tree and Formatted. */
+  function split(log) {
+    if (typeof log !== 'string') return { head: '', value: log };
+    var t = log.trim();
+    try { return { head: '', value: JSON.parse(t) }; } catch (e) {}
+    // the prefix itself contains brackets – "[sccl_loan-threadpool-lRdDc]" – so take the first
+    // opening bracket that actually parses, not simply the first one
+    for (var i = 0, tried = 0; i < t.length && tried < 8; i++) {
+      var c = t.charAt(i);
+      if (c !== '{' && c !== '[') continue;
+      tried++;
+      try { return { head: t.slice(0, i).trim(), value: JSON.parse(t.slice(i)) }; } catch (e2) {}
+    }
+    return { head: '', value: t };          // not JSON at all – Raw still shows it
   }
 
   /* ---- views ---- */
@@ -107,7 +120,7 @@
     var a = LOGS[i]; if (!a) return;
     close();
     var raw = typeof a.log === 'string' ? a.log : JSON.stringify(a.log, null, 2);
-    var value = asValue(a.log);
+    var sp = split(a.log), value = sp.value;
     unwrapped = 0;
     var full = deep(value, 0), n = unwrapped;
     var pretty = (typeof full === 'string') ? full : JSON.stringify(full, null, 2);
@@ -116,8 +129,9 @@
     ov.className = 'overlay api-ov';
     ov.innerHTML =
       '<div class="api-modal" role="dialog" aria-label="API log">'
-      + '<header><div><b>' + esc(a.name) + '</b><em>' + esc(a.stage) + '</em></div>'
-      + (a.url ? '<span class="api-api"><span class="api-m">' + esc(a.method) + '</span><code>' + esc(a.url) + '</code></span>' : '')
+      + '<header><div><b>' + esc(a.name) + '</b><em>' + esc(a.stage)
+      + (a.provider ? ' · ' + esc(a.provider) : '') + (a.trigger ? ' · ' + esc(a.trigger) : '') + '</em></div>'
+      + (a.masked ? '<span class="api-masked" title="Real response with the PAN, mobile number and folio numbers replaced">masked</span>' : '')
       + '<button type="button" class="api-x" aria-label="Close">×</button></header>'
       + '<div class="api-tabs" role="tablist">'
       + '<button type="button" class="api-tab on" data-v="tree">Tree</button>'
@@ -129,6 +143,7 @@
       + '<a class="api-open" href="json-viewer.html" title="Loads this log into the full JSON / log viewer, replacing whatever draft is open there">Open in viewer ↗</a>'
       + '</div>'
       + '<div class="api-body">'
+      + (sp.head ? '<p class="api-head">' + esc(sp.head) + '</p>' : '')
       + '<div class="api-view on" data-v="tree">' + tree(full, null, false, true) + '</div>'
       + '<pre class="api-view api-code" data-v="pretty">' + colour(pretty) + '</pre>'
       + '<pre class="api-view api-code" data-v="raw">' + esc(raw) + '</pre>'
