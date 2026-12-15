@@ -2466,6 +2466,38 @@ input.njb-point, .njb-point input { border-color: var(--yellow) !important; }
 .sq-code code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px; line-height: 1.65; color: #d7e3f4; white-space: pre; display: block; }
 
+/* LOS API log reader – the same reading aids as the JSON viewer (DISC-649) */
+.api-pretty { padding: 0 !important; }
+.api-pretty .fl { display: flex; align-items: flex-start; white-space: pre; cursor: pointer;
+  --step: 2ch; --guide: #e4e9ef; --aguide: #7d8a99; }
+.api-pretty .fn { flex: 0 0 auto; width: 5.5ch; padding: 0 1.2ch 0 .6ch; text-align: right;
+  color: #9aa6b2; user-select: none; position: sticky; left: 0; background: #fff; }
+.api-pretty .fc { flex: 1 1 auto; padding-right: 16px;
+  background-image: repeating-linear-gradient(to right, var(--guide) 0 1px, transparent 1px var(--step));
+  background-size: calc(var(--d) * var(--step)) 100%; background-repeat: no-repeat; }
+.api-pretty .fl.anc { background: #eef4ff; }
+.api-pretty .fl.anc .fn { background: #eef4ff; color: #2b4a7e; }
+.api-pretty .fl.cur { background: #e9edf2; }
+.api-pretty .fl.cur .fn { background: #e9edf2; color: #1b2b4b; }
+.api-pretty .fl.act .fc {
+  background-image: linear-gradient(var(--aguide), var(--aguide)),
+    repeating-linear-gradient(to right, var(--guide) 0 1px, transparent 1px var(--step));
+  background-size: 1.5px 100%, calc(var(--d) * var(--step)) 100%;
+  background-position: calc(var(--a) * var(--step)) 0, 0 0;
+  background-repeat: no-repeat, no-repeat; }
+.api-pretty .fsticky { position: sticky; top: 0; z-index: 3; background: #fff;
+  border-bottom: 1px solid #dde4ec; box-shadow: 0 4px 10px rgba(0,0,0,.08); }
+.api-pretty .fbody { padding-bottom: 32vh; }
+.fcrumb { display: flex; align-items: center; gap: 8px; padding: 7px 18px; background: #1b2b4b;
+  color: #dbe6f7; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px; overflow-x: auto; white-space: nowrap; }
+.fcrumb[hidden] { display: none; }
+.fcrumb b { color: #7fd7ff; }
+.fcrumb i { font-style: normal; opacity: .55; padding: 0 3px; }
+.fcrumb .fcr-ln { background: rgba(255,255,255,.14); border-radius: 5px; padding: 1px 8px; font-size: 11.5px; }
+.fcrumb .fcr-val { color: #9ae6b4; overflow: hidden; text-overflow: ellipsis; }
+.fcrumb .fcr-val em { font-style: normal; opacity: .6; padding: 0 6px; }
+
 /* Styles for the generated PRD document (SCCL_LAMF_LOS_PRD.html) */
 body.prd { background: #F4F5F6; color: #111; }
 

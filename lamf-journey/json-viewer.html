@@ -220,6 +220,16 @@
   }
   .theme-btn:hover { border-color: var(--accent); color: var(--text); }
 
+  /* the View panel (DISC-649) */
+  .viewopt { position: relative; display: inline-flex; }
+  .viewpop {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; min-width: 250px;
+    display: flex; flex-direction: column; gap: 9px; padding: 11px 13px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.28);
+  }
+  .viewpop .check { white-space: nowrap; color: var(--text); }
+
   /* formatted view: line numbers, indent guides, sticky parents (DISC-646) */
   .pcode {
     --step: 2ch; --guide: color-mix(in srgb, var(--line) 85%, transparent);
@@ -245,6 +255,74 @@
   }
   .psticky .ln { background: var(--surface); }
   .pbody { padding-bottom: 40vh; }
+
+  /* the input side, treated like an editor (DISC-649 / point 5) */
+  .inwrap { position: relative; min-width: 0; min-height: 0; display: grid; }
+  .inback {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    font-family: var(--font-mono); font-size: 13px; line-height: 1.55;
+    padding: 10px 12px; white-space: pre; color: transparent;
+    --step: 2ch; --guide: color-mix(in srgb, var(--line) 85%, transparent);
+  }
+  .inback .r { display: block; height: 1.55em; }
+  .inback .r.cur { background: color-mix(in srgb, var(--text) 9%, transparent); }
+  .inback .g {
+    display: block; height: 100%;
+    background-image: repeating-linear-gradient(to right,
+      var(--guide) 0 1px, transparent 1px var(--step));
+    background-size: calc(var(--d) * var(--step)) 100%;
+    background-repeat: no-repeat;
+  }
+  #input { background: transparent; position: relative; z-index: 1; }
+  .gutter span.cur { color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
+
+  /* folding, wrap, minimap, same-key marks (DISC-649) */
+  .pcode .fold {
+    flex: 0 0 auto; width: 1.7ch; text-align: center; color: var(--s-null);
+    user-select: none; font-size: 11px; line-height: inherit;
+  }
+  .pcode.foldable .fold { cursor: pointer; }
+  .pcode.foldable .fold:hover { color: var(--accent); }
+  .foldnote {
+    margin-left: 10px; padding: 0 8px; border-radius: 5px; font-size: 12px;
+    color: var(--muted); background: color-mix(in srgb, var(--text) 11%, transparent);
+  }
+  .pcode.wrap { min-width: 0; }
+  .pcode.wrap .lc { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .mmap {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 82px; z-index: 2; cursor: pointer;
+    background: color-mix(in srgb, var(--surface) 88%, #000);
+    border-left: 1px solid var(--line-soft); padding: 4px 6px; overflow: hidden;
+  }
+  .mmap .mbars i { display: block; height: 2px; margin-bottom: 1px; border-radius: 1px; }
+  .mmap .mbars i.k { background: color-mix(in srgb, var(--s-key) 55%, transparent); }
+  .mmap .mbars i.o { background: color-mix(in srgb, var(--s-str) 45%, transparent); }
+  .mmap .mbars i.b { background: color-mix(in srgb, var(--s-punct) 45%, transparent); }
+  .mmap .mwin {
+    position: absolute; left: 0; right: 0;
+    background: color-mix(in srgb, var(--text) 11%, transparent);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .s-key.occ {
+    outline: 1px solid color-mix(in srgb, var(--accent) 65%, transparent); border-radius: 3px;
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+  }
+  .crumb-ln, .crumb-occ {
+    flex: 0 0 auto; font-size: 11.5px; border-radius: 5px; padding: 2px 8px;
+    font-family: var(--font-mono);
+  }
+  .crumb-ln { color: var(--muted); background: color-mix(in srgb, var(--text) 10%, transparent); }
+  .crumb-occ { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .crumb-val {
+    flex: 0 1 auto; min-width: 0; font-family: var(--font-mono); font-size: 12.5px;
+    color: var(--s-str); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .crumb-val em { font-style: normal; color: var(--muted); padding: 0 6px; }
+  .crumb-path a {
+    color: var(--text); text-decoration: none; cursor: pointer; padding: 0 1px;
+    border-bottom: 1px dashed color-mix(in srgb, var(--text) 35%, transparent);
+  }
+  .crumb-path a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
   /* click a line: highlight it, its parents, and show the path in words (DISC-647) */
   .crumb {
@@ -290,6 +368,8 @@
 
   /* editor */
   .editor { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
+  .editor > .inback { grid-column: 2; grid-row: 1; }
+  .editor > #input { grid-column: 2; grid-row: 1; }
   .gutter {
     overflow: hidden;
     padding: 10px 8px 10px 10px;
@@ -466,6 +546,17 @@
     <label class="check"><input type="checkbox" id="sortkeys"> Sort keys</label>
     <label class="check" title="A log often carries a whole JSON document inside a string, e.g. &quot;body&quot;: &quot;{\&quot;id\&quot;:1}&quot;. With this on, those strings are parsed and shown as real structure instead of one escaped line."><input type="checkbox" id="unwrap" checked> Expand nested JSON</label>
     <span class="sep"></span>
+    <div class="viewopt">
+      <button type="button" id="btn-view" aria-expanded="false">View ▾</button>
+      <div class="viewpop" id="viewpop" hidden>
+        <label class="check"><input type="checkbox" id="opt-wrap" checked> Wrap long lines</label>
+        <label class="check"><input type="checkbox" id="opt-map" checked> Minimap</label>
+        <label class="check"><input type="checkbox" id="opt-occ" checked> Mark the same key elsewhere</label>
+        <label class="check"><input type="checkbox" id="opt-fold"> Folding (▾ on every block)</label>
+        <label class="check"><input type="checkbox" id="opt-path"> Path details (line no. + value)</label>
+      </div>
+    </div>
+    <span class="sep"></span>
     <button id="btn-sample">Load sample</button>
     <button id="btn-file">Open file…</button>
     <input type="file" id="file" accept=".json,.txt,.geojson,application/json,text/plain" hidden>
@@ -484,6 +575,7 @@
       </div>
       <div class="editor">
         <div class="gutter" id="gutter" aria-hidden="true"><span>1</span></div>
+        <div class="inback" id="inback" aria-hidden="true"></div>
         <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"
           placeholder='Paste JSON here, drop a .json file on this pane, or load the sample.&#10;&#10;{ "ok": true }'></textarea>
       </div>
@@ -508,7 +600,10 @@
       </div>
       <div class="crumb" id="crumb" hidden>
         <span class="crumb-lbl">Selected</span>
+        <span class="crumb-ln" id="crumb-ln" hidden></span>
         <span class="crumb-path" id="crumb-path"></span>
+        <span class="crumb-val" id="crumb-val" hidden></span>
+        <span class="crumb-occ" id="crumb-occ" hidden></span>
         <button type="button" class="mini" id="crumb-copy">Copy path</button>
         <button type="button" class="mini" id="crumb-x" aria-label="Clear">×</button>
       </div>
@@ -976,15 +1071,20 @@
       ws = L.length - t.length;
       d = ind === '\t' ? ws : Math.round(ws / unit);
       pDepth[i] = d;
-      html.push('<div class="pl" style="--d:' + d + '"><span class="ln">' + (i + 1) +
-                '</span><span class="lc">' + highlight(L) + '</span></div>');
+      html.push('<div class="pl" style="--d:' + d + '"><span class="fold"></span>'
+                + '<span class="ln">' + (i + 1) + '</span>'
+                + '<span class="lc">' + highlight(L) + '</span></div>');
     }
     var wrap = document.createElement('div');
     wrap.className = 'pcode';
     wrap.style.setProperty('--step', stepCh + 'ch');
     wrap.innerHTML = '<div class="psticky" hidden></div><div class="pbody">' + html.join('') + '</div>';
+    if (opt('wrap')) wrap.classList.add('wrap');
     views.pretty.textContent = '';
     views.pretty.appendChild(wrap);
+    folded = {};
+    foldPaint();
+    mapPaint();
     stickyDraw();
   }
 
@@ -1008,15 +1108,18 @@
     if (bar.dataset.key !== key) {
       bar.dataset.key = key;
       bar.innerHTML = chain.map(function (n) {
-        return '<div class="pl' + (pCur >= 0 ? ' anc' : '') + '" style="--d:' + pDepth[n] + '"><span class="ln">' + (n + 1) +
-               '</span><span class="lc">' + highlight(pLines[n]) + '</span></div>';
+        return '<div class="pl' + (pCur >= 0 ? ' anc' : '') + '" style="--d:' + pDepth[n] + '">'
+          + '<span class="fold"></span><span class="ln">' + (n + 1) + '</span>'
+          + '<span class="lc">' + highlight(pLines[n]) + '</span></div>';
       }).join('');
     }
     bar.hidden = false;
   }
   views.pretty.addEventListener('scroll', function () {
     if (stickyDraw._t) return;
-    stickyDraw._t = requestAnimationFrame(function () { stickyDraw._t = 0; stickyDraw(); });
+    stickyDraw._t = requestAnimationFrame(function () {
+      stickyDraw._t = 0; stickyDraw(); mapWin();
+    });
   });
   function renderMin(value) {
     var json = JSON.stringify(ordered(value));
@@ -1108,6 +1211,7 @@
     gutterLines = n; gutterErr = e;
     var out = '';
     for (var i = 1; i <= n; i++) out += '<span' + (i === e ? ' class="err"' : '') + '>' + i + '</span>';
+    inBackDraw();
     gutter.innerHTML = out;
     gutter.scrollTop = input.scrollTop;
   }
@@ -1212,6 +1316,7 @@
     $('btn-expand').disabled = !treeOnly;
     $('btn-collapse').disabled = !treeOnly;
     store(KEY_TAB, name);
+    if (typeof mapPaint === 'function') mapPaint();
     if (typeof runFind === 'function' && $('find').value) runFind(false);
   }
   Object.keys(tabs).forEach(function (k) {
@@ -1325,14 +1430,37 @@
 
   /* ---------- click a line: highlight it and show where it sits (DISC-647) ---------- */
   var crumbPath = '';
-  function crumbShow(parts, raw) {
+  var crumbLine = $('crumb-ln'), crumbVal = $('crumb-val'), crumbOcc = $('crumb-occ');
+  function crumbShow(parts, raw, extra) {
     crumbPath = raw || parts.join('.');
     if (!parts.length) { $('crumb').hidden = true; return; }
+    extra = extra || {};
+    var detail = opt('path');
     $('crumb-path').innerHTML = parts.map(function (t, k) {
-      return (k ? '<i>›</i>' : '') + (k === parts.length - 1 ? '<b>' + esc(t) + '</b>' : esc(t));
+      var last = k === parts.length - 1;
+      var step = last ? '<b>' + esc(t) + '</b>'
+        : (detail && extra.jump ? '<a data-j="' + k + '">' + esc(t) + '</a>' : esc(t));
+      return (k ? '<i>›</i>' : '') + step;
     }).join('');
+    crumbLine.hidden = !(detail && extra.line);
+    crumbLine.textContent = extra.line ? 'Ln ' + extra.line : '';
+    crumbVal.hidden = !(detail && extra.value);
+    crumbVal.innerHTML = extra.value ? '<em>=</em>' + esc(extra.value) : '';
+    crumbOcc.hidden = !extra.occ;
+    crumbOcc.textContent = extra.occ || '';
+    crumbJump = extra.jump || null;
     $('crumb').hidden = false;
   }
+  var crumbJump = null;
+  $('crumb-path').addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[data-j]') : null;
+    if (!a || !crumbJump) return;
+    var n = crumbJump[+a.dataset.j];
+    if (n === undefined) return;
+    var h = (views.pretty.querySelector('.pbody > .pl') || {}).offsetHeight || 20;
+    views.pretty.scrollTop = Math.max(0, n * h - 4);
+    markLine(n);
+  });
   function crumbClear() {
     $('crumb').hidden = true;
     pCur = -1;
@@ -1340,6 +1468,7 @@
       e.classList.remove('cur', 'anc', 'act');
     });
     views.tree.querySelectorAll('.node.cur').forEach(function (e) { e.classList.remove('cur'); });
+    views.pretty.querySelectorAll('.s-key.occ').forEach(function (e) { e.classList.remove('occ'); });
   }
   $('crumb-x').addEventListener('click', crumbClear);
   $('crumb-copy').addEventListener('click', function () {
@@ -1370,8 +1499,23 @@
     }
     var sticky = wrap.querySelector('.psticky');
     if (sticky) sticky.querySelectorAll('.pl').forEach(function (e) { e.classList.add('anc'); });
-    var parts = chain.concat([i]).map(function (n) { return pLabel[n]; }).filter(function (t) { return t !== ''; });
-    crumbShow(parts.length ? parts : ['(root)'], parts.join('.'));
+    var steps = chain.concat([i]).filter(function (n) { return pLabel[n] !== ''; });
+    var parts = steps.map(function (n) { return pLabel[n]; });
+    var line = (pLines[i] || '').replace(/^\s+/, '');
+    var vm = line.match(/^"(?:[^"\\]|\\.)*"\s*:\s*(.+?),?\s*$/);
+    var value = vm ? vm[1] : (/^[{[]/.test(line) ? '' : line.replace(/,\s*$/, ''));
+    if (value === '{' || value === '[') value = '';
+    body.querySelectorAll('.s-key.occ').forEach(function (k) { k.classList.remove('occ'); });
+    var occ = '';
+    if (opt('occ') && pLabel[i] && /^"/.test(line)) {
+      var same = '"' + pLabel[i] + '"', hits = 0;
+      body.querySelectorAll('.s-key').forEach(function (k) {
+        if (k.textContent === same) { k.classList.add('occ'); hits++; }
+      });
+      if (hits > 1) occ = (hits - 1) + ' more "' + pLabel[i] + '"';
+    }
+    crumbShow(parts.length ? parts : ['(root)'], parts.join('.'),
+              { line: i + 1, value: value, occ: occ, jump: steps });
   }
   views.pretty.addEventListener('click', function (e) {
     var row = e.target.closest ? e.target.closest('.pbody > .pl') : null;
@@ -1399,6 +1543,184 @@
     var parts = raw.replace(/\[(\d+)\]/g, '.$1').replace(/^\$\.?/, '').split('.').filter(Boolean);
     crumbShow(parts.length ? parts : ['(root)'], raw);
   });
+
+  /* ---------- the input side: guides and the line the cursor is on (DISC-649 / point 5) ---------- */
+  var inback = $('inback'), inBackN = -1, inBackCur = -1;
+  function caretLine() {
+    var at = input.selectionStart;
+    if (at === null || at === undefined) return 0;
+    var upto = input.value.slice(0, at);
+    return upto.split('\n').length;            // 1-based
+  }
+  function inBackDraw() {
+    var lines = input.value.split('\n');
+    if (lines.length > 4000) { inback.innerHTML = ''; inBackN = -1; return; }   // stay quick on a huge paste
+    var cur = caretLine();
+    if (lines.length === inBackN && cur === inBackCur) return;
+    inBackN = lines.length; inBackCur = cur;
+    var ind = indentOpt(), unit = ind === '\t' ? 1 : (ind || 2), html = [];
+    for (var i = 0; i < lines.length; i++) {
+      var L = lines[i], t = L.replace(/^[ \t]+/, '');
+      var ws = L.length - t.length;
+      var d = ind === '\t' ? ws : Math.round(ws / unit);
+      html.push('<span class="r' + (i + 1 === cur ? ' cur' : '') + '">' +
+                '<span class="g" style="--d:' + d + '"></span></span>');
+    }
+    inback.innerHTML = html.join('');
+    inback.style.setProperty('--step', (ind === '\t' ? 2 : (ind || 2)) + 'ch');
+    inback.scrollTop = input.scrollTop;
+    inback.scrollLeft = input.scrollLeft;
+    var g = gutter.children;
+    for (var k = 0; k < g.length; k++) g[k].classList.toggle('cur', k + 1 === cur);
+  }
+  input.addEventListener('scroll', function () {
+    inback.scrollTop = input.scrollTop;
+    inback.scrollLeft = input.scrollLeft;
+  });
+  ['click', 'keyup', 'select', 'focus'].forEach(function (ev) {
+    input.addEventListener(ev, function () { inBackDraw(); });
+  });
+
+  /* ---------- the View options (DISC-649) ---------- */
+  var OPT = {
+    wrap:  { key: 'jsonbench.wrap.v1',  def: true  },
+    map:   { key: 'jsonbench.map.v1',   def: true  },
+    occ:   { key: 'jsonbench.occ.v1',   def: true  },
+    fold:  { key: 'jsonbench.fold.v1',  def: false },
+    path:  { key: 'jsonbench.path.v1',  def: false }
+  };
+  function opt(n) { return $('opt-' + n).checked; }
+  Object.keys(OPT).forEach(function (n) {
+    var v = load(OPT[n].key);
+    $('opt-' + n).checked = v === null ? OPT[n].def : v === '1';
+  });
+  function applyView() {
+    document.body.classList.toggle('no-wrap', !opt('wrap'));
+    var wrap = views.pretty.querySelector('.pcode');
+    if (wrap) wrap.classList.toggle('wrap', opt('wrap'));
+    foldPaint();
+    mapPaint();
+    if (pCur >= 0) markLine(pCur); else crumbClear();
+  }
+  Object.keys(OPT).forEach(function (n) {
+    $('opt-' + n).addEventListener('change', function () {
+      store(OPT[n].key, $('opt-' + n).checked ? '1' : '0');
+      if (n === 'fold' && !opt('fold')) folded = {};
+      applyView();
+      note($('opt-' + n).checked ? 'On: ' + n : 'Off: ' + n);
+    });
+  });
+  $('btn-view').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var pop = $('viewpop');
+    pop.hidden = !pop.hidden;
+    $('btn-view').setAttribute('aria-expanded', pop.hidden ? 'false' : 'true');
+  });
+  document.addEventListener('click', function (e) {
+    var pop = $('viewpop');
+    if (!pop.hidden && !pop.contains(e.target) && e.target !== $('btn-view')) pop.hidden = true;
+  });
+
+  /* ---------- folding, when it is switched on (DISC-649 / point 1) ---------- */
+  var folded = {};
+  function foldPaint() {
+    var wrap = views.pretty.querySelector('.pcode');
+    if (!wrap) return;
+    var rows = wrap.querySelector('.pbody').children, i, r;
+    wrap.classList.toggle('foldable', opt('fold'));
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      r.style.display = '';
+      var note = r.querySelector('.foldnote');
+      if (note) note.remove();
+      var f = r.querySelector('.fold');
+      if (f) f.textContent = opt('fold') && pClose[i] !== undefined ? (folded[i] ? '▸' : '▾') : '';
+    }
+    if (!opt('fold')) return;
+    for (i = 0; i < rows.length; i++) {
+      if (!folded[i] || pClose[i] === undefined) continue;
+      var shut = pClose[i], n = shut - i;
+      var tag = document.createElement('span');
+      tag.className = 'foldnote';
+      tag.textContent = '⋯ ' + n + (n === 1 ? ' line' : ' lines');
+      var name = blockName(i);
+      if (name) tag.textContent += ' — ' + name;
+      rows[i].querySelector('.lc').appendChild(tag);
+      for (var k = i + 1; k <= shut && k < rows.length; k++) rows[k].style.display = 'none';
+      i = shut;                                   // skip what is already hidden
+    }
+  }
+  function blockName(i) {                          // something recognisable to show on a folded row
+    var shut = pClose[i] === undefined ? i : pClose[i];
+    var want = [/"(?:schemeName|amcName|name|title)"\s*:\s*"([^"]{1,46})/,
+                /"(?:schemeCode|folio|reqId|loanId|id)"\s*:\s*"([^"]{1,46})/];
+    for (var w = 0; w < want.length; w++) {
+      for (var k = i + 1; k <= shut && k < i + 30; k++) {
+        var m = (pLines[k] || '').match(want[w]);
+        if (m) return m[1];
+      }
+    }
+    return '';
+  }
+  views.pretty.addEventListener('click', function (e) {
+    var f = e.target.closest ? e.target.closest('.fold') : null;
+    if (!f || !opt('fold')) return;
+    e.stopPropagation();
+    var row = f.parentNode, i = [].indexOf.call(row.parentNode.children, row);
+    if (pClose[i] === undefined) return;
+    if (folded[i]) delete folded[i]; else folded[i] = 1;
+    foldPaint();
+    mapPaint();
+  }, true);
+
+  /* ---------- the minimap (DISC-649 / point 7) ---------- */
+  function mapPaint() {
+    var host = views.pretty.querySelector('.mmap');
+    var on = opt('map') && state.view === 'pretty' && pLines.length > 1;
+    if (!on) { if (host) host.remove(); views.pretty.style.paddingRight = ''; return; }
+    if (!host) {
+      host = document.createElement('div');
+      host.className = 'mmap';
+      host.innerHTML = '<div class="mbars"></div><div class="mwin"></div>';
+      views.pretty.appendChild(host);
+      host.addEventListener('mousedown', function (e) { mapJump(e); mapDrag = true; });
+      document.addEventListener('mousemove', function (e) { if (mapDrag) mapJump(e); });
+      document.addEventListener('mouseup', function () { mapDrag = false; });
+    }
+    views.pretty.style.paddingRight = '82px';
+    var bars = host.querySelector('.mbars');
+    if (bars.dataset.n !== String(pLines.length)) {
+      bars.dataset.n = String(pLines.length);
+      var max = Math.min(pLines.length, 1800), step = pLines.length / max, h = [];
+      for (var k = 0; k < max; k++) {
+        var L = pLines[Math.floor(k * step)] || '';
+        var t = L.replace(/^\s+/, '');
+        var w = Math.max(6, Math.min(100, t.length * 1.5));
+        var cls = /^"/.test(t) ? 'k' : (/^[}\]]/.test(t) ? 'b' : 'o');
+        h.push('<i class="' + cls + '" style="width:' + w + '%"></i>');
+      }
+      bars.innerHTML = h.join('');
+    }
+    mapWin();
+  }
+  function mapWin() {
+    var host = views.pretty.querySelector('.mmap');
+    if (!host) return;
+    var el = views.pretty, H = host.clientHeight;
+    var frac = el.clientHeight / Math.max(1, el.scrollHeight);
+    var win = host.querySelector('.mwin');
+    win.style.height = Math.max(18, frac * H) + 'px';
+    win.style.top = (el.scrollTop / Math.max(1, el.scrollHeight)) * H + 'px';
+  }
+  var mapDrag = false;
+  function mapJump(e) {
+    var host = views.pretty.querySelector('.mmap');
+    if (!host) return;
+    var r = host.getBoundingClientRect();
+    var at = (e.clientY - r.top) / r.height;
+    var el = views.pretty;
+    el.scrollTop = Math.max(0, at * el.scrollHeight - el.clientHeight / 2);
+  }
 
   /* ---------- download the output as a note (DISC-642) ---------- */
   function stamp() {
