@@ -157,7 +157,8 @@
     while (at >= 0 && guard++ < 40) { chain.unshift(at); at = fParent[at]; }
     while (chain.length > 6) chain.shift();
     chain = chain.filter(function (n, k) { return n * lineH < top + k * lineH; });
-    if (!chain.length) { bar.hidden = true; bar.innerHTML = ''; return; }
+    if (!chain.length) { bar.hidden = true; bar.innerHTML = ''; bar.dataset.key = ''; return; }
+    bar.style.top = ((scroller || pane).scrollTop) + 'px';
     var key = chain.join(',');
     if (bar.dataset.key !== key) {
       bar.dataset.key = key;

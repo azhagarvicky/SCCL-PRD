@@ -249,32 +249,13 @@
     background-size: calc(var(--d) * var(--step)) 100%;
     background-repeat: no-repeat;
   }
+  .pcode { position: relative; }
   .psticky {
-    position: sticky; top: 0; z-index: 3; background: var(--surface);
+    position: absolute; left: 0; right: 0; top: 0; z-index: 3; background: var(--surface);
     border-bottom: 1px solid var(--line); box-shadow: 0 4px 10px rgba(0,0,0,.22);
   }
   .psticky .ln { background: var(--surface); }
   .pbody { padding-bottom: 40vh; }
-
-  /* the input side, treated like an editor (DISC-649 / point 5) */
-  .inwrap { position: relative; min-width: 0; min-height: 0; display: grid; }
-  .inback {
-    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-    font-family: var(--font-mono); font-size: 13px; line-height: 1.55;
-    padding: 10px 12px; white-space: pre; color: transparent;
-    --step: 2ch; --guide: color-mix(in srgb, var(--line) 85%, transparent);
-  }
-  .inback .r { display: block; height: 1.55em; }
-  .inback .r.cur { background: color-mix(in srgb, var(--text) 9%, transparent); }
-  .inback .g {
-    display: block; height: 100%;
-    background-image: repeating-linear-gradient(to right,
-      var(--guide) 0 1px, transparent 1px var(--step));
-    background-size: calc(var(--d) * var(--step)) 100%;
-    background-repeat: no-repeat;
-  }
-  #input { background: transparent; position: relative; z-index: 1; }
-  .gutter span.cur { color: var(--text); background: color-mix(in srgb, var(--text) 9%, transparent); }
 
   /* folding, wrap, minimap, same-key marks (DISC-649) */
   .pcode .fold {
@@ -368,8 +349,6 @@
 
   /* editor */
   .editor { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
-  .editor > .inback { grid-column: 2; grid-row: 1; }
-  .editor > #input { grid-column: 2; grid-row: 1; }
   .gutter {
     overflow: hidden;
     padding: 10px 8px 10px 10px;
@@ -575,7 +554,6 @@
       </div>
       <div class="editor">
         <div class="gutter" id="gutter" aria-hidden="true"><span>1</span></div>
-        <div class="inback" id="inback" aria-hidden="true"></div>
         <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"
           placeholder='Paste JSON here, drop a .json file on this pane, or load the sample.&#10;&#10;{ "ok": true }'></textarea>
       </div>
@@ -1103,7 +1081,8 @@
     while (chain.length > 6) chain.shift();                 // keep the header shallow
     // a parent is only worth pinning while its own line has scrolled out of sight
     chain = chain.filter(function (n, k) { return n * lineH < top + k * lineH; });
-    if (!chain.length) { bar.hidden = true; bar.textContent = ''; return; }
+    if (!chain.length) { bar.hidden = true; bar.textContent = ''; bar.dataset.key = ''; return; }
+    bar.style.top = views.pretty.scrollTop + 'px';
     var key = chain.join(',');
     if (bar.dataset.key !== key) {
       bar.dataset.key = key;
@@ -1211,7 +1190,6 @@
     gutterLines = n; gutterErr = e;
     var out = '';
     for (var i = 1; i <= n; i++) out += '<span' + (i === e ? ' class="err"' : '') + '>' + i + '</span>';
-    inBackDraw();
     gutter.innerHTML = out;
     gutter.scrollTop = input.scrollTop;
   }
@@ -1542,43 +1520,6 @@
     var raw = node.dataset.path || '';
     var parts = raw.replace(/\[(\d+)\]/g, '.$1').replace(/^\$\.?/, '').split('.').filter(Boolean);
     crumbShow(parts.length ? parts : ['(root)'], raw);
-  });
-
-  /* ---------- the input side: guides and the line the cursor is on (DISC-649 / point 5) ---------- */
-  var inback = $('inback'), inBackN = -1, inBackCur = -1;
-  function caretLine() {
-    var at = input.selectionStart;
-    if (at === null || at === undefined) return 0;
-    var upto = input.value.slice(0, at);
-    return upto.split('\n').length;            // 1-based
-  }
-  function inBackDraw() {
-    var lines = input.value.split('\n');
-    if (lines.length > 4000) { inback.innerHTML = ''; inBackN = -1; return; }   // stay quick on a huge paste
-    var cur = caretLine();
-    if (lines.length === inBackN && cur === inBackCur) return;
-    inBackN = lines.length; inBackCur = cur;
-    var ind = indentOpt(), unit = ind === '\t' ? 1 : (ind || 2), html = [];
-    for (var i = 0; i < lines.length; i++) {
-      var L = lines[i], t = L.replace(/^[ \t]+/, '');
-      var ws = L.length - t.length;
-      var d = ind === '\t' ? ws : Math.round(ws / unit);
-      html.push('<span class="r' + (i + 1 === cur ? ' cur' : '') + '">' +
-                '<span class="g" style="--d:' + d + '"></span></span>');
-    }
-    inback.innerHTML = html.join('');
-    inback.style.setProperty('--step', (ind === '\t' ? 2 : (ind || 2)) + 'ch');
-    inback.scrollTop = input.scrollTop;
-    inback.scrollLeft = input.scrollLeft;
-    var g = gutter.children;
-    for (var k = 0; k < g.length; k++) g[k].classList.toggle('cur', k + 1 === cur);
-  }
-  input.addEventListener('scroll', function () {
-    inback.scrollTop = input.scrollTop;
-    inback.scrollLeft = input.scrollLeft;
-  });
-  ['click', 'keyup', 'select', 'focus'].forEach(function (ev) {
-    input.addEventListener(ev, function () { inBackDraw(); });
   });
 
   /* ---------- the View options (DISC-649) ---------- */
