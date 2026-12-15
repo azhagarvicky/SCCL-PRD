@@ -36,6 +36,21 @@ length and keep two different values different, so the log still reads like the 
 # Each entry: see the docstring above. Everything but `stage`, `name`, `desc` and `log` is optional.
 API_LOG = [
     dict(
+        stage='Fetch MF Portfolio',
+        name='CAS document \u2013 decrypted response',
+        provider='MF Central',
+        trigger='Customer completes the MF Central OTP and the portfolio is pulled',
+        desc='The customer\u2019s consolidated account statement as MF Central returns it, decrypted by '
+             'LOS. One block per AMC, each with its schemes: NAV and NAV date, scheme type and asset type, '
+             'closing balance, lienEligibleUnits, current market value, folio, ISIN, demat flag and the '
+             'RTA. This is what the journey reads to build the fund list \u2013 a scheme with a zero '
+             'closing balance is a closed holding and is not shown.',
+        identifier='Decrypted response for getting cas document of',
+        status='Success',
+        log_file='mf-central-cas-document.log',
+        masked=True,
+    ),
+    dict(
         stage='MF Pledge',
         name='Validate Lien \u2013 request',
         provider='MF Central',
