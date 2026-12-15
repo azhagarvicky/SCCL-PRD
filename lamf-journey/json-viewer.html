@@ -223,6 +223,7 @@
   /* formatted view: line numbers, indent guides, sticky parents (DISC-646) */
   .pcode {
     --step: 2ch; --guide: color-mix(in srgb, var(--line) 85%, transparent);
+    --aguide: color-mix(in srgb, var(--text) 72%, transparent);
     font-family: var(--font-mono); font-size: 13px; line-height: 1.55; min-width: max-content;
   }
   .pcode .pl { display: flex; align-items: flex-start; white-space: pre; }
@@ -258,6 +259,13 @@
   .crumb-path b { color: var(--accent); font-weight: 600; }
   .crumb-path i { font-style: normal; color: var(--muted); padding: 0 3px; }
   .pcode .pl { cursor: pointer; }
+  .pcode .pl.act .lc {           /* the guide of the block you are in, lit up end to end */
+    background-image: linear-gradient(var(--aguide), var(--aguide)),
+      repeating-linear-gradient(to right, var(--guide) 0 1px, transparent 1px var(--step));
+    background-size: 1.5px 100%, calc(var(--d) * var(--step)) 100%;
+    background-position: calc(var(--a) * var(--step)) 0, 0 0;
+    background-repeat: no-repeat, no-repeat;
+  }
   .pcode .pl.cur { background: color-mix(in srgb, var(--text) 10%, transparent); }
   .pcode .pl.cur .ln { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); opacity: 1; }
   .pcode .pl.anc { background: color-mix(in srgb, var(--accent) 9%, transparent); }
@@ -938,19 +946,23 @@
   /* ---------- views ---------- */
   /* The formatted view is built line by line (DISC-646) so it can carry line numbers, indent
      guides and a sticky header of the parent lines, the way an editor does. */
-  var pLines = [], pParent = [], pDepth = [], pLabel = [], pCur = -1;
+  var pLines = [], pParent = [], pDepth = [], pLabel = [], pClose = [], pCur = -1;
   function renderPretty(value) {
     var ind = indentOpt();
     var json = JSON.stringify(ordered(value), null, ind);
     var lines = json.split('\n');
     var unit = ind === '\t' ? 1 : (ind || 2);          // characters per level in the text
     var stepCh = ind === '\t' ? 2 : (ind || 2);        // how wide one level looks on screen
-    pLines = lines; pParent = []; pDepth = []; pLabel = [];
+    pLines = lines; pParent = []; pDepth = []; pLabel = []; pClose = [];
     var stack = [], frames = [], html = [], i, L, t, ws, d, m, label;
     for (i = 0; i < lines.length; i++) {
       L = lines[i];
       t = L.replace(/^[ \t]+/, '');
-      if (/^[}\]]/.test(t)) { stack.pop(); frames.pop(); }
+      if (/^[}\]]/.test(t)) {
+        var opened = stack.pop();
+        if (opened !== undefined) pClose[opened] = i;    // the block this line closes
+        frames.pop();
+      }
       pParent[i] = stack.length ? stack[stack.length - 1] : -1;
       m = t.match(/^"((?:[^"\\]|\\.)*)"\s*:/);
       if (m) label = m[1];
@@ -1324,7 +1336,9 @@
   function crumbClear() {
     $('crumb').hidden = true;
     pCur = -1;
-    views.pretty.querySelectorAll('.pl.cur, .pl.anc').forEach(function (e) { e.classList.remove('cur', 'anc'); });
+    views.pretty.querySelectorAll('.pl.cur, .pl.anc, .pl.act').forEach(function (e) {
+      e.classList.remove('cur', 'anc', 'act');
+    });
     views.tree.querySelectorAll('.node.cur').forEach(function (e) { e.classList.remove('cur'); });
   }
   $('crumb-x').addEventListener('click', crumbClear);
@@ -1337,12 +1351,23 @@
     pCur = i;
     var wrap = views.pretty.querySelector('.pcode');
     if (!wrap) return;
-    wrap.querySelectorAll('.pl.cur, .pl.anc').forEach(function (e) { e.classList.remove('cur', 'anc'); });
+    wrap.querySelectorAll('.pl.cur, .pl.anc, .pl.act').forEach(function (e) {
+      e.classList.remove('cur', 'anc', 'act');
+    });
     var body = wrap.querySelector('.pbody'), rows = body.children;
     var chain = [], at = pParent[i], guard = 0;
     while (at >= 0 && guard++ < 40) { chain.unshift(at); at = pParent[at]; }
     chain.forEach(function (n) { if (rows[n]) rows[n].classList.add('anc'); });
     if (rows[i]) rows[i].classList.add('cur');
+    var open = pParent[i];                                  // the guide of the block it sits in
+    if (open >= 0) {
+      var shut = pClose[open] === undefined ? pLines.length - 1 : pClose[open];
+      for (var n = open; n <= shut; n++) {
+        if (!rows[n]) continue;
+        rows[n].classList.add('act');
+        rows[n].style.setProperty('--a', pDepth[open]);
+      }
+    }
     var sticky = wrap.querySelector('.psticky');
     if (sticky) sticky.querySelectorAll('.pl').forEach(function (e) { e.classList.add('anc'); });
     var parts = chain.concat([i]).map(function (n) { return pLabel[n]; }).filter(function (t) { return t !== ''; });
