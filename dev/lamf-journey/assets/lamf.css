@@ -2475,7 +2475,8 @@ input.njb-point, .njb-point input { border-color: var(--yellow) !important; }
   background-size: 1.5px 100%, calc(var(--d) * var(--step)) 100%;
   background-position: calc(var(--a) * var(--step)) 0, 0 0;
   background-repeat: no-repeat, no-repeat; }
-.api-pretty .fsticky { position: sticky; top: 0; z-index: 3; background: #fff;
+.api-body { position: relative; }
+.api-pretty .fsticky { position: absolute; left: 0; right: 0; top: 0; z-index: 3; background: #fff;
   border-bottom: 1px solid #dde4ec; box-shadow: 0 4px 10px rgba(0,0,0,.08); }
 .api-pretty .fbody { padding-bottom: 32vh; }
 .fcrumb { display: flex; align-items: center; gap: 8px; padding: 7px 18px; background: #1b2b4b;
