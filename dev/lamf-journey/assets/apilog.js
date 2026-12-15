@@ -131,6 +131,9 @@
       '<div class="api-modal" role="dialog" aria-label="API log">'
       + '<header><div><b>' + esc(a.name) + '</b><em>' + esc(a.stage)
       + (a.provider ? ' · ' + esc(a.provider) : '') + (a.trigger ? ' · ' + esc(a.trigger) : '') + '</em></div>'
+      + (a.status ? '<span class="api-mst api-mst-' + (({ 'request sent': 'req', success: 'ok',
+          completed: 'ok', pending: 'wait', failed: 'bad', error: 'bad' })[String(a.status).toLowerCase()]
+          || 'plain') + '">' + esc(a.status) + '</span>' : '')
       + (a.masked ? '<span class="api-masked" title="Real response with the PAN, mobile number and folio numbers replaced">masked</span>' : '')
       + '<button type="button" class="api-x" aria-label="Close">×</button></header>'
       + '<div class="api-tabs" role="tablist">'

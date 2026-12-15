@@ -2,7 +2,8 @@
 
 One row per API call or event in the LOS journey. The columns are the owner's (14-12-2026):
 
-    Sl. No · Page / Stage · API / Event · Provider · Trigger Point · Description · Log Identifier · Log
+    Sl. No · Page / Stage · API / Event · Provider · Trigger Point · Description · Log Identifier ·
+    Status · Log
 
 "View log" opens the log in a reader with a tree, a formatted and a raw view – a raw log line is
 unreadable, and these responses carry JSON inside JSON, which the reader unwraps.
@@ -17,6 +18,8 @@ ADDING A CALL – append to API_LOG, keep it in journey order, then rebuild:
       trigger    = 'Lien status check',         # what makes the call happen
       desc       = 'Fetches scheme-wise lien marking results from RTAs',
       identifier = 'Lien status response:',     # the marker to grep for in the log file
+      status     = 'Completed',                 # what the call came back with – Request sent, Success,
+                                                # Pending, Completed, Failed (anything else shows plain)
       log_file   = 'mf-central-lien-status.log' # tools/api-logs/<file>, the log exactly as it is written
       # or, for a short one:  log = {...}  – a dict, a list, or a raw string
     )
@@ -41,6 +44,7 @@ API_LOG = [
              'placed \u2013 one block per AMC with folio, ISIN, scheme code and the units to be lien marked. '
              'rtaName, lienRefNo and itemNo are still null; MF Central fills them in its response.',
         identifier='JSON Request:',
+        status='Request sent',
         log_file='mf-central-validate-lien-request.log',
         masked=True,
     ),
@@ -53,6 +57,7 @@ API_LOG = [
              'pledge, and splits the schemes into success, pending and errors with the RTA (CAMS / KFIN) '
              'that will mark each one.',
         identifier='Decrypted response:',
+        status='Success',
         log_file='mf-central-validate-lien-decrypted.log',
         masked=True,
     ),
@@ -64,6 +69,7 @@ API_LOG = [
         desc='The same payload written again under the service identifier, which is the line to grep for '
              'when tracing one pledge. This is what LOS uses to build the submit request.',
         identifier='Validate Lien response:',
+        status='Success',
         log_file='mf-central-validate-lien-response.log',
         masked=True,
     ),
@@ -75,6 +81,7 @@ API_LOG = [
         desc='The actual lien marking request. Now each AMC block carries its RTA and lien reference number '
              '(CAMS and KFIN get separate references), so the RTAs can mark the units against the folio.',
         identifier='JSON Request:',
+        status='Request sent',
         log_file='mf-central-submit-lien-request.log',
         masked=True,
     ),
@@ -87,6 +94,7 @@ API_LOG = [
              'has already marked its four schemes under success; the remaining fifteen schemes sit under '
              'pending with their reqId per RTA.',
         identifier='Decrypted response:',
+        status='Pending',
         log_file='mf-central-lien-status-pending-decrypted.log',
         masked=True,
     ),
@@ -98,6 +106,7 @@ API_LOG = [
         desc='The same pending payload under the Lien status response identifier \u2013 the line the journey '
              'polls on. While status is PENDING the LOS keeps the application waiting and polls again.',
         identifier='Lien status response:',
+        status='Pending',
         log_file='mf-central-lien-status-pending.log',
         masked=True,
     ),
@@ -110,6 +119,7 @@ API_LOG = [
              'transaction id. errors is null here, so nothing was rejected \u2013 the schemes are only waiting '
              'on their RTAs.',
         identifier='[LoanCollateralService] Lien marking status for loan',
+        status='Pending',
         log_file='los-lien-marking-status.log',
         masked=True,
     ),
@@ -122,6 +132,7 @@ API_LOG = [
              'the pledge; each AMC comes back under success or under errors, with a row per scheme and '
              'folio, so a pledge can be part marked and part rejected.',
         identifier='Lien status response:',
+        status='Completed',
         log_file='mf-central-lien-status-completed.log',
         masked=True,
     ),
@@ -139,6 +150,12 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         if a.get('masked'):
             masked += 1
         cell = lambda k: html.escape(a.get(k, '') or '')
+        def chip(v):
+            if not v:
+                return ''
+            kind = {'request sent': 'req', 'success': 'ok', 'completed': 'ok',
+                    'pending': 'wait', 'failed': 'bad', 'error': 'bad'}.get(v.strip().lower(), 'plain')
+            return '<span class="api-chip api-chip-%s">%s</span>' % (kind, html.escape(v))
         rows.append(
             '<tr>'
             '<td class="api-n">%d</td>'
@@ -148,13 +165,16 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
             '<td class="api-trig">%s</td>'
             '<td class="api-desc">%s</td>'
             '<td class="api-id"><code>%s</code>%s</td>'
+            '<td class="api-st">%s</td>'
             '<td class="api-act"><button type="button" class="api-btn" data-i="%d">View log</button></td>'
             '</tr>' % (i, cell('stage'), cell('name'), cell('provider'), cell('trigger'), cell('desc'),
                        cell('identifier'),
                        '<span class="api-sample">masked</span>' if a.get('masked') else '',
+                       chip(a.get('status', '')),
                        i - 1))
         data.append({'stage': a['stage'], 'name': a['name'], 'provider': a.get('provider', ''),
                      'trigger': a.get('trigger', ''), 'identifier': a.get('identifier', ''),
+                     'status': a.get('status', ''),
                      'masked': bool(a.get('masked')), 'log': log})
 
     note = ('<p class="api-note"><b>Customer details in these logs are masked.</b> %d of %d logs are real '
@@ -174,7 +194,7 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         + note +
         '<div class="api-tablewrap"><table class="api-table">'
         '<thead><tr><th>Sl. No</th><th>Page / Stage</th><th>API / Event</th><th>Provider</th>'
-        '<th>Trigger Point</th><th>Description</th><th>Log Identifier</th><th>Log</th></tr></thead>'
+        '<th>Trigger Point</th><th>Description</th><th>Log Identifier</th><th>Status</th><th>Log</th></tr></thead>'
         '<tbody>' + ''.join(rows) + '</tbody></table></div>'
         '</main>'
         '<script>window.API_LOG = ' + json.dumps(data) + ';</script>'

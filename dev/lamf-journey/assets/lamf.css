@@ -2393,3 +2393,20 @@ input.njb-point, .njb-point input { border-color: var(--yellow) !important; }
   .api-table tr { padding: 10px 4px; border-bottom: 1px solid #eee; }
   .api-table td { border: 0; padding: 3px 12px; } .api-act { text-align: left; padding-top: 8px !important; }
 }
+
+/* LOS API log – Status column (DISC-639) */
+.api-table th:nth-child(8), .api-table td.api-st { white-space: nowrap; }
+.api-chip, .api-mst { display: inline-block; padding: 2px 10px; border-radius: 10px;
+  font-size: 12px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.api-chip-ok, .api-mst-ok { background: #E3F6E8; color: #1C6B32; }
+.api-chip-wait, .api-mst-wait { background: #FFF1D6; color: #8A5A00; }
+.api-chip-bad, .api-mst-bad { background: #FDE4E4; color: #9A1C1C; }
+.api-chip-req, .api-mst-req { background: #E6EEFB; color: #1C4C9A; }
+.api-chip-plain, .api-mst-plain { background: #EDEFF2; color: #44505E; }
+.api-mst { margin-left: auto; }
+.api-mst-ok { background: #1d4a2a; color: #9fe6b4; }
+.api-mst-wait { background: #4a3c12; color: #ffd978; }
+.api-mst-bad { background: #4d1f1f; color: #ffb3b3; }
+.api-mst-req { background: #1e3356; color: #a8c8ff; }
+.api-mst-plain { background: #333a44; color: #cfd6de; }
+.api-modal header .api-masked { margin-left: 8px; }
