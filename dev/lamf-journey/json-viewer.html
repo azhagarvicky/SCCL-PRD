@@ -91,6 +91,7 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }   /* display:flex on .crumb would beat the attribute */
   html, body { height: 100%; margin: 0; }
   body {
     background: var(--bg);
@@ -176,13 +177,13 @@
   /* panes */
   .panes {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);   /* input 40%, output 60% (DISC-647) */
     gap: 10px;
     min-height: 0;
   }
   .pane {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);   /* the wide code must not stretch the pane head */
     min-height: 0;
     background: var(--surface);
@@ -243,6 +244,26 @@
   }
   .psticky .ln { background: var(--surface); }
   .pbody { padding-bottom: 40vh; }
+
+  /* click a line: highlight it, its parents, and show the path in words (DISC-647) */
+  .crumb {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    padding: 6px 10px; border-bottom: 1px solid var(--line-soft); background: var(--surface-2);
+  }
+  .crumb-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .crumb-path {
+    flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap;
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--text);
+  }
+  .crumb-path b { color: var(--accent); font-weight: 600; }
+  .crumb-path i { font-style: normal; color: var(--muted); padding: 0 3px; }
+  .pcode .pl { cursor: pointer; }
+  .pcode .pl.cur { background: color-mix(in srgb, var(--text) 10%, transparent); }
+  .pcode .pl.cur .ln { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); opacity: 1; }
+  .pcode .pl.anc { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+  .pcode .pl.anc .ln { background: transparent; color: var(--accent); opacity: .9; }
+  .psticky .pl.anc { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .node.cur > .row { background: color-mix(in srgb, var(--text) 10%, transparent); border-radius: 4px; }
 
   /* find in output (DISC-642) */
   .find { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
@@ -476,6 +497,12 @@
         </div>
         <button class="mini" id="btn-expand">Expand all</button>
         <button class="mini" id="btn-collapse">Collapse</button>
+      </div>
+      <div class="crumb" id="crumb" hidden>
+        <span class="crumb-lbl">Selected</span>
+        <span class="crumb-path" id="crumb-path"></span>
+        <button type="button" class="mini" id="crumb-copy">Copy path</button>
+        <button type="button" class="mini" id="crumb-x" aria-label="Clear">×</button>
       </div>
       <div class="views">
         <div class="view on" id="view-tree" role="tabpanel" aria-labelledby="tab-tree"></div>
@@ -775,6 +802,7 @@
     var branch = (t === 'object' || t === 'array');
     var node = document.createElement('div');
     node.className = 'node';
+    node.dataset.path = path;
 
     var row = document.createElement('div');
     row.className = 'row';
@@ -910,20 +938,28 @@
   /* ---------- views ---------- */
   /* The formatted view is built line by line (DISC-646) so it can carry line numbers, indent
      guides and a sticky header of the parent lines, the way an editor does. */
-  var pLines = [], pParent = [], pDepth = [];
+  var pLines = [], pParent = [], pDepth = [], pLabel = [], pCur = -1;
   function renderPretty(value) {
     var ind = indentOpt();
     var json = JSON.stringify(ordered(value), null, ind);
     var lines = json.split('\n');
     var unit = ind === '\t' ? 1 : (ind || 2);          // characters per level in the text
     var stepCh = ind === '\t' ? 2 : (ind || 2);        // how wide one level looks on screen
-    pLines = lines; pParent = []; pDepth = [];
-    var stack = [], html = [], i, L, t, ws, d;
+    pLines = lines; pParent = []; pDepth = []; pLabel = [];
+    var stack = [], frames = [], html = [], i, L, t, ws, d, m, label;
     for (i = 0; i < lines.length; i++) {
       L = lines[i];
       t = L.replace(/^[ \t]+/, '');
-      if (/^[}\]]/.test(t)) stack.pop();
+      if (/^[}\]]/.test(t)) { stack.pop(); frames.pop(); }
       pParent[i] = stack.length ? stack[stack.length - 1] : -1;
+      m = t.match(/^"((?:[^"\\]|\\.)*)"\s*:/);
+      if (m) label = m[1];
+      else if (frames.length && frames[frames.length - 1].arr && !/^[}\]]/.test(t))
+        label = String(frames[frames.length - 1].n++);
+      else label = '';
+      pLabel[i] = label;
+      if (/\{$/.test(t)) frames.push({ arr: false, n: 0 });
+      else if (/\[$/.test(t)) frames.push({ arr: true, n: 0 });
       if (/[{\[]$/.test(t)) stack.push(i);
       ws = L.length - t.length;
       d = ind === '\t' ? ws : Math.round(ws / unit);
@@ -960,7 +996,7 @@
     if (bar.dataset.key !== key) {
       bar.dataset.key = key;
       bar.innerHTML = chain.map(function (n) {
-        return '<div class="pl" style="--d:' + pDepth[n] + '"><span class="ln">' + (n + 1) +
+        return '<div class="pl' + (pCur >= 0 ? ' anc' : '') + '" style="--d:' + pDepth[n] + '"><span class="ln">' + (n + 1) +
                '</span><span class="lc">' + highlight(pLines[n]) + '</span></div>';
       }).join('');
     }
@@ -1138,6 +1174,7 @@
     renderPretty(disp);
     renderMin(disp);
     renderStats(disp, state.raw, state.ms);
+    if (typeof crumbClear === 'function') crumbClear();
     $('st-nodes').textContent = state.nodes.toLocaleString();
     $('st-depth').textContent = String(state.depth);
     $('st-unwrap').textContent = n
@@ -1272,6 +1309,70 @@
     store(KEY_THEME, next);
     paintTheme(next);
     note(next === 'dark' ? 'Dark theme' : 'Light theme');
+  });
+
+  /* ---------- click a line: highlight it and show where it sits (DISC-647) ---------- */
+  var crumbPath = '';
+  function crumbShow(parts, raw) {
+    crumbPath = raw || parts.join('.');
+    if (!parts.length) { $('crumb').hidden = true; return; }
+    $('crumb-path').innerHTML = parts.map(function (t, k) {
+      return (k ? '<i>›</i>' : '') + (k === parts.length - 1 ? '<b>' + esc(t) + '</b>' : esc(t));
+    }).join('');
+    $('crumb').hidden = false;
+  }
+  function crumbClear() {
+    $('crumb').hidden = true;
+    pCur = -1;
+    views.pretty.querySelectorAll('.pl.cur, .pl.anc').forEach(function (e) { e.classList.remove('cur', 'anc'); });
+    views.tree.querySelectorAll('.node.cur').forEach(function (e) { e.classList.remove('cur'); });
+  }
+  $('crumb-x').addEventListener('click', crumbClear);
+  $('crumb-copy').addEventListener('click', function () {
+    if (crumbPath) copyText(crumbPath, 'Copied ' + crumbPath);
+  });
+
+  /* the formatted view */
+  function markLine(i) {
+    pCur = i;
+    var wrap = views.pretty.querySelector('.pcode');
+    if (!wrap) return;
+    wrap.querySelectorAll('.pl.cur, .pl.anc').forEach(function (e) { e.classList.remove('cur', 'anc'); });
+    var body = wrap.querySelector('.pbody'), rows = body.children;
+    var chain = [], at = pParent[i], guard = 0;
+    while (at >= 0 && guard++ < 40) { chain.unshift(at); at = pParent[at]; }
+    chain.forEach(function (n) { if (rows[n]) rows[n].classList.add('anc'); });
+    if (rows[i]) rows[i].classList.add('cur');
+    var sticky = wrap.querySelector('.psticky');
+    if (sticky) sticky.querySelectorAll('.pl').forEach(function (e) { e.classList.add('anc'); });
+    var parts = chain.concat([i]).map(function (n) { return pLabel[n]; }).filter(function (t) { return t !== ''; });
+    crumbShow(parts.length ? parts : ['(root)'], parts.join('.'));
+  }
+  views.pretty.addEventListener('click', function (e) {
+    var row = e.target.closest ? e.target.closest('.pbody > .pl') : null;
+    if (!row) {
+      var top = e.target.closest ? e.target.closest('.psticky > .pl') : null;   // a pinned parent jumps to it
+      if (top) {
+        var n = parseInt(top.querySelector('.ln').textContent, 10) - 1;
+        var h = (views.pretty.querySelector('.pbody > .pl') || {}).offsetHeight || 20;
+        views.pretty.scrollTop = Math.max(0, n * h - 4);
+        markLine(n);
+      }
+      return;
+    }
+    markLine([].indexOf.call(row.parentNode.children, row));
+  });
+
+  /* the tree view */
+  views.tree.addEventListener('click', function (e) {
+    var row = e.target.closest ? e.target.closest('.row') : null;
+    if (!row || e.target.closest('.copypath') || e.target.closest('.str-more')) return;
+    var node = row.parentNode;
+    views.tree.querySelectorAll('.node.cur').forEach(function (x) { x.classList.remove('cur'); });
+    node.classList.add('cur');
+    var raw = node.dataset.path || '';
+    var parts = raw.replace(/\[(\d+)\]/g, '.$1').replace(/^\$\.?/, '').split('.').filter(Boolean);
+    crumbShow(parts.length ? parts : ['(root)'], raw);
   });
 
   /* ---------- download the output as a note (DISC-642) ---------- */
