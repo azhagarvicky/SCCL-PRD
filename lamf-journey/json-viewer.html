@@ -183,6 +183,7 @@
   .pane {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);   /* the wide code must not stretch the pane head */
     min-height: 0;
     background: var(--surface);
     border: 1px solid var(--line);
@@ -217,6 +218,31 @@
     background: var(--surface-2); border: 1px solid var(--line); color: var(--muted);
   }
   .theme-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  /* formatted view: line numbers, indent guides, sticky parents (DISC-646) */
+  .pcode {
+    --step: 2ch; --guide: color-mix(in srgb, var(--line) 85%, transparent);
+    font-family: var(--font-mono); font-size: 13px; line-height: 1.55; min-width: max-content;
+  }
+  .pcode .pl { display: flex; align-items: flex-start; white-space: pre; }
+  .pcode .ln {
+    flex: 0 0 auto; width: 5.5ch; padding: 0 1.2ch 0 0.6ch; text-align: right;
+    color: var(--s-null); opacity: .7; user-select: none; position: sticky; left: 0;
+    background: var(--surface);
+  }
+  .pcode .lc {
+    flex: 1 1 auto; padding-right: 14px;
+    background-image: repeating-linear-gradient(to right,
+      var(--guide) 0 1px, transparent 1px var(--step));
+    background-size: calc(var(--d) * var(--step)) 100%;
+    background-repeat: no-repeat;
+  }
+  .psticky {
+    position: sticky; top: 0; z-index: 3; background: var(--surface);
+    border-bottom: 1px solid var(--line); box-shadow: 0 4px 10px rgba(0,0,0,.22);
+  }
+  .psticky .ln { background: var(--surface); }
+  .pbody { padding-bottom: 40vh; }
 
   /* find in output (DISC-642) */
   .find { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
@@ -268,7 +294,7 @@
   #input::placeholder { color: var(--s-punct); }
 
   /* output */
-  .views { min-height: 0; position: relative; }
+  .views { min-height: 0; min-width: 0; position: relative; }
   .view { display: none; height: 100%; overflow: auto; }
   .view.on { display: block; }
   pre.code {
@@ -882,14 +908,68 @@
   }
 
   /* ---------- views ---------- */
+  /* The formatted view is built line by line (DISC-646) so it can carry line numbers, indent
+     guides and a sticky header of the parent lines, the way an editor does. */
+  var pLines = [], pParent = [], pDepth = [];
   function renderPretty(value) {
-    var json = JSON.stringify(ordered(value), null, indentOpt());
-    var pre = document.createElement('pre');
-    pre.className = 'code';
-    pre.innerHTML = highlight(json);
+    var ind = indentOpt();
+    var json = JSON.stringify(ordered(value), null, ind);
+    var lines = json.split('\n');
+    var unit = ind === '\t' ? 1 : (ind || 2);          // characters per level in the text
+    var stepCh = ind === '\t' ? 2 : (ind || 2);        // how wide one level looks on screen
+    pLines = lines; pParent = []; pDepth = [];
+    var stack = [], html = [], i, L, t, ws, d;
+    for (i = 0; i < lines.length; i++) {
+      L = lines[i];
+      t = L.replace(/^[ \t]+/, '');
+      if (/^[}\]]/.test(t)) stack.pop();
+      pParent[i] = stack.length ? stack[stack.length - 1] : -1;
+      if (/[{\[]$/.test(t)) stack.push(i);
+      ws = L.length - t.length;
+      d = ind === '\t' ? ws : Math.round(ws / unit);
+      pDepth[i] = d;
+      html.push('<div class="pl" style="--d:' + d + '"><span class="ln">' + (i + 1) +
+                '</span><span class="lc">' + highlight(L) + '</span></div>');
+    }
+    var wrap = document.createElement('div');
+    wrap.className = 'pcode';
+    wrap.style.setProperty('--step', stepCh + 'ch');
+    wrap.innerHTML = '<div class="psticky" hidden></div><div class="pbody">' + html.join('') + '</div>';
     views.pretty.textContent = '';
-    views.pretty.appendChild(pre);
+    views.pretty.appendChild(wrap);
+    stickyDraw();
   }
+
+  /* the parent lines of whatever is at the top, pinned like VS Code's sticky scroll */
+  function stickyDraw() {
+    var wrap = views.pretty.querySelector('.pcode');
+    if (!wrap) return;
+    var bar = wrap.querySelector('.psticky'), body = wrap.querySelector('.pbody');
+    var first = body.firstElementChild;
+    if (!first) { bar.hidden = true; return; }
+    var lineH = first.getBoundingClientRect().height || 20;
+    var top = views.pretty.scrollTop;
+    var chain = [], i = Math.min(pLines.length - 1, Math.floor(top / lineH)), guard = 0;
+    var at = pParent[i];
+    while (at >= 0 && guard++ < 40) { chain.unshift(at); at = pParent[at]; }
+    while (chain.length > 6) chain.shift();                 // keep the header shallow
+    // a parent is only worth pinning while its own line has scrolled out of sight
+    chain = chain.filter(function (n, k) { return n * lineH < top + k * lineH; });
+    if (!chain.length) { bar.hidden = true; bar.textContent = ''; return; }
+    var key = chain.join(',');
+    if (bar.dataset.key !== key) {
+      bar.dataset.key = key;
+      bar.innerHTML = chain.map(function (n) {
+        return '<div class="pl" style="--d:' + pDepth[n] + '"><span class="ln">' + (n + 1) +
+               '</span><span class="lc">' + highlight(pLines[n]) + '</span></div>';
+      }).join('');
+    }
+    bar.hidden = false;
+  }
+  views.pretty.addEventListener('scroll', function () {
+    if (stickyDraw._t) return;
+    stickyDraw._t = requestAnimationFrame(function () { stickyDraw._t = 0; stickyDraw(); });
+  });
   function renderMin(value) {
     var json = JSON.stringify(ordered(value));
     var pre = document.createElement('pre');
@@ -1233,6 +1313,12 @@
       acceptNode: function (n) {
         if (!n.nodeValue || n.nodeValue.toLowerCase().indexOf(low) < 0) return NodeFilter.FILTER_REJECT;
         if (n.parentNode && n.parentNode.nodeName === 'MARK') return NodeFilter.FILTER_REJECT;
+        var up = n.parentNode;                      // not the line numbers, not the sticky header
+        while (up && up !== root) {
+          if (up.classList && (up.classList.contains('ln') || up.classList.contains('psticky')))
+            return NodeFilter.FILTER_REJECT;
+          up = up.parentNode;
+        }
         return NodeFilter.FILTER_ACCEPT;
       }
     });
