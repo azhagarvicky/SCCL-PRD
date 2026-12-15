@@ -212,6 +212,20 @@
     padding: 3px 8px; font-size: 12px; color: var(--muted);
   }
 
+  /* find in output (DISC-642) */
+  .find { display: inline-flex; align-items: center; gap: 4px; }
+  .find input {
+    font: inherit; font-size: 12px; font-family: var(--font-ui);
+    color: var(--text); background: var(--surface); border: 1px solid var(--line);
+    border-radius: 5px; padding: 3px 8px; width: 150px; min-width: 90px;
+  }
+  .find input::placeholder { color: var(--muted); }
+  .find input:focus { border-color: var(--accent); outline: none; }
+  .find-n { font-size: 11px; color: var(--muted); min-width: 52px; text-align: right; white-space: nowrap; }
+  .find-n.none { color: var(--bad); }
+  mark.hit { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+  mark.hit.on { background: #f2b705; color: #1b1300; }
+
   /* editor */
   .editor { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
   .gutter {
@@ -394,6 +408,7 @@
     <button id="btn-clear">Clear</button>
     <span class="spacer"></span>
     <button id="btn-copy">Copy output</button>
+    <button id="btn-download" title="Save what is shown as a .txt note on this computer">Download note</button>
   </div>
 
   <div class="panes">
@@ -417,6 +432,13 @@
         <button class="tab" role="tab" id="tab-min" aria-selected="false" aria-controls="view-min">Minified</button>
         <button class="tab" role="tab" id="tab-stats" aria-selected="false" aria-controls="view-stats">Stats</button>
         <span class="spacer"></span>
+        <div class="find">
+          <input type="search" id="find" placeholder="Search…" spellcheck="false"
+                 autocomplete="off" aria-label="Search the output">
+          <span class="find-n" id="find-n"></span>
+          <button class="mini" id="find-prev" title="Previous match (Shift+Enter)" disabled>↑</button>
+          <button class="mini" id="find-next" title="Next match (Enter)" disabled>↓</button>
+        </div>
         <button class="mini" id="btn-expand">Expand all</button>
         <button class="mini" id="btn-collapse">Collapse</button>
       </div>
@@ -1031,6 +1053,7 @@
     $('st-depth').textContent = String(state.depth);
     $('st-unwrap').textContent = n
       ? n.toLocaleString() + (n === 1 ? ' nested JSON string expanded' : ' nested JSON strings expanded') : '';
+    if (typeof runFind === 'function' && $('find').value) runFind(true);
   }
 
   var timer = null;
@@ -1051,6 +1074,7 @@
     $('btn-expand').disabled = !treeOnly;
     $('btn-collapse').disabled = !treeOnly;
     store(KEY_TAB, name);
+    if (typeof runFind === 'function' && $('find').value) runFind(false);
   }
   Object.keys(tabs).forEach(function (k) {
     tabs[k].addEventListener('click', function () { setView(k); });
@@ -1147,6 +1171,117 @@
     span.textContent = full.replace(/\n/g, '\u21b5 ').replace(/\t/g, '\u2192 ') + '"';
     b.parentNode.replaceChild(span, b);
   });
+  /* ---------- download the output as a note (DISC-642) ---------- */
+  function stamp() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+  $('btn-download').addEventListener('click', function () {
+    var out = currentOutput();
+    if (out === null) { note('Nothing valid to save yet — fix the error first.'); return; }
+    var name = 'log-note-' + state.view + '-' + stamp() + '.txt';
+    try {
+      var blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      note('Saved as ' + name);
+    } catch (e) { note('This browser would not save the file.'); }
+  });
+
+  /* ---------- find in the output (DISC-642) ---------- */
+  var hits = [], hitAt = -1;
+  function clearHits() {
+    Object.keys(views).forEach(function (k) {
+      var v = views[k];
+      v.querySelectorAll('mark.hit').forEach(function (m) {
+        var t = document.createTextNode(m.textContent);
+        m.parentNode.replaceChild(t, m);
+      });
+      v.normalize();
+    });
+    hits = []; hitAt = -1;
+  }
+  function markIn(root, needle) {
+    var low = needle.toLowerCase();
+    var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue || n.nodeValue.toLowerCase().indexOf(low) < 0) return NodeFilter.FILTER_REJECT;
+        if (n.parentNode && n.parentNode.nodeName === 'MARK') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var targets = [], n;
+    while ((n = walk.nextNode())) targets.push(n);
+    targets.forEach(function (node) {
+      var text = node.nodeValue, frag = document.createDocumentFragment(), i = 0, at;
+      while ((at = text.toLowerCase().indexOf(low, i)) >= 0) {
+        if (at > i) frag.appendChild(document.createTextNode(text.slice(i, at)));
+        var m = document.createElement('mark');
+        m.className = 'hit';
+        m.textContent = text.substr(at, needle.length);
+        frag.appendChild(m);
+        hits.push(m);
+        i = at + needle.length;
+      }
+      if (i < text.length) frag.appendChild(document.createTextNode(text.slice(i)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+  function showHit(i) {
+    if (!hits.length) return;
+    hits.forEach(function (m) { m.classList.remove('on'); });
+    hitAt = (i + hits.length) % hits.length;
+    var m = hits[hitAt];
+    m.classList.add('on');
+    var up = m.parentNode;                                   // open every branch above it
+    while (up && up !== document.body) {
+      if (up.classList && up.classList.contains('kids') && up.hidden) {
+        var owner = up.parentNode;
+        if (owner && owner._toggle) owner._toggle(true);
+      }
+      up = up.parentNode;
+    }
+    m.scrollIntoView({ block: 'center', inline: 'nearest' });
+    $('find-n').textContent = (hitAt + 1) + ' of ' + hits.length;
+  }
+  function runFind(keepAt) {
+    var q = $('find').value;
+    var was = hitAt;
+    clearHits();
+    var box = $('find-n');
+    box.classList.remove('none');
+    if (!q) {
+      box.textContent = '';
+      $('find-prev').disabled = $('find-next').disabled = true;
+      return;
+    }
+    if (state.view === 'tree') setAll(true);                 // a collapsed branch hides its matches
+    markIn(views[state.view], q);
+    $('find-prev').disabled = $('find-next').disabled = !hits.length;
+    if (!hits.length) {
+      box.textContent = 'no match';
+      box.classList.add('none');
+      return;
+    }
+    showHit(keepAt && was >= 0 ? Math.min(was, hits.length - 1) : 0);
+  }
+  var findTimer = null;
+  $('find').addEventListener('input', function () {
+    clearTimeout(findTimer);
+    findTimer = setTimeout(function () { runFind(false); }, 160);
+  });
+  $('find').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!hits.length) { runFind(false); return; }
+    showHit(hitAt + (e.shiftKey ? -1 : 1));
+  });
+  $('find-next').addEventListener('click', function () { showHit(hitAt + 1); });
+  $('find-prev').addEventListener('click', function () { showHit(hitAt - 1); });
+
   $('btn-expand').addEventListener('click', function () { setAll(true); });
   $('btn-collapse').addEventListener('click', function () { setAll(false); });
   $('btn-goto').addEventListener('click', function () {
