@@ -65,6 +65,34 @@ API_LOG = [
     ),
 ]
 
+# The owner's reading order for the lien journey (DISC-643): which log line marks each step.
+# "Log lines in order" on the page opens this. Keep it in sync with API_LOG.
+LOG_GUIDE = [
+    ('CAS Fetching', [
+        ('MF Portfolio Fetching',
+         'in.quicklend.service.MFCentralService - Decrypted response for getting cas document of '
+         '2612150719paLIOI1W :'),
+    ]),
+    ('Lien Status Checking \u2013 before lien marking', [
+        ('Validate Lien Status Request',
+         'in.loanvista.narya.service.MFCentralService - JSON Request:'),
+        ('Validate Lien Status Response',
+         'in.loanvista.narya.service.MFCentralService - Validate Lien response:'),
+    ]),
+    ('Lien Marking', [
+        ('Lien Marking Request',
+         'in.loanvista.narya.service.MFCentralService - JSON Request:'),
+        ('Lien Marking Response',
+         'in.loanvista.narya.service.MFCentralService - Lien status response:'),
+    ]),
+    ('After Lien Marked', [
+        ('Lien Marked Status',
+         'in.loanvista.narya.service.LoanCollateralService - [LoanCollateralService] Lien marking '
+         'status for loan SCCLMF20261000102 and transaction id 4xIo8E4bTYZI :'),
+    ]),
+]
+
+
 def build(ROOT, LOGO, CONTACT, html, json, os):
     """Writes los-api.html. Called from build_pages.py, which passes the helpers it already has."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -110,6 +138,24 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
             'log while no customer\u2019s details sit in the repository.</p>'
             % (masked, len(API_LOG))) if masked else ''
 
+    gsec = []
+    for gi, (title, items) in enumerate(LOG_GUIDE, 1):
+        lis = ''.join(
+            '<li><span class="gd-step">%s</span><code>%s</code></li>' % (html.escape(lbl), html.escape(line))
+            for lbl, line in items)
+        gsec.append('<section class="gd-grp"><h3><span>%d</span>%s</h3><ol>%s</ol></section>'
+                    % (gi, html.escape(title), lis))
+    guide = (
+        '<div class="overlay api-ov" id="api-guide" hidden>'
+        '<div class="api-modal gd-modal" role="dialog" aria-modal="true" aria-label="Log lines in order">'
+        '<header><div><b>Log lines in order</b>'
+        '<em>Which line to look for in the server log at each step of the lien journey</em></div>'
+        '<button type="button" class="api-x" id="api-guide-x" aria-label="Close">\u00d7</button></header>'
+        '<div class="gd-body">' + ''.join(gsec) +
+        '<p class="gd-foot">The loan account number and the CAS reference above are from one masked '
+        'sample run \u2013 in a live log they are that application\u2019s own.</p>'
+        '</div></div></div>')
+
     body = (
         '<header class="home-top">' + LOGO.format(home='index.html') + '</header>'
         '<main class="api-wrap">'
@@ -119,13 +165,23 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         '<b>View log</b> opens the log with a tree, a formatted and a raw view \u2013 a log line that carries '
         'JSON inside a string is unwrapped so the values can be read.</p>'
         + note +
+        '<p class="api-cta"><button type="button" class="api-guidebtn" id="api-guide-btn">Log lines in order \u2192</button><span>What to search for in the server log at each step, from the CAS fetch to the marked lien.</span></p>'
         '<div class="api-tablewrap"><table class="api-table">'
         '<thead><tr><th>Sl. No</th><th>Page / Stage</th><th>API / Event</th><th>Provider</th>'
         '<th>Trigger Point</th><th>Description</th><th>Log Identifier</th><th>Status</th><th>Log</th></tr></thead>'
         '<tbody>' + ''.join(rows) + '</tbody></table></div>'
         '</main>'
+        + guide +
         '<script>window.API_LOG = ' + json.dumps(data) + ';</script>'
         '<script src="assets/apilog.js"></script>'
+        '<script>(function(){var g=document.getElementById("api-guide");'
+        'var open=function(){g.hidden=false;document.body.style.overflow="hidden";};'
+        'var shut=function(){g.hidden=true;document.body.style.overflow="";};'
+        'document.getElementById("api-guide-btn").addEventListener("click",open);'
+        'document.getElementById("api-guide-x").addEventListener("click",shut);'
+        'g.addEventListener("click",function(e){if(e.target===g)shut();});'
+        'document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!g.hidden)shut();});'
+        '})();</script>'
     )
 
     page = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
