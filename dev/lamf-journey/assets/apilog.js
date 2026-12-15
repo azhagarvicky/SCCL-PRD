@@ -116,6 +116,94 @@
   var ov = null;
   function close() { if (ov) { ov.remove(); ov = null; document.body.classList.remove('modal-open'); } }
 
+
+  /* The Formatted pane is built line by line (DISC-649), so it carries line numbers, indent guides,
+     a pinned header of the parent lines and a Selected bar - the same reading aids as json-viewer. */
+  var fLines = [], fParent = [], fDepth = [], fLabel = [], fCur = -1;
+  function prettyBlock(text) {
+    var lines = text.split('\n');
+    fLines = lines; fParent = []; fDepth = []; fLabel = [];
+    var stack = [], frames = [], html = [], i, L, t, ws, d, m, label;
+    for (i = 0; i < lines.length; i++) {
+      L = lines[i];
+      t = L.replace(/^[ \t]+/, '');
+      if (/^[}\]]/.test(t)) { stack.pop(); frames.pop(); }
+      fParent[i] = stack.length ? stack[stack.length - 1] : -1;
+      m = t.match(/^"((?:[^"\\]|\\.)*)"\s*:/);
+      if (m) label = m[1];
+      else if (frames.length && frames[frames.length - 1].arr && !/^[}\]]/.test(t))
+        label = String(frames[frames.length - 1].n++);
+      else label = '';
+      fLabel[i] = label;
+      if (/\{$/.test(t)) frames.push({ arr: false, n: 0 });
+      else if (/\[$/.test(t)) frames.push({ arr: true, n: 0 });
+      if (/[{\[]$/.test(t)) stack.push(i);
+      ws = L.length - t.length;
+      d = Math.round(ws / 2);
+      fDepth[i] = d;
+      html.push('<div class="fl" style="--d:' + d + '"><span class="fn">' + (i + 1) +
+                '</span><span class="fc">' + colour(L) + '</span></div>');
+    }
+    return '<div class="fsticky" hidden></div><div class="fbody">' + html.join('') + '</div>';
+  }
+  function fStick(pane, scroller) {
+    var bar = pane.querySelector('.fsticky'), body = pane.querySelector('.fbody');
+    if (!bar || !body || !body.firstElementChild) return;
+    var lineH = body.firstElementChild.getBoundingClientRect().height || 20;
+    var head = pane.previousElementSibling && pane.previousElementSibling.classList.contains('api-head')
+      ? pane.previousElementSibling.offsetHeight : 0;
+    var top = Math.max(0, (scroller || pane).scrollTop - head);
+    var chain = [], at = fParent[Math.min(fLines.length - 1, Math.floor(top / lineH))], guard = 0;
+    while (at >= 0 && guard++ < 40) { chain.unshift(at); at = fParent[at]; }
+    while (chain.length > 6) chain.shift();
+    chain = chain.filter(function (n, k) { return n * lineH < top + k * lineH; });
+    if (!chain.length) { bar.hidden = true; bar.innerHTML = ''; return; }
+    var key = chain.join(',');
+    if (bar.dataset.key !== key) {
+      bar.dataset.key = key;
+      bar.innerHTML = chain.map(function (n) {
+        return '<div class="fl anc" style="--d:' + fDepth[n] + '"><span class="fn">' + (n + 1) +
+               '</span><span class="fc">' + colour(fLines[n]) + '</span></div>';
+      }).join('');
+    }
+    bar.hidden = false;
+  }
+  function fPick(pane, i, crumb) {
+    fCur = i;
+    var body = pane.querySelector('.fbody'), rows = body.children;
+    body.querySelectorAll('.fl.cur, .fl.anc, .fl.act').forEach(function (e) {
+      e.classList.remove('cur', 'anc', 'act');
+    });
+    var chain = [], at = fParent[i], guard = 0;
+    while (at >= 0 && guard++ < 40) { chain.unshift(at); at = fParent[at]; }
+    chain.forEach(function (n) { if (rows[n]) rows[n].classList.add('anc'); });
+    if (rows[i]) rows[i].classList.add('cur');
+    var open = fParent[i];
+    if (open >= 0) {
+      var shut = fLines.length - 1, dep = fDepth[open];
+      for (var k = open + 1; k < fLines.length; k++) {
+        if (fDepth[k] <= dep) { shut = k; break; }
+      }
+      for (var n2 = open; n2 <= shut; n2++) {
+        if (!rows[n2]) continue;
+        rows[n2].classList.add('act');
+        rows[n2].style.setProperty('--a', dep);
+      }
+    }
+    var parts = chain.concat([i]).map(function (n) { return fLabel[n]; })
+      .filter(function (t) { return t !== ''; });
+    var line = (fLines[i] || '').replace(/^\s+/, '');
+    var vm = line.match(/^"(?:[^"\\]|\\.)*"\s*:\s*(.+?),?\s*$/);
+    var val = vm ? vm[1] : '';
+    if (val === '{' || val === '[') val = '';
+    crumb.innerHTML = '<span class="fcr-ln">Ln ' + (i + 1) + '</span>'
+      + (parts.length ? parts.map(function (t, k) {
+          return (k ? '<i>›</i>' : '') + (k === parts.length - 1 ? '<b>' + esc(t) + '</b>' : esc(t));
+        }).join('') : '<b>(root)</b>')
+      + (val ? '<span class="fcr-val"><em>=</em>' + esc(val) + '</span>' : '');
+    crumb.hidden = false;
+  }
+
   function open(i) {
     var a = LOGS[i]; if (!a) return;
     close();
@@ -145,10 +233,11 @@
       + '<button type="button" class="api-copy">Copy</button>'
       + '<a class="api-open" href="json-viewer.html" title="Loads this log into the full JSON / log viewer, replacing whatever draft is open there">Open in viewer ↗</a>'
       + '</div>'
+      + '<div class="fcrumb" hidden></div>'
       + '<div class="api-body">'
       + (sp.head ? '<p class="api-head">' + esc(sp.head) + '</p>' : '')
       + '<div class="api-view on" data-v="tree">' + tree(full, null, false, true) + '</div>'
-      + '<pre class="api-view api-code" data-v="pretty">' + colour(pretty) + '</pre>'
+      + '<div class="api-view api-code api-pretty" data-v="pretty">' + prettyBlock(pretty) + '</div>'
       + '<pre class="api-view api-code" data-v="raw">' + esc(raw) + '</pre>'
       + '</div></div>';
     document.body.appendChild(ov);
@@ -161,7 +250,26 @@
         views.forEach(function (v) { v.classList.toggle('on', v.dataset.v === b.dataset.v); });
       };
     });
-    ov.querySelector('.api-x').onclick = close;
+    var fpane = ov.querySelector('.api-pretty'), fcrumb = ov.querySelector('.fcrumb');
+    var fscroll = ov.querySelector('.api-body');
+    if (fpane) {
+      fscroll.addEventListener('scroll', function () {
+        if (fpane._t) return;
+        fpane._t = requestAnimationFrame(function () { fpane._t = 0; fStick(fpane, fscroll); });
+      });
+      fpane.addEventListener('click', function (e) {
+        var row = e.target.closest ? e.target.closest('.fbody > .fl') : null;
+        if (!row) return;
+        fPick(fpane, [].indexOf.call(row.parentNode.children, row), fcrumb);
+      });
+    }
+    ov.querySelectorAll('.api-tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        fcrumb.hidden = b.dataset.v !== 'pretty' || fCur < 0;
+        if (b.dataset.v === 'pretty' && fpane) fStick(fpane, fscroll);
+      });
+    });
+        ov.querySelector('.api-x').onclick = close;
     ov.onclick = function (e) { if (e.target === ov) close(); };
     ov.querySelector('.api-copy').onclick = function (e) {
       var which = ov.querySelector('.api-tab.on').dataset.v;
