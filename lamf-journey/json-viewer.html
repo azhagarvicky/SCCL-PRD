@@ -212,12 +212,19 @@
     padding: 3px 8px; font-size: 12px; color: var(--muted);
   }
 
+  .theme-btn {
+    font-size: 12px; padding: 4px 11px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--line); color: var(--muted);
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--text); }
+
   /* find in output (DISC-642) */
-  .find { display: inline-flex; align-items: center; gap: 4px; }
+  .find { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+  .pane-head .mini { white-space: nowrap; flex: 0 0 auto; }
   .find input {
     font: inherit; font-size: 12px; font-family: var(--font-ui);
     color: var(--text); background: var(--surface); border: 1px solid var(--line);
-    border-radius: 5px; padding: 3px 8px; width: 150px; min-width: 90px;
+    border-radius: 5px; padding: 3px 8px; width: 140px; min-width: 70px; flex: 0 1 auto;
   }
   .find input::placeholder { color: var(--muted); }
   .find input:focus { border-color: var(--accent); outline: none; }
@@ -378,6 +385,7 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
+<script>(function(){try{var t=localStorage.getItem("jsonbench.theme.v1")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
 <body>
 <div class="app">
   <header>
@@ -385,6 +393,7 @@
     <p>Parses as you type, and points at the character that broke it.</p>
     <span class="spacer"></span>
     <p><a class="home-link" href="index.html">← LAMF prototype</a></p>
+    <p><button type="button" class="theme-btn" id="theme" title="Switch between the dark and the light theme" aria-label="Theme">◑ Dark</button></p>
     <p><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to format</p>
   </header>
 
@@ -1171,6 +1180,20 @@
     span.textContent = full.replace(/\n/g, '\u21b5 ').replace(/\t/g, '\u2192 ') + '"';
     b.parentNode.replaceChild(span, b);
   });
+  /* ---------- dark / light, dark by default (DISC-645) ---------- */
+  var KEY_THEME = 'jsonbench.theme.v1';
+  function paintTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    $('theme').textContent = t === 'dark' ? '\u25d1 Dark' : '\u25d0 Light';
+  }
+  paintTheme(load(KEY_THEME) || 'dark');
+  $('theme').addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    store(KEY_THEME, next);
+    paintTheme(next);
+    note(next === 'dark' ? 'Dark theme' : 'Light theme');
+  });
+
   /* ---------- download the output as a note (DISC-642) ---------- */
   function stamp() {
     var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
