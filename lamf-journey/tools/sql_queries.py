@@ -29,9 +29,12 @@ QUERIES = [
         when='Run every morning',
         desc='The whole daily MIS in one query: lodgement and sanction, disbursement and '
              'withdrawals (first vs subsequent), charges and deductions, average ticket size, '
-             'collections (manual repayment and auto interest), the current portfolio position and '
-             'portfolio LTV – 44 metrics, each across Today, FTD, MTD, FYTD, Till Date and '
-             'Current Position, for the overall business and for every LSP.',
+             'collections (manual repayment and auto interest), the current portfolio position '
+             'and portfolio LTV – 44 metrics, each across Today, FTD, MTD, FYTD, Till Date '
+             'and Current Position. It reports three ways: OVERALL BUSINESS (everything), ACTUAL '
+             'CUSTOMER BUSINESS (Internal Test and unresolved mappings taken out), and then LSP '
+             'by LSP. The five internal test LANs, and any loan with a blank or NULL client name, '
+             'fall under Internal Test.',
         file='lamf_daily_mis.sql',
     ),
 ]
