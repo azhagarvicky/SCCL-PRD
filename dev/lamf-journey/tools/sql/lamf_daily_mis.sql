@@ -1,4 +1,7 @@
 /* LAMF DAILY MIS - MySQL 8+ / Nexus
+   Internal Test: five specified LANs and blank/NULL client names.
+   Actual Customer Business excludes Internal Test and unresolved mappings.
+   Overall Business includes all channels.
    FTD = yesterday; MTD and FYTD include today.
    First withdrawal inferred by date and deductions; no transaction ID available.
    LMS fee allocation is estimated, not transaction-level fee evidence.
@@ -7,7 +10,15 @@
    Output formatted as text for display. CURDATE uses database session timezone.
 */
 
-WITH periods AS (
+WITH internal_test_lans AS (
+    SELECT 'SCCLMF20260900010' AS lan
+    UNION ALL SELECT 'SCCLMF20260900011'
+    UNION ALL SELECT 'SCCLMF20260900013'
+    UNION ALL SELECT 'SCCLMF20260900001'
+    UNION ALL SELECT 'SCCLMF20261000036'
+),
+
+periods AS (
 
     SELECT
         'Today' AS period,
@@ -65,10 +76,12 @@ loan_master_raw AS (
         loan_status,
 
         CASE
+            WHEN loannumber IN (SELECT lan FROM internal_test_lans)
+            THEN 'Internal Test'
             WHEN client_name IS NULL
                 OR TRIM(client_name) = ''
                 OR LOWER(TRIM(client_name)) = 'null'
-            THEN 'Unmapped Client'
+            THEN 'Internal Test'
             ELSE TRIM(client_name)
         END AS client,
 
@@ -197,7 +210,9 @@ disbursement_data AS (
         d.disbursed_on,
         d.withdrawal_number,
 
-        COALESCE(m.client, 'Unmapped Client')
+        CASE WHEN d.loan_id IN (SELECT lan FROM internal_test_lans)
+             THEN 'Internal Test'
+             ELSE COALESCE(m.client, 'Unmatched Loan ID') END
             AS client,
 
         d.amount - d.net_amount
@@ -251,7 +266,9 @@ collection_data AS (
         r.`date`,
         r.type,
 
-        COALESCE(m.client, 'Unmapped Client')
+        CASE WHEN r.Loan_id IN (SELECT lan FROM internal_test_lans)
+             THEN 'Internal Test'
+             ELSE COALESCE(m.client, 'Unmatched Loan ID') END
             AS client
 
     FROM
@@ -293,6 +310,9 @@ report_groups AS (
     SELECT
         1,
         'OVERALL BUSINESS'
+
+    UNION ALL
+    SELECT 2, 'ACTUAL CUSTOMER BUSINESS'
 ),
 
 report_base AS (
@@ -335,7 +355,8 @@ loan_summary AS (
 
         AND (
             b.is_overall = 1
-            OR l.mapped_client = b.report_group
+            OR (b.is_overall = 2 AND l.mapped_client NOT IN ('Internal Test', 'Unmatched Loan ID', 'Conflicting Client Mapping'))
+            OR (b.is_overall = 0 AND l.mapped_client = b.report_group)
         )
 
     GROUP BY
@@ -419,7 +440,8 @@ disbursement_summary AS (
 
         AND (
             b.is_overall = 1
-            OR d.client = b.report_group
+            OR (b.is_overall = 2 AND d.client NOT IN ('Internal Test', 'Unmatched Loan ID', 'Conflicting Client Mapping'))
+            OR (b.is_overall = 0 AND d.client = b.report_group)
         )
 
     GROUP BY
@@ -477,7 +499,8 @@ collection_summary AS (
 
         AND (
             b.is_overall = 1
-            OR r.client = b.report_group
+            OR (b.is_overall = 2 AND r.client NOT IN ('Internal Test', 'Unmatched Loan ID', 'Conflicting Client Mapping'))
+            OR (b.is_overall = 0 AND r.client = b.report_group)
         )
 
     GROUP BY
@@ -550,7 +573,8 @@ portfolio_summary AS (
 
         ON (
             g.is_overall = 1
-            OR l.mapped_client = g.report_group
+            OR (g.is_overall = 2 AND l.mapped_client NOT IN ('Internal Test', 'Unmatched Loan ID', 'Conflicting Client Mapping'))
+            OR (g.is_overall = 0 AND l.mapped_client = g.report_group)
         )
 
     GROUP BY
@@ -1197,10 +1221,12 @@ ORDER BY
 
     CASE
         WHEN is_overall = 1 THEN 0
-        WHEN UPPER(report_group) = 'SCCL LOS' THEN 1
-        WHEN report_group = 'Unmapped Client' THEN 4
-        WHEN report_group = 'Conflicting Client Mapping' THEN 5
-        ELSE 2
+        WHEN is_overall = 2 THEN 1
+        WHEN UPPER(report_group) = 'SCCL LOS' THEN 2
+        WHEN report_group = 'Internal Test' THEN 4
+        WHEN report_group = 'Unmatched Loan ID' THEN 5
+        WHEN report_group = 'Conflicting Client Mapping' THEN 6
+        ELSE 3
     END,
 
     report_group,
