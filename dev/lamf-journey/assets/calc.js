@@ -130,7 +130,8 @@
     out.innerHTML = `
       <div class="calc-res">
         <div class="calc-chips"><span>${inp.product}</span><span>${inp.type}</span><span>${inp.rate}% p.a.${inp.leap ? ' · leap year 366' : ''}</span>
-          <span>${inp.tenure} months</span><span>${fmtD(inp.start)} → ${fmtD(end)}</span><span>${rows.length} dues · 5th of every month</span></div>
+          <span>${inp.tenure} months</span><span>${fmtD(inp.start)} → ${fmtD(end)}</span><span>${rows.length} dues · 5th of every month</span>
+          <button type="button" class="calc-pdf" title="Save the whole schedule as a PDF – ready to share">Download PDF</button></div>
         <div class="calc-kpis">
           ${tile('tot', 'Total due', money(totDue), `Principal ${money(sum('principal'))} · Interest ${money(sum('interest'))}`)}
           ${tile('ok', 'Due collected', money(amt(done)), `${done.length} of ${rows.length} dues · as on ${fmtD(asOn)}`)}
@@ -154,12 +155,258 @@
       <p class="calc-note">Interest = ROUND(ROI / ${inp.leap ? '365 or 366' : '365'}, 6) × Principal × Days – daily rate ${(Math.round(inp.rate / 100 / 365 * 1e6) / 1e6).toFixed(6)}${inp.leap ? ` (366 days in a leap year: ${(Math.round(inp.rate / 100 / 366 * 1e6) / 1e6).toFixed(6)})` : ' (leap-year calculation off: 365 days in every year)'}; Principal is the outstanding withdrawal balance.
       Outstanding Principal is the principal on the due date, before that due is paid. “Split ▸” opens the interest of a due part by part (principal × daily rate × days) when a withdrawal, a repayment or a 365 / 366 change falls inside it.
       Due collected assumes every due on or before the As on Date was paid on its due date.${inp.type !== 'EMI' ? ' Balloon / Interest Only: interest every month, the principal on the loan end date.' : ''}</p>`;
+    out._pdf = { inp, rows, end, asOn, done, todo, next, totDue, pct, wTot, rTot,
+                 principal: sum('principal'), interest: sum('interest'), days: sum('days'),
+                 collected: amt(done), pending: amt(todo), pOut: pOut };
     const toggle = (no, open) => { out.querySelectorAll(`tr.seg[data-of="${no}"]`).forEach((r) => { r.hidden = !open; });
       const b = out.querySelector(`.calc-tg[data-row="${no}"]`); if (b) { b.setAttribute('aria-expanded', open); b.textContent = open ? 'Split ▾' : 'Split ▸'; } };
     out.onclick = (e) => {
       const b = e.target.closest('.calc-tg'); if (b) toggle(b.dataset.row, b.getAttribute('aria-expanded') !== 'true');
       const a = e.target.closest('[data-all]'); if (a) rows.filter((x) => x.split).forEach((x) => toggle(x.no, a.dataset.all === '1'));
+      const pd = e.target.closest('.calc-pdf'); if (pd) savePDF(out, pd);
     };
+  }
+
+  /* Download PDF (DISC-659): the whole schedule as a file one can send on.
+     Written by hand, with no library and nothing fetched from a CDN, so it works on any network and
+     the page stays light. Helvetica is one of the fonts every PDF reader carries, so nothing is
+     embedded; amounts are written as "Rs." because the rupee sign is not in that font's encoding. */
+  const PT = { w: 842, h: 595, m: 34 };                      // A4 landscape, in points
+  const WIN = { '\u2013': '-', '\u2014': '-', '\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"',
+                '\u00b7': '-', '\u2192': '->', '\u20b9': 'Rs.', '\u2713': 'v' };
+  const pdfText = (t) => String(t == null ? '' : t)
+    .replace(/[\u2013\u2014\u2018\u2019\u201c\u201d\u00b7\u2192\u20b9\u2713]/g, (c) => WIN[c])
+    .replace(/[^\x20-\x7e]/g, '')
+    .replace(/([\\()])/g, '\\$1');
+  const rs = (v) => 'Rs. ' + (Math.round(v * 100) / 100).toLocaleString('en-IN',
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  /* Helvetica advance widths (1/1000 em) for the printable ASCII range, so text can be measured
+     and right-aligned without a library. */
+  const HW = ('278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 '
+    + '556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 '
+    + '556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 '
+    + '500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 '
+    + '500 334 260 334 584').split(' ').map(Number);
+  const BW = ('278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 '
+    + '556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 '
+    + '611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 '
+    + '556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 '
+    + '500 389 280 389 584').split(' ').map(Number);
+  const textW = (t, size, bold) => {
+    const tab = bold ? BW : HW; let w = 0;
+    const str = String(t == null ? '' : t)
+      .replace(/[\u2013\u2014\u2018\u2019\u201c\u201d\u00b7\u2192\u20b9\u2713]/g, (c) => WIN[c]);
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      w += (c >= 32 && c <= 126 ? tab[c - 32] : 556);
+    }
+    return w * size / 1000;
+  };
+
+  function PDF() {
+    const pages = [];
+    let cur = null;
+    const api = {
+      page() { cur = { ops: [] }; pages.push(cur); return api; },
+      text(t, x, y, o) {
+        o = o || {};
+        const size = o.size || 9, bold = !!o.bold, col = o.color || [0.07, 0.09, 0.13];
+        let X = x;
+        if (o.align === 'right') X = x - textW(t, size, bold);
+        else if (o.align === 'center') X = x - textW(t, size, bold) / 2;
+        cur.ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${col[0]} ${col[1]} ${col[2]} rg `
+          + `${X.toFixed(2)} ${(PT.h - y).toFixed(2)} Td (${pdfText(t)}) Tj ET`);
+        return api;
+      },
+      rect(x, y, w, h, col) {
+        cur.ops.push(`${col[0]} ${col[1]} ${col[2]} rg ${x.toFixed(2)} ${(PT.h - y - h).toFixed(2)} `
+          + `${w.toFixed(2)} ${h.toFixed(2)} re f`);
+        return api;
+      },
+      line(x1, y1, x2, y2, col, wd) {
+        cur.ops.push(`${col[0]} ${col[1]} ${col[2]} RG ${(wd || 0.5)} w ${x1.toFixed(2)} `
+          + `${(PT.h - y1).toFixed(2)} m ${x2.toFixed(2)} ${(PT.h - y2).toFixed(2)} l S`);
+        return api;
+      },
+      count() { return pages.length; },
+      at(i) { cur = pages[i]; return api; },
+      blob() {
+        const objs = [];
+        const add = (body) => { objs.push(body); return objs.length; };          // 1-based object ids
+        const kidIds = [], contentIds = [];
+        pages.forEach((pg) => {
+          const stream = pg.ops.join('\n');
+          contentIds.push(add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`));
+        });
+        const fontN = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+        const fontB = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+        const pagesId = objs.length + pages.length + 1;
+        pages.forEach((pg, i) => {
+          kidIds.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PT.w} ${PT.h}] `
+            + `/Resources << /Font << /F1 ${fontN} 0 R /F2 ${fontB} 0 R >> >> `
+            + `/Contents ${contentIds[i]} 0 R >>`));
+        });
+        const pid = add(`<< /Type /Pages /Kids [${kidIds.map((k) => k + ' 0 R').join(' ')}] /Count ${kidIds.length} >>`);
+        const root = add(`<< /Type /Catalog /Pages ${pid} 0 R >>`);
+
+        let out = '%PDF-1.4\n';
+        const offs = [];
+        objs.forEach((body, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${body}\nendobj\n`; });
+        const xref = out.length;
+        out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+        offs.forEach((o) => { out += String(o).padStart(10, '0') + ' 00000 n \n'; });
+        out += `trailer\n<< /Size ${objs.length + 1} /Root ${root} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+        const bytes = new Uint8Array(out.length);
+        for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 0xff;
+        return new Blob([bytes], { type: 'application/pdf' });
+      }
+    };
+    return api;
+  }
+
+  const INK = [0.07, 0.09, 0.13], MUTED = [0.42, 0.46, 0.52], NAVY = [0.106, 0.169, 0.294];
+  const LINE = [0.86, 0.88, 0.91], BAND = [0.96, 0.97, 0.98], WHITE = [1, 1, 1];
+
+  function savePDF(out, btn) {
+    const d = out._pdf;
+    if (!d) return;
+    const was = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Preparing\u2026';
+    try {
+      const doc = PDF(), inp = d.inp;
+      const L = PT.m, R = PT.w - PT.m, BOT = PT.h - 40;
+      let y = 0;
+
+      const header = () => {
+        doc.page();
+        doc.text('Repayment schedule', L, 46, { size: 15, bold: true });
+        doc.text('Shriram Credit  -  Loan Against Mutual Funds  -  Loan calculator', L, 62,
+                 { size: 8.5, color: MUTED });
+        doc.text('Generated ' + fmtD(Math.floor(Date.now() / DAY)), R, 46,
+                 { size: 8.5, color: MUTED, align: 'right' });
+        doc.line(L, 72, R, 72, LINE);
+        y = 92;
+      };
+      const room = (need) => { if (y + need > BOT) { header(); } };
+
+      const title = (t) => { room(28); doc.text(t, L, y, { size: 10.5, bold: true }); y += 14; };
+      const pairs = (list, wKey) => {
+        list.forEach((row, i) => {
+          room(18);
+          if (i % 2) doc.rect(L, y - 9, R - L, 16, BAND);
+          doc.text(row[0], L + 6, y + 2, { size: 8.5, bold: true });
+          doc.text(row[1], L + wKey, y + 2, { size: 8.5 });
+          if (row[2]) doc.text(row[2], L + wKey + 110, y + 2, { size: 8.5, color: MUTED });
+          y += 16;
+        });
+        y += 10;
+      };
+
+      header();
+
+      title('Loan input');
+      pairs([
+        ['Product', inp.product],
+        ['Repayment type', inp.type],
+        ['Rate of interest', inp.rate + '% p.a.' + (inp.leap ? '  (366 days in a leap year)' : '  (365 days every year)')],
+        ['Tenure', inp.tenure + ' months'],
+        ['Loan period', fmtD(inp.start) + '  to  ' + fmtD(d.end)],
+        ['Due date', inp.dueDay + 'th of every month   -   ' + d.rows.length + ' dues'],
+        ['As on date', fmtD(d.asOn)]
+      ], 150);
+
+      title('Summary');
+      pairs([
+        ['Total due', rs(d.totDue), 'Principal ' + rs(d.principal) + '   -   Interest ' + rs(d.interest)],
+        ['Due collected', rs(d.collected), d.done.length + ' of ' + d.rows.length + ' dues   -   ' + d.pct + '% as on ' + fmtD(d.asOn)],
+        ['Due pending', rs(d.pending), d.todo.length + (d.todo.length === 1 ? ' due remaining' : ' dues remaining')],
+        ['Next due', d.next ? rs(d.next.principal + d.next.interest) : '-', d.next ? 'on ' + fmtD(d.next.due) : 'All dues collected'],
+        ['Principal outstanding', rs(d.pOut), 'as on ' + fmtD(d.asOn)],
+        ['Total withdrawals', rs(d.wTot), inp.withdrawals.length + (inp.withdrawals.length === 1 ? ' withdrawal' : ' withdrawals')],
+        ['Total repayments', rs(d.rTot), inp.repayments.length + (inp.repayments.length === 1 ? ' repayment' : ' repayments')]
+      ], 150);
+
+      const tx = [...inp.withdrawals.map((w) => ({ d: w.d, a: w.a, k: 'Withdrawal' })),
+                  ...inp.repayments.map((w) => ({ d: w.d, a: w.a, k: 'Repayment' }))].sort((x, y2) => x.d - y2.d);
+      if (tx.length) {
+        title('Withdrawals and repayments');
+        pairs(tx.map((x, i) => [(i + 1) + '.  ' + x.k, rs(x.a), 'on ' + fmtD(x.d)]), 150);
+      }
+
+      /* the schedule, with the head repeated on every page */
+      const cols = [
+        { t: 'Sl. No', w: 36, a: 'center' }, { t: 'Due date', w: 70 },
+        { t: 'Outstanding principal', w: 104, a: 'right' }, { t: 'Due amount', w: 92, a: 'right', b: true },
+        { t: 'Principal', w: 88, a: 'right' }, { t: 'Interest', w: 84, a: 'right' },
+        { t: 'Interest from', w: 72 }, { t: 'Interest to', w: 72 },
+        { t: 'Days', w: 36, a: 'center' }, { t: 'Status', w: 62, a: 'center' }
+      ];
+      const fit = (R - L) / cols.reduce((v, c) => v + c.w, 0);   // spread the table over the full width
+      cols.forEach((c) => { c.w = c.w * fit; });
+      const xs = []; let acc = L;
+      cols.forEach((c) => { xs.push(acc); acc += c.w; });
+      const tableR = acc;
+      const cellX = (i, c) => c.a === 'right' ? xs[i] + cols[i].w - 6 : c.a === 'center' ? xs[i] + cols[i].w / 2 : xs[i] + 6;
+      const headRow = () => {
+        doc.rect(L, y - 10, tableR - L, 18, NAVY);
+        cols.forEach((c, i) => doc.text(c.t, cellX(i, c), y + 2,
+          { size: 7.6, bold: true, color: WHITE, align: c.a || 'left' }));
+        y += 18;
+      };
+      room(60);
+      title('Repayment schedule  -  ' + d.rows.length + ' dues');
+      headRow();
+      d.rows.forEach((x, i) => {
+        if (y + 16 > BOT) { header(); title('Repayment schedule (continued)'); headRow(); }
+        if (i % 2) doc.rect(L, y - 10, tableR - L, 15, BAND);
+        const cells = [x.no, fmtD(x.due), rs(x.out), rs(x.principal + x.interest), rs(x.principal),
+                       rs(x.interest), fmtD(x.from), fmtD(x.to), x.days,
+                       x.due <= d.asOn ? 'Collected' : (d.next && x === d.next ? 'Next due' : 'Upcoming')];
+        cols.forEach((c, k) => doc.text(cells[k], cellX(k, c), y + 1,
+          { size: 7.6, bold: !!c.b, align: c.a || 'left' }));
+        doc.line(L, y + 5, tableR, y + 5, LINE, 0.3);
+        y += 15;
+      });
+      if (y + 20 > BOT) { header(); }
+      doc.rect(L, y - 10, tableR - L, 16, [0.93, 0.95, 0.97]);
+      const tot = ['', 'Total', '', rs(d.totDue), rs(d.principal), rs(d.interest), '', '', d.days, ''];
+      cols.forEach((c, k) => doc.text(tot[k], cellX(k, c), y + 1,
+        { size: 7.8, bold: true, align: c.a || 'left' }));
+      y += 24;
+
+      const note = 'Interest = ROUND(ROI / ' + (inp.leap ? '365 or 366' : '365') + ', 6) x Principal x Days. '
+        + 'Outstanding principal is the principal on the due date, before that due is paid. Due collected '
+        + 'assumes every due on or before the as on date was paid on its due date.';
+      const words = note.split(' ');
+      let ln = '';
+      words.forEach((w) => {
+        if (textW(ln + ' ' + w, 7.5, false) > R - L) { room(14); doc.text(ln, L, y, { size: 7.5, color: MUTED }); y += 11; ln = w; }
+        else ln = ln ? ln + ' ' + w : w;
+      });
+      if (ln) { room(14); doc.text(ln, L, y, { size: 7.5, color: MUTED }); }
+
+      const pages = doc.count();
+      for (let i = 0; i < pages; i++) {
+        doc.at(i);
+        doc.line(L, PT.h - 32, R, PT.h - 32, LINE, 0.3);
+        doc.text('Shriram Credit  -  LAMF loan calculator', L, PT.h - 20, { size: 7.5, color: MUTED });
+        doc.text('Page ' + (i + 1) + ' of ' + pages, R, PT.h - 20, { size: 7.5, color: MUTED, align: 'right' });
+      }
+
+      const url = URL.createObjectURL(doc.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'LAMF-Repayment-Schedule-' + fmtD(Math.floor(Date.now() / DAY)) + '.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      btn.textContent = 'Downloaded';
+      setTimeout(() => { btn.textContent = was; btn.disabled = false; }, 1800);
+    } catch (err) {
+      btn.textContent = was; btn.disabled = false;
+      if (window.confirm('The PDF could not be built here. Open the browser\u2019s own print window '
+                         + 'instead, where the page can be saved as a PDF?')) window.print();
+    }
   }
 
   // Withdrawals and repayments (DISC-266): pick the type, the date and the amount and click Add; the entries are listed

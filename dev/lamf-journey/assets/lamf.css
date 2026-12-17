@@ -2568,3 +2568,15 @@ input.njb-point, .njb-point input { border-color: var(--yellow) !important; }
 .sf-ep { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11.5px; color: #27364a; background: #eef1f6; border: 1px solid #dde3ec;
   border-radius: 6px; padding: 3px 9px; }
+
+/* Calculator – Download PDF (DISC-659) */
+.calc-chips .calc-pdf {
+  margin-left: auto; cursor: pointer; font: 600 12.5px/1 inherit; padding: 8px 15px;
+  border-radius: 8px; border: 1px solid #1b2b4b; background: #1b2b4b; color: #fff;
+}
+.calc-chips .calc-pdf:hover { background: #28406d; border-color: #28406d; }
+.calc-chips .calc-pdf:disabled { opacity: .65; cursor: default; }
+@media print {
+  .calc-form, .calc-tools, .calc-pdf, .home-top, .home-contact, .rv-fab, .comments-fab { display: none !important; }
+  .calc-table { font-size: 10px; }
+}
