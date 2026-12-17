@@ -267,39 +267,46 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         side = (a.get('side') or '').strip()
         tag = 'sf-lms' if side.upper() == 'LMS' else ('sf-both' if '/' in side else 'sf-los')
         legs = [('res', 'Event')] if a.get('event') else [('req', 'Request'), ('res', 'Response')]
+        find = [a.get('stage', ''), a.get('cta', ''), a.get('name', ''), side]
+        half = []
         for leg, word in legs:
             string = a.get(leg) or ''
             note = a.get(leg + '_note') or ''
             search = a.get(leg + '_search') or ''
+            find += [word, string, search, note]
             if string:
                 params.append(string)
-                body = ('<code>%s</code>'
-                        '<button type="button" class="sf-copy" data-i="%d" title="Copy this string">'
-                        'Copy</button>' % (html.escape(string), len(params) - 1))
+                cellbody = ('<code>%s</code>'
+                            '<button type="button" class="sf-copy" data-i="%d" '
+                            'title="Copy this string">Copy</button>'
+                            % (html.escape(string), len(params) - 1))
             else:
-                body = ('<span class="sf-todo" title="The exact log line is still to be confirmed">'
-                        '\u2014</span>')
+                cellbody = ('<span class="sf-todo" title="The exact log line is still to be '
+                            'confirmed">\u2014</span>')
             search_cell = ('<span class="sf-sp">%s</span>' % html.escape(search)) if search \
                 else '<span class="sf-todo" title="The owner will confirm this">\u2014</span>'
-            kind = leg if not a.get('event') else 'evt'
-            rows.append(
-                '<tr class="sf-%s%s" data-find="%s">'
-                '<td class="sf-n">%s</td>'
-                '<td class="sf-stage">%s</td>'
-                '<td class="sf-cta">%s</td>'
+            kind = 'evt' if a.get('event') else leg
+            half.append(
                 '<td class="sf-name"><span class="sf-leg sf-leg-%s">%s</span>'
                 '<span class="sf-label">%s</span>%s%s</td>'
                 '<td class="sf-side"><span class="sf-chip %s">%s</span></td>'
                 '<td class="sf-search">%s</td>'
-                '</tr>'
-                % (kind, ' sf-second' if leg == 'res' and not a.get('event') else '',
-                   html.escape(' '.join([a.get('stage', ''), a.get('cta', ''), a.get('name', ''),
-                                         side, word, string, search]).lower()),
-                   (str(n) if (leg != 'res' or a.get('event')) else ''),
-                   html.escape(a.get('stage', '')), html.escape(a.get('cta', '')),
-                   kind, word, html.escape(a.get('name', '')), body,
+                % (kind, word, html.escape(a.get('name', '')), cellbody,
                    ('<span class="sf-note">%s</span>' % html.escape(note)) if note else '',
                    tag, html.escape(side), search_cell))
+
+        key = html.escape(' '.join(find).lower())
+        span = ' rowspan="2"' if len(half) == 2 else ''
+        rows.append('<tr class="sf-top" data-api="%d" data-find="%s">'
+                    '<td class="sf-n"%s>%d</td>'
+                    '<td class="sf-stage"%s>%s</td>'
+                    '<td class="sf-cta"%s>%s</td>%s</tr>'
+                    % (n, key, span, n, span, html.escape(a.get('stage', '')),
+                       span, html.escape(a.get('cta', '')), half[0]))
+        if len(half) == 2:
+            rows.append('<tr class="sf-bot" data-api="%d" data-find="%s">%s</tr>'
+                        % (n, key, half[1]))
+
 
     body = (
         '<header class="home-top">' + LOGO.format(home='index.html') + '</header>'
@@ -327,13 +334,15 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         '<script>(function(){'
         'var rows=[].slice.call(document.querySelectorAll("#sf-body tr"));'
         'var box=document.getElementById("sf-find"), cnt=document.getElementById("sf-count");'
-        'var tell=function(n){cnt.textContent=n===rows.length?rows.length+" rows"'
-        ':n+" of "+rows.length+" rows";};'
-        'tell(rows.length);'
+        'var apis=new Set(rows.map(function(r){return r.dataset.api;})).size;'
+        'var tell=function(n){cnt.textContent=n===apis?apis+" APIs"'
+        ':n+" of "+apis+" APIs";};'
+        'tell(apis);'
         'box.addEventListener("input",function(){'
-        'var q=box.value.trim().toLowerCase(), n=0;'
+        'var q=box.value.trim().toLowerCase(), seen={}, n=0;'
         'rows.forEach(function(r){var hit=!q||r.dataset.find.indexOf(q)>=0;'
-        'r.hidden=!hit; if(hit)n++;});'
+        'r.hidden=!hit;'
+        'if(hit&&!seen[r.dataset.api]){seen[r.dataset.api]=1;n++;}});'
         'tell(n);});'
         'document.querySelectorAll(".sf-copy").forEach(function(b){'
         'b.addEventListener("click",function(){'
