@@ -29,7 +29,7 @@ REMOVE = {
     "learn": ["learning.html", "learning"],
     "json": ["json-viewer.html"],
     "sql": ["sql.html"],   # DISC-644: an internal query, dev only
-    "api": ["los-api.html", "assets/apilog.js"],   # DISC-636: internal API documentation   # DISC-633: an internal tool, not part of the customer journey
+    "api": ["los-api.html", "string-finder.html", "assets/apilog.js"],   # DISC-636: internal API documentation   # DISC-633: an internal tool, not part of the customer journey
     "revamp": ["R*.html", "assets/revamp.js", "assets/revamp-bot.js"],   # DISC-627: the revamped journey is a proposal – dev only until the owner releases it   # DISC-603: learning module held back until the videos are recorded   # DISC-593: Axis portal reference mock held back on production
     "lms": ["lms.html", "lms-screens.html", "lms-access.html", "lms-app", "LMS_PRD.html", "prd-assets/lms", "assets/lms-lock.js"],
 }

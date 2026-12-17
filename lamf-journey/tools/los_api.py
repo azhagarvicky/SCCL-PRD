@@ -165,7 +165,7 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         '<b>View log</b> opens the log with a tree, a formatted and a raw view \u2013 a log line that carries '
         'JSON inside a string is unwrapped so the values can be read.</p>'
         + note +
-        '<p class="api-cta"><button type="button" class="api-guidebtn" id="api-guide-btn">Log lines in order \u2192</button><span>What to search for in the server log at each step, from the CAS fetch to the marked lien.</span></p>'
+        '<p class="api-cta"><button type="button" class="api-guidebtn" id="api-guide-btn">Log lines in order \u2192</button><a class="api-guidebtn api-guidebtn-alt" href="string-finder.html">String finder \u2192</a><span>What to search for in the server log at each step, from the CAS fetch to the marked lien.</span></p>'
         '<div class="api-tablewrap"><table class="api-table">'
         '<thead><tr><th>Sl. No</th><th>Page / Stage</th><th>API / Event</th><th>Provider</th>'
         '<th>Trigger Point</th><th>Description</th><th>Log Identifier</th><th>Status</th><th>Log</th></tr></thead>'
