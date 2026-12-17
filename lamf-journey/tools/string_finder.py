@@ -8,80 +8,84 @@ The owner's columns (16-12-2026):
 
     Sl. No · Stage / Screen · CTA / Trigger Point · String Name · LOS / LMS · Search Parameter
 
+String Name is the string itself – the exact text to grep for in the log.
+Search Parameter is the FIELD one searches the record by: Mobile Number, PAN Number, LAN, Name …
+(the owner gives these; leave it out and the cell shows a dash).
+
 ADDING A STRING – append to STRINGS, keep it in journey order, then rebuild:
     python3 lamf-journey/tools/build_pages.py
 
     dict(
-      stage  = 'MF Pledge',                       # the page or stage it belongs to
-      cta    = 'Customer taps Proceed to pledge', # what makes it happen
-      name   = 'Validate Lien Status Request',    # the name the team calls it
-      side   = 'LOS',                             # LOS or LMS (or both, e.g. 'LOS / LMS')
-      param  = '…MFCentralService - JSON Request:',# the exact text to search for
-      note   = '',                                # optional, one line under the row
+      stage  = 'MF Pledge',                        # the page or stage it belongs to
+      cta    = 'Customer taps Proceed to pledge',  # what makes it happen
+      string = '…MFCentralService - JSON Request:',# String Name: the text to grep for
+      label  = 'Validate Lien Status Request',     # optional, what the team calls it
+      side   = 'LOS',                              # LOS or LMS (or both, e.g. 'LOS / LMS')
+      search = 'LAN',                              # Search Parameter: the field used to find it
+      note   = '',                                 # optional, one line under the row
     )
 
 NEVER put a real customer's PAN, Aadhaar, mobile number, email, folio, account number or loan
-account number in a search parameter (DISC-544). Where the live string carries one, write the fixed
-part only and leave the rest as an ellipsis.
+account number in a string (DISC-544). Where the live line carries one, write the fixed part only
+and leave the rest off.
 """
 
 STRINGS = [
     dict(
         stage='Fetch MF Portfolio',
         cta='Customer completes the MF Central OTP',
-        name='MF Portfolio Fetching',
+        label='MF Portfolio Fetching',
         side='LOS',
-        param='in.quicklend.service.MFCentralService - Decrypted response for getting cas document of',
+        string='in.quicklend.service.MFCentralService - Decrypted response for getting cas document of',
         note='The consolidated account statement, as MF Central returns it. The CAS reference follows '
              'the string.',
     ),
     dict(
         stage='MF Pledge',
         cta='Customer confirms the funds and submits the pledge',
-        name='Validate Lien Status Request',
+        label='Validate Lien Status Request',
         side='LOS',
-        param='in.loanvista.narya.service.MFCentralService - JSON Request:',
-        note='The same identifier is used for the Submit Lien request, so go by the timestamp or by '
-             'what follows it.',
+        string='in.loanvista.narya.service.MFCentralService - JSON Request:',
+        note='The same line carries the Submit Lien request too, so the timestamp tells them apart.',
     ),
     dict(
         stage='MF Pledge',
         cta='MF Central answers the validate request',
-        name='Validate Lien Status Response',
+        label='Validate Lien Status Response',
         side='LOS',
-        param='in.loanvista.narya.service.MFCentralService - Validate Lien response:',
+        string='in.loanvista.narya.service.MFCentralService - Validate Lien response:',
     ),
     dict(
         stage='MF Pledge',
         cta='Validation passes \u2013 LOS submits the lien to the RTAs',
-        name='Lien Marking Request',
+        label='Lien Marking Request',
         side='LOS',
-        param='in.loanvista.narya.service.MFCentralService - JSON Request:',
+        string='in.loanvista.narya.service.MFCentralService - JSON Request:',
     ),
     dict(
         stage='MF Pledge',
         cta='Status poll after the submit',
-        name='Lien Marking Response',
+        label='Lien Marking Response',
         side='LOS',
-        param='in.loanvista.narya.service.MFCentralService - Lien status response:',
+        string='in.loanvista.narya.service.MFCentralService - Lien status response:',
         note='Read "status": PENDING while the RTAs are working, COMPLETED once they have answered.',
     ),
     dict(
         stage='MF Pledge',
         cta='LOS records the status against the loan account',
-        name='Lien Marked Status',
+        label='Lien Marked Status',
         side='LOS',
-        param='in.loanvista.narya.service.LoanCollateralService - [LoanCollateralService] Lien marking '
-              'status for loan',
+        string='in.loanvista.narya.service.LoanCollateralService - [LoanCollateralService] Lien marking '
+               'status for loan',
         note='The loan account number and the pledge transaction id follow the string.',
     ),
     dict(
         stage='MF Pledge',
         cta='MF Central replies with an encrypted payload',
-        name='Decrypted response',
+        label='Decrypted response',
         side='LOS',
-        param='in.loanvista.narya.service.MFCentralService - Decrypted response:',
-        note='Every encrypted reply is logged again under this one line after LOS decrypts it, so it '
+        string='in.loanvista.narya.service.MFCentralService - Decrypted response:',
+        note='Every encrypted reply is logged again under this line after LOS decrypts it, so it '
              'appears for validate and for status alike.',
     ),
 ]
@@ -89,38 +93,42 @@ STRINGS = [
 
 def build(ROOT, LOGO, CONTACT, html, json, os):
     """Writes string-finder.html. Called from build_pages.py with the helpers it already has."""
-    rows, sides = [], []
+    rows = []
     for i, a in enumerate(STRINGS, 1):
         cell = lambda k: html.escape(a.get(k, '') or '')
         side = (a.get('side') or '').strip()
-        if side not in sides:
-            sides.append(side)
         tag = 'sf-lms' if side.upper() == 'LMS' else ('sf-both' if '/' in side else 'sf-los')
+        label = ('<span class="sf-label">%s</span>' % cell('label')) if a.get('label') else ''
         note = ('<span class="sf-note">%s</span>' % cell('note')) if a.get('note') else ''
+        search = a.get('search')
+        search_cell = ('<span class="sf-sp">%s</span>' % html.escape(search)) if search \
+            else '<span class="sf-todo" title="The owner will confirm this">\u2014</span>'
         rows.append(
             '<tr data-find="%s">'
             '<td class="sf-n">%d</td>'
             '<td class="sf-stage">%s</td>'
             '<td class="sf-cta">%s</td>'
-            '<td class="sf-name"><b>%s</b>%s</td>'
+            '<td class="sf-name">%s<code>%s</code>'
+            '<button type="button" class="sf-copy" data-i="%d" title="Copy this string">Copy</button>'
+            '%s</td>'
             '<td class="sf-side"><span class="sf-chip %s">%s</span></td>'
-            '<td class="sf-param"><code>%s</code>'
-            '<button type="button" class="sf-copy" data-i="%d" title="Copy this search parameter">'
-            'Copy</button></td>'
+            '<td class="sf-search">%s</td>'
             '</tr>'
-            % (html.escape(' '.join([a.get('stage', ''), a.get('cta', ''), a.get('name', ''),
-                                     side, a.get('param', '')]).lower()),
-               i, cell('stage'), cell('cta'), cell('name'), note, tag, html.escape(side),
-               cell('param'), i - 1))
+            % (html.escape(' '.join([a.get('stage', ''), a.get('cta', ''), a.get('label', ''),
+                                     side, a.get('string', ''), search or '']).lower()),
+               i, cell('stage'), cell('cta'), label, cell('string'), i - 1, note,
+               tag, html.escape(side), search_cell))
 
     body = (
         '<header class="home-top">' + LOGO.format(home='index.html') + '</header>'
         '<main class="sf-wrap">'
         '<p class="home-kicker">Shriram Credit \u00b7 Loan Against Mutual Funds</p>'
         '<h1>String finder</h1>'
-        '<p class="sf-sub">The exact text to search for in the server log at each step of the journey. '
-        'Type in the box to narrow the list, and <b>Copy</b> puts a search parameter on the clipboard '
-        'ready to paste into the log viewer.</p>'
+        '<p class="sf-sub"><b>String Name</b> is the exact text to grep for in the server log; '
+        '<b>Search Parameter</b> is the field the record is looked up by \u2013 mobile number, PAN, '
+        'LAN, name. Type in the box to narrow the list, and <b>Copy</b> puts a string on the '
+        'clipboard ready to paste into the log viewer. A dash means the search parameter is still '
+        'to be confirmed.</p>'
         '<p class="sf-back"><a href="los-api.html">\u2190 LOS API &amp; event log</a></p>'
         '<div class="sf-tools">'
         '<input type="search" id="sf-find" placeholder="Search a stage, a screen, a string name\u2026" '
@@ -132,7 +140,7 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         '<th>String Name</th><th>LOS / LMS</th><th>Search Parameter</th></tr></thead>'
         '<tbody id="sf-body">' + ''.join(rows) + '</tbody></table></div>'
         '</main>'
-        '<script>window.SF_PARAMS = ' + json.dumps([a.get('param', '') for a in STRINGS]) + ';</script>'
+        '<script>window.SF_PARAMS = ' + json.dumps([a.get('string', '') for a in STRINGS]) + ';</script>'
         '<script>(function(){'
         'var rows=[].slice.call(document.querySelectorAll("#sf-body tr"));'
         'var box=document.getElementById("sf-find"), cnt=document.getElementById("sf-count");'
