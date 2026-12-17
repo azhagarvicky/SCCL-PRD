@@ -2537,3 +2537,18 @@ input.njb-point, .njb-point input { border-color: var(--yellow) !important; }
 .api-guidebtn-alt { background: #fff; color: #1b2b4b; border-color: #c9d2de; text-decoration: none;
   display: inline-block; }
 .api-guidebtn-alt:hover { background: #eef2f8; border-color: #1b2b4b; color: #1b2b4b; }
+
+/* String finder – request / response pairs (DISC-655) */
+.sf-leg { display: inline-block; margin-bottom: 5px; padding: 1px 8px; border-radius: 5px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.sf-leg-req { background: #E6EEFB; color: #1C4C9A; }
+.sf-leg-res { background: #E3F6E8; color: #1C6B32; }
+.sf-leg-evt { background: #F3E8FB; color: #6B2C9A; }
+.sf-name .sf-label { display: block; font-weight: 600; color: #111; margin: 0 0 5px; }
+.sf-table tr.sf-second td { border-top: 0; padding-top: 4px; }
+.sf-table tr.sf-req td { padding-bottom: 6px; }
+.sf-table tr.sf-req td:not(.sf-name):not(.sf-side):not(.sf-search) { border-bottom: 0; }
+.sf-table tr.sf-req td.sf-name, .sf-table tr.sf-req td.sf-side,
+.sf-table tr.sf-req td.sf-search { border-bottom: 0; }
+.sf-table tr.sf-second td.sf-stage, .sf-table tr.sf-second td.sf-cta { color: transparent; }
+.sf-table tr.sf-req:hover td, .sf-table tr.sf-second:hover td { background: #fafbfd; }
