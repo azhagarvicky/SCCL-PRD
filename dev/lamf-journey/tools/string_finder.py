@@ -32,16 +32,136 @@ and leave the rest off.
 
 STRINGS = [
     dict(
-        stage='Fetch MF Portfolio',
-        cta='Customer completes the MF Central OTP',
-        label='MF Portfolio Fetching',
+        stage='02) Enter MF linked Mobile Number',
+        cta='Customer enters the mobile number and taps Continue',
+        label='Mobile OTP – generate',
         side='LOS',
-        string='in.quicklend.service.MFCentralService - Decrypted response for getting cas document of',
-        note='The consolidated account statement, as MF Central returns it. The CAS reference follows '
-             'the string.',
+        note='The OTP sent to the MF-linked mobile number.',
     ),
     dict(
-        stage='MF Pledge',
+        stage='03) Enter OTP for Mobile Verification',
+        cta='Customer enters the 6-digit OTP and taps Verify',
+        label='Mobile OTP – verify',
+        side='LOS',
+    ),
+    dict(
+        stage='04) Enter PAN Details',
+        cta='Customer enters the PAN and taps Continue',
+        label='PAN validation',
+        side='LOS',
+        note='The journey shows Invalid PAN Number when this fails.',
+    ),
+    dict(
+        stage='05) LOS to MF Central Redirection consent',
+        cta='Customer accepts the consent and taps Proceed',
+        label='MF Central session / redirect',
+        side='LOS',
+    ),
+    dict(
+        stage='07.2) MF Central OTP Page',
+        cta='Customer enters the OTP on the MF Central screen',
+        label='MF Central OTP',
+        side='LOS',
+        note='Raised on the MF Central side; LOS only waits for the callback.',
+    ),
+    dict(
+        stage='07.4) MF Central Portfolio Fetching',
+        cta='MF Central pulls the portfolio from the RTAs',
+        label='Portfolio discovery',
+        side='LOS',
+    ),
+    dict(
+        stage='09) Fetching Mutual Fund Portfolio',
+        cta='Customer returns from MF Central to LOS',
+        label='MF Portfolio Fetching (CAS document)',
+        side='LOS',
+        string='in.quicklend.service.MFCentralService - Decrypted response for getting cas document of',
+        note='The consolidated account statement, as MF Central returns it. The CAS reference follows the string.',
+    ),
+    dict(
+        stage='10) Analysing Mutual Fund Portfolio',
+        cta='LOS reads the CAS and works out what is eligible',
+        label='Eligibility and LTV',
+        side='LOS',
+        note='Approved fund list, fund category and the LTV per scheme.',
+    ),
+    dict(
+        stage='11) Generating Loan / 12) Curated Offers',
+        cta='LOS builds the offer and shows the credit limit',
+        label='Offer generation',
+        side='LOS',
+    ),
+    dict(
+        stage='12.2) Refresh portfolio',
+        cta='Customer taps Refresh portfolio',
+        label='CAS re-fetch',
+        side='LOS',
+        note='Same call as screen 09, run again on demand.',
+    ),
+    dict(
+        stage='13.1) Mutual Fund Selection – Location',
+        cta='Customer allows location access',
+        label='Location capture',
+        side='LOS',
+    ),
+    dict(
+        stage='13.2) Mutual Fund Selection',
+        cta='Customer picks the funds or edits the loan amount',
+        label='Credit limit recompute',
+        side='LOS',
+    ),
+    dict(
+        stage='14) Loan Application Summary',
+        cta='Customer taps Proceed on the summary',
+        label='Create loan application (LAN)',
+        side='LOS / LMS',
+        note='Where the loan account number is generated.',
+    ),
+    dict(
+        stage='16.1) KYC Verification Page',
+        cta='The KYC page opens',
+        label='KYC status check',
+        side='LOS',
+    ),
+    dict(
+        stage='16.3) KYC – Email verification',
+        cta='Customer enters the email and verifies it',
+        label='Email OTP – generate / verify',
+        side='LOS',
+    ),
+    dict(
+        stage='16.5.2) KYC – Aadhaar verification',
+        cta='Customer starts Aadhaar verification',
+        label='DigiLocker KYC – initiate (Digio)',
+        side='LOS',
+    ),
+    dict(
+        stage='16.5.3) KYC – Aadhaar OTP',
+        cta='Customer enters the Aadhaar OTP',
+        label='DigiLocker OTP',
+        side='LOS',
+    ),
+    dict(
+        stage='16.5.5) KYC – Aadhaar Fetching',
+        cta='DigiLocker hands the documents back to Digio',
+        label='DigiLocker KYC – fetch result',
+        side='LOS',
+        note='Aadhaar and PAN, with the consent given on 16.5.4.1.',
+    ),
+    dict(
+        stage='16.6) KYC – Photo verification',
+        cta='Customer takes the selfie',
+        label='Liveness / photo match',
+        side='LOS',
+    ),
+    dict(
+        stage='16.7) KYC – Bank details',
+        cta='Customer enters the bank account and taps Verify',
+        label='Bank account validation (penny drop)',
+        side='LOS',
+    ),
+    dict(
+        stage='18) Pledging of Mutual Fund',
         cta='Customer confirms the funds and submits the pledge',
         label='Validate Lien Status Request',
         side='LOS',
@@ -49,21 +169,27 @@ STRINGS = [
         note='The same line carries the Submit Lien request too, so the timestamp tells them apart.',
     ),
     dict(
-        stage='MF Pledge',
+        stage='18) Pledging of Mutual Fund',
         cta='MF Central answers the validate request',
         label='Validate Lien Status Response',
         side='LOS',
         string='in.loanvista.narya.service.MFCentralService - Validate Lien response:',
     ),
     dict(
-        stage='MF Pledge',
-        cta='Validation passes \u2013 LOS submits the lien to the RTAs',
+        stage='18.1) Pledging – OTP popup',
+        cta='Customer enters the pledge OTP',
+        label='MF Central pledge OTP',
+        side='LOS',
+    ),
+    dict(
+        stage='18) Pledging of Mutual Fund',
+        cta='Validation passes – LOS submits the lien to the RTAs',
         label='Lien Marking Request',
         side='LOS',
         string='in.loanvista.narya.service.MFCentralService - JSON Request:',
     ),
     dict(
-        stage='MF Pledge',
+        stage='18) Pledging of Mutual Fund',
         cta='Status poll after the submit',
         label='Lien Marking Response',
         side='LOS',
@@ -71,22 +197,70 @@ STRINGS = [
         note='Read "status": PENDING while the RTAs are working, COMPLETED once they have answered.',
     ),
     dict(
-        stage='MF Pledge',
+        stage='18.2) Successfully pledged',
         cta='LOS records the status against the loan account',
         label='Lien Marked Status',
         side='LOS',
-        string='in.loanvista.narya.service.LoanCollateralService - [LoanCollateralService] Lien marking '
-               'status for loan',
+        string='in.loanvista.narya.service.LoanCollateralService - [LoanCollateralService] Lien marking status for loan',
         note='The loan account number and the pledge transaction id follow the string.',
     ),
     dict(
-        stage='MF Pledge',
+        stage='Any MF Central call',
         cta='MF Central replies with an encrypted payload',
         label='Decrypted response',
         side='LOS',
         string='in.loanvista.narya.service.MFCentralService - Decrypted response:',
-        note='Every encrypted reply is logged again under this line after LOS decrypts it, so it '
-             'appears for validate and for status alike.',
+        note='Every encrypted reply is logged again under this line after LOS decrypts it, so it appears for validate and for status alike.',
+    ),
+    dict(
+        stage='20) Sanction Letter Page',
+        cta='Sanction letter is generated and shown',
+        label='Sanction letter',
+        side='LOS',
+    ),
+    dict(
+        stage='21) Loan Agreement e-Sign',
+        cta='Customer taps e-Sign and enters the OTP',
+        label='e-Sign – initiate / status (Digio)',
+        side='LOS',
+    ),
+    dict(
+        stage='22) E-Mandate Page',
+        cta='Customer authenticates the mandate',
+        label='e-Mandate – create / status (NPCI)',
+        side='LOS',
+    ),
+    dict(
+        stage='Charges payment',
+        cta='Customer pays the charges',
+        label='Payment gateway – initiate / callback',
+        side='LOS',
+        note='Receipt follows on the charges receipt screen.',
+    ),
+    dict(
+        stage='23) Loan Application Submitted',
+        cta='Application is pushed to the LMS',
+        label='LOS → LMS handoff',
+        side='LOS / LMS',
+        note='The loan appears under Loans → Draft in the LMS.',
+    ),
+    dict(
+        stage='24) Your Loans Page',
+        cta='Customer opens Your Loans',
+        label='Loan details / outstanding',
+        side='LMS',
+    ),
+    dict(
+        stage='Disbursement',
+        cta='Maker submits and checker approves the withdrawal',
+        label='Disbursement',
+        side='LMS',
+    ),
+    dict(
+        stage='Repayment',
+        cta='Manual repayment or the auto interest debit',
+        label='Repayment / interest collection',
+        side='LMS',
     ),
 ]
 
@@ -100,6 +274,13 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         tag = 'sf-lms' if side.upper() == 'LMS' else ('sf-both' if '/' in side else 'sf-los')
         label = ('<span class="sf-label">%s</span>' % cell('label')) if a.get('label') else ''
         note = ('<span class="sf-note">%s</span>' % cell('note')) if a.get('note') else ''
+        if a.get('string'):
+            body = ('<code>%s</code>'
+                    '<button type="button" class="sf-copy" data-i="%d" title="Copy this string">'
+                    'Copy</button>' % (cell('string'), i - 1))
+        else:
+            body = ('<span class="sf-todo" title="The exact log line is still to be confirmed">'
+                    '\u2014</span>')
         search = a.get('search')
         search_cell = ('<span class="sf-sp">%s</span>' % html.escape(search)) if search \
             else '<span class="sf-todo" title="The owner will confirm this">\u2014</span>'
@@ -108,15 +289,13 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
             '<td class="sf-n">%d</td>'
             '<td class="sf-stage">%s</td>'
             '<td class="sf-cta">%s</td>'
-            '<td class="sf-name">%s<code>%s</code>'
-            '<button type="button" class="sf-copy" data-i="%d" title="Copy this string">Copy</button>'
-            '%s</td>'
+            '<td class="sf-name">%s%s%s</td>'
             '<td class="sf-side"><span class="sf-chip %s">%s</span></td>'
             '<td class="sf-search">%s</td>'
             '</tr>'
             % (html.escape(' '.join([a.get('stage', ''), a.get('cta', ''), a.get('label', ''),
                                      side, a.get('string', ''), search or '']).lower()),
-               i, cell('stage'), cell('cta'), label, cell('string'), i - 1, note,
+               i, cell('stage'), cell('cta'), label, body, note,
                tag, html.escape(side), search_cell))
 
     body = (
