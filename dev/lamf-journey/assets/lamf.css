@@ -2554,3 +2554,11 @@ input.njb-point, .njb-point input { border-color: var(--yellow) !important; }
 .sf-table tr.sf-top:hover > td, .sf-table tr.sf-bot:hover > td { background: #fafbfd; }
 .sf-table tr.sf-top:hover > td.sf-n, .sf-table tr.sf-top:hover > td.sf-stage,
 .sf-table tr.sf-top:hover > td.sf-cta { background: #f5f8fc; }
+
+/* String finder – column lines, to match the row lines (DISC-657) */
+.sf-table th + th, .sf-table td + td { border-left: 1px solid #eef1f5; }
+.sf-table thead th { border-bottom-color: #dde4ec; }
+.sf-table th + th { border-left-color: #e3e8ee; }
+.sf-table tr.sf-top > td.sf-n, .sf-table tr.sf-top > td.sf-stage,
+.sf-table tr.sf-top > td.sf-cta, .sf-table tr.sf-bot > td.sf-name { border-left-color: #e3e8ee; }
+.sf-table tr.sf-bot > td.sf-name { border-left: 1px solid #e3e8ee; }
