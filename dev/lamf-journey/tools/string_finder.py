@@ -6,7 +6,8 @@ exact text to grep for. Reached from the LOS API page.
 
 The owner's columns (16-12-2026):
 
-    Sl. No · Stage / Screen · CTA / Trigger Point · String Name · LOS / LMS · Search Parameter
+    Sl. No · Stage / Screen · CTA / Trigger Point · API Endpoint · String Name ·
+    LOS / LMS · Search Parameter
 
 String Name is the string itself – the exact text to grep for in the log.
 Search Parameter is the FIELD one searches the record by: Mobile Number, PAN Number, LAN, Name …
@@ -23,8 +24,10 @@ log: what went out, what came back.
       cta   = 'Customer submits the pledge',       # what makes it happen
       name  = 'Validate Lien Status',              # the API, without Request / Response
       side  = 'LOS',                               # LOS or LMS (or both, e.g. 'LOS / LMS')
+      endpoint = '/api/v1/loan/{id}',              # API Endpoint, as the log shows it
       req   = '…MFCentralService - JSON Request:', # the string of the request
       res   = '…MFCentralService - Validate Lien response:',   # the string of the response
+      req_endpoint = '', res_endpoint = '',        # only when the two sides differ
       req_search = 'LAN', res_search = 'LAN',      # Search Parameter per side, when known
       req_note = '', res_note = '',                # optional, one line under that row
       event = True,                                # only for a one-way event: a single row
@@ -286,12 +289,17 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
             search_cell = ('<span class="sf-sp">%s</span>' % html.escape(search)) if search \
                 else '<span class="sf-todo" title="The owner will confirm this">\u2014</span>'
             kind = 'evt' if a.get('event') else leg
+            endpoint = a.get(leg + '_endpoint') or a.get('endpoint') or ''
+            find.append(endpoint)
+            ep_cell = ('<code class="sf-ep">%s</code>' % html.escape(endpoint)) if endpoint \
+                else '<span class="sf-todo" title="The endpoint is still to be confirmed">\u2014</span>'
             half.append(
+                '<td class="sf-endpoint">%s</td>'
                 '<td class="sf-name"><span class="sf-leg sf-leg-%s">%s</span>'
                 '<span class="sf-label">%s</span>%s%s</td>'
                 '<td class="sf-side"><span class="sf-chip %s">%s</span></td>'
                 '<td class="sf-search">%s</td>'
-                % (kind, word, html.escape(a.get('name', '')), cellbody,
+                % (ep_cell, kind, word, html.escape(a.get('name', '')), cellbody,
                    ('<span class="sf-note">%s</span>' % html.escape(note)) if note else '',
                    tag, html.escape(side), search_cell))
 
@@ -327,7 +335,8 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         '</div>'
         '<div class="sf-tablewrap"><table class="sf-table">'
         '<thead><tr><th>Sl. No</th><th>Stage / Screen</th><th>CTA / Trigger Point</th>'
-        '<th>String Name</th><th>LOS / LMS</th><th>Search Parameter</th></tr></thead>'
+        '<th>API Endpoint</th><th>String Name</th><th>LOS / LMS</th>'
+        '<th>Search Parameter</th></tr></thead>'
         '<tbody id="sf-body">' + ''.join(rows) + '</tbody></table></div>'
         '</main>'
         '<script>window.SF_PARAMS = ' + json.dumps(params) + ';</script>'
