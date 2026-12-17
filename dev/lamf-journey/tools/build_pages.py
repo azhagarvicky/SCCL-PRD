@@ -1841,6 +1841,9 @@ print("cloud.html + assets/screens.js written")
 if "api" not in HIDE:          # DISC-636: the LOS API log
     import los_api; los_api.build(ROOT, LOGO, CONTACT, html, _json, os)
 
+if "api" not in HIDE:          # DISC-652: the string finder, reached from the LOS API page
+    import string_finder; string_finder.build(ROOT, LOGO, CONTACT, html, _json, os)
+
 if "sql" not in HIDE:          # DISC-644: the SQL query page
     import sql_queries; sql_queries.build(ROOT, LOGO, CONTACT, html, _json, os)
 import apply_access; apply_access.apply()   # DISC-528 module-wise access check on every module page
