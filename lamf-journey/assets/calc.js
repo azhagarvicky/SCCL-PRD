@@ -155,6 +155,7 @@
       <p class="calc-note">Interest = ROUND(ROI / ${inp.leap ? '365 or 366' : '365'}, 6) × Principal × Days – daily rate ${(Math.round(inp.rate / 100 / 365 * 1e6) / 1e6).toFixed(6)}${inp.leap ? ` (366 days in a leap year: ${(Math.round(inp.rate / 100 / 366 * 1e6) / 1e6).toFixed(6)})` : ' (leap-year calculation off: 365 days in every year)'}; Principal is the outstanding withdrawal balance.
       Outstanding Principal is the principal on the due date, before that due is paid. “Split ▸” opens the interest of a due part by part (principal × daily rate × days) when a withdrawal, a repayment or a 365 / 366 change falls inside it.
       Due collected assumes every due on or before the As on Date was paid on its due date.${inp.type !== 'EMI' ? ' Balloon / Interest Only: interest every month, the principal on the loan end date.' : ''}</p>`;
+    marks(out);
     out._pdf = { inp, rows, end, asOn, done, todo, next, totDue, pct, wTot, rTot,
                  principal: sum('principal'), interest: sum('interest'), days: sum('days'),
                  collected: amt(done), pending: amt(todo), pOut: pOut };
@@ -457,6 +458,115 @@
     f.addEventListener('submit', (e) => { e.preventDefault(); render(f); });
     syncEnd(); syncTx();
   }
+
+
+  /* ---------------------------------------------------------------------------
+     "?" markers (DISC-672) – every worked-out column and tile says how it is worked out.
+     One map, keyed by the label as it is printed, so the same marker serves the static
+     input tables and the tables each render() builds. The bubble shows while the marker
+     is hovered or focused, and a tap toggles it.
+  --------------------------------------------------------------------------- */
+  const TIPS = {
+    // the two pledge calculators
+    'Units': 'The units, shares or bonds the customer holds. Typed in.',
+    'Units held': 'The units, shares or bonds the customer holds, as typed in above.',
+    'NAV': 'The net asset value of one unit, as typed in.',
+    'Price': 'The market price of one share or bond, as typed in.',
+    'Current market value': 'Units × NAV or price, rounded to 2 decimals.',
+    'LTV %': 'The loan to value of that holding\u2019s type, taken from section 1. A holding marked not eligible shows a dash.',
+    'Credit limit': 'Market value × LTV%, with no decimals \u2013 the paise are dropped, never rounded up. On the LAS tab it is then capped at the maximum exposure, and the cell says what it was capped from.',
+    'Exposure %': 'That security\u2019s credit limit ÷ the total credit limit (LAS rule 3). It has to stay between the minimum and the maximum in section 2; where a holding was capped, the figure before the cap is shown under it.',
+    'Loan from this security': 'How much of the loan is taken against that security \u2013 split pro rata to the exposure, or typed in; click a cell to type. Never more than that security\u2019s own credit limit.',
+    'Eligible': 'Untick to leave a holding out of the credit limit \u2013 a fund that cannot be pledged, or a security outside the approved list. Its market value still counts in the total portfolio.',
+    'Credit used': 'The part of that holding\u2019s credit limit the loan actually uses.',
+    'Share of the loan %': 'Credit used ÷ the total loan amount. Split pro rata it matches the exposure; typed in by hand it need not.',
+    'Units to pledge': 'Credit used ÷ (NAV or price × LTV%). Fund units to 3 decimals, shares and bonds rounded up to whole numbers, so the pledge always covers the amount drawn.',
+    'Value pledged': 'Units to pledge × NAV or price.',
+    'Total portfolio value': 'Every holding typed in, eligible or not: units × price, added up.',
+    'Eligible portfolio value': 'The market value of the ticked holdings only.',
+    'Non-eligible value': 'The market value of the holdings left out of the credit limit.',
+    'Credit limit available': 'The credit limits of the eligible holdings added up \u2013 market value × LTV%, with no decimals. On the LAS tab after the maximum exposure cap.',
+    'Selected loan amount': 'The amount taken: what was typed, the sum of the per-security amounts, or the full credit limit when it is left blank. Never more than the credit limit.',
+    // the repayment schedule
+    'Outstanding Principal': 'The principal outstanding on that due date, before that due is paid.',
+    'Due Amount': 'Principal + interest for that due.',
+    'Principal': 'The principal part of the due. Balloon / Interest Only carries the whole principal on the loan end date.',
+    'Interest': 'ROUND(ROI ÷ days in the year, 6) × outstanding principal × days in the window. \u201cSplit \u25b8\u201d opens it part by part when a withdrawal, a repayment or a 365 / 366 change falls inside the window.',
+    'Start Date': 'The day the interest of that due starts accruing.',
+    'End Date': 'The last day of that due\u2019s interest window.',
+    'No. of Days': 'Days in the accrual window \u2013 the number used in the interest.',
+    'Status': 'Collected when the due date is on or before the As on Date, else Upcoming; the first upcoming due is the Next due.',
+    'Total due': 'Every due added up \u2013 principal + interest.',
+    'Due collected': 'The dues on or before the As on Date, taken as paid on their due date.',
+    'Due pending': 'The dues after the As on Date.',
+    'Next due': 'The first due after the As on Date.',
+    'Principal outstanding': 'Withdrawals up to the As on Date, less repayments and less the principal of the dues already collected.'
+  };
+
+  let TIP = null;
+  function tipBox() {
+    if (TIP) return TIP;
+    TIP = document.createElement('div');
+    TIP.className = 'qtip'; TIP.hidden = true;
+    document.body.appendChild(TIP);
+    return TIP;
+  }
+  function tipShow(el) {
+    const b = tipBox();
+    b.textContent = el.dataset.tip; b.hidden = false;
+    const r = el.getBoundingClientRect(), w = Math.min(300, window.innerWidth - 24);
+    b.style.width = w + 'px';
+    let left = r.left + r.width / 2 - w / 2;
+    left = Math.max(12, Math.min(left, window.innerWidth - w - 12));
+    b.style.left = left + 'px';
+    const below = r.bottom + 8, h = b.offsetHeight;
+    b.style.top = (below + h < window.innerHeight - 8 ? below : Math.max(8, r.top - h - 8)) + 'px';
+    b._for = el;
+  }
+  function tipHide() { if (TIP) { TIP.hidden = true; TIP._for = null; } }
+
+  function qMark(tip) {
+    const i = document.createElement('i');
+    i.className = 'hq'; i.textContent = '?'; i.tabIndex = 0;
+    i.setAttribute('role', 'button');
+    i.setAttribute('aria-label', 'How this is worked out');
+    i.dataset.tip = tip;
+    return i;
+  }
+
+  /* put a marker on every column head and tile whose label is in TIPS */
+  function marks(root) {
+    const key = (el) => {
+      const c = el.cloneNode(true);
+      [...c.querySelectorAll('small, .hq')].forEach((x) => x.remove());
+      return c.textContent.replace(/\(₹\)/g, '').replace(/\s+/g, ' ').trim();
+    };
+    [...(root || document).querySelectorAll('th, .kpi > span')].forEach((el) => {
+      if (el.querySelector('.hq')) return;
+      const t = TIPS[key(el)];
+      if (t) el.appendChild(qMark(t));
+    });
+  }
+
+  document.addEventListener('mouseover', (e) => {
+    const q = e.target.closest ? e.target.closest('.hq') : null;
+    if (q) tipShow(q); else if (TIP && !TIP.hidden && TIP._for && !TIP._for.matches(':focus')) tipHide();
+  });
+  document.addEventListener('focusin', (e) => {
+    const q = e.target.closest ? e.target.closest('.hq') : null;
+    if (q) tipShow(q); else tipHide();
+  });
+  document.addEventListener('click', (e) => {              // a tap opens it, a tap anywhere else closes it
+    const q = e.target.closest ? e.target.closest('.hq') : null;
+    if (q) { e.preventDefault(); tipShow(q); } else tipHide();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tipHide(); });
+  // scrolling moves the bubble with its marker (focusing one scrolls the page) and drops it once the marker is left
+  window.addEventListener('scroll', () => {
+    if (!TIP || TIP.hidden || !TIP._for || !TIP._for.isConnected) return tipHide();
+    if (TIP._for.matches(':hover') || TIP._for.matches(':focus')) tipShow(TIP._for); else tipHide();
+  }, true);
+  window.addEventListener('resize', tipHide);
 
   /* ---------------------------------------------------------------------------
      Pledge calculators – LAMF eligibility (DISC-663) and LAS (DISC-664)
@@ -761,6 +871,7 @@
             <td class="n">${QTY(unitsTot)}</td><td class="n">${A2(valueTot)}</td></tr></tfoot>
         </table></div>
         <p class="calc-note">${cfg.note}</p>`;
+      marks(out);
     }
 
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -813,7 +924,7 @@
     });
   }
 
-  const boot = () => { init(); tabsInit(); pledgeInit(MF_CFG); pledgeInit(LAS_CFG); };
+  const boot = () => { init(); tabsInit(); pledgeInit(MF_CFG); pledgeInit(LAS_CFG); marks(); };
   window.LAMFCalc = { init: boot, schedule, toDay, toISO };
   if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();
