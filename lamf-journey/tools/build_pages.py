@@ -1155,12 +1155,12 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
             + '<div class="calc-actions"><button class="elig-go" type="submit">Calculate eligibility</button>'
               '<p class="calc-err elig-err" role="alert"></p></div></form>'
             '<div class="elig-out"></div></div>'
-            # LAS calculator (DISC-664): the same engine on securities – quantity x price = market value,
-            # LTV by security type = credit limit, and the quantity to pledge in whole shares / bonds.
+            # LAS calculator (DISC-664): the same engine on securities – units x price = market value,
+            # LTV by security type = credit limit, and the units to pledge in whole shares / bonds.
             '<div class="calc-pane" data-pane="las">'
-            '<p class="calc-intro">Loan Against Securities. Add the securities in the demat account with their quantity and price. '
+            '<p class="calc-intro">Loan Against Securities. Add the securities in the demat account with their units and price. '
             'The calculator works out the market value of each holding, applies the LTV of its type and shows the credit limit. '
-            'Enter the amount the customer wants and it shows the quantity to pledge, security by security.</p>'
+            'Enter the amount the customer wants and it shows the units to pledge, security by security.</p>'
             '<form class="las-form" novalidate>'
             + sec(1, "LTV by security type", '<div class="calc-grid">'
                   + efld("Equity share LTV (%)", '<input name="ltvs" inputmode="decimal" value="50">')
@@ -1179,7 +1179,7 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
                     'to the exposure, so the band holds at every draw.</p></div>')
             + sec(3, "Securities in the demat account",
                   '<div class="elig-wrap"><table class="elig-table"><thead><tr>'
-                  '<th>Security name</th><th>Type</th><th>Quantity</th><th>Price (₹)</th><th>Current market value (₹)</th>'
+                  '<th>Security name</th><th>Type</th><th>Units</th><th>Price (₹)</th><th>Current market value (₹)</th>'
                   '<th>LTV %</th><th>Credit limit (₹)</th><th>Exposure %</th>'
                   '<th>Loan from this security (₹)<small>click a cell to type it</small></th>'
                   '<th>Eligible</th><th></th></tr></thead>'
@@ -1196,7 +1196,7 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
                     'limit) and it is split in proportion to each security\u2019s exposure, so the 10\u201345% band holds at every '
                     'draw; the split is filled into the <b>Loan from this security</b> column so it can be read off. '
                     '<b>Security by security</b> – that column becomes editable, the amount is taken from each security as typed '
-                    '(never above its own credit limit) and the total above is the sum. Either way the quantity to pledge is '
+                    '(never above its own credit limit) and the total above is the sum. Either way the units to pledge is '
                     'worked out for each \u2013 whole numbers, rounded up.</p></div>')
             + '<div class="calc-actions"><button class="elig-go" type="submit">Calculate eligibility</button>'
               '<p class="calc-err elig-err" role="alert"></p></div></form>'
