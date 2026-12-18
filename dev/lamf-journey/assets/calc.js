@@ -555,7 +555,8 @@
       const cap = fits ? Math.floor(hi / 100 * T) : Infinity;
       elig.forEach((r) => {
         r.cap = Math.min(r.cl, cap); r.capped = r.cap < r.cl;
-        r.exp = T ? r.cap / T * 100 : 0;
+        r.exp = T ? r.cap / T * 100 : 0;          // the exposure that applies, after the cap
+        r.rawExp = raw ? r.cl / raw * 100 : 0;    // what it is on the uncapped credit limit
         r.over = cfg.rules && r.exp > hi + 1e-9;
       });
       return T;
@@ -596,12 +597,16 @@
         const ex = r.tr.querySelector('.e-exp');
         if (ex) {
           const show = r.ok && r.mv > 0 && isFinite(r.exp);
-          ex.textContent = show ? P1(r.exp) + '%' : '–';
+          ex.innerHTML = show ? P1(r.exp) + '%' + (r.capped ? '<i class="x-sub">before the cap ' + P1(r.rawExp) + '%</i>' : '') : '–';
           ex.className = 'e-exp c' + (show ? (r.exp < rule().lo ? ' x-lo' : (r.capped || r.over ? ' x-cap' : ' x-ok')) : '');
         }
         r.tr.querySelector('.e-mv').textContent = r.units && r.nav ? A2(r.mv) : '–';
         r.tr.querySelector('.e-ltv').textContent = r.ok ? r.ltv + '%' : '–';
-        r.tr.querySelector('.e-cl').textContent = r.ok && r.mv ? CL(r.cap != null ? r.cap : r.cl) : (r.ok ? '–' : '0');
+        const cl = r.tr.querySelector('.e-cl');
+        if (r.ok && r.mv) {
+          cl.innerHTML = CL(r.cap != null ? r.cap : r.cl)
+            + (r.capped ? '<i class="x-capt" title="capped at the maximum exposure">capped from ' + CL(r.cl) + '</i>' : '');
+        } else { cl.textContent = r.ok ? '–' : '0'; }
         r.tr.classList.toggle('ne', !r.ok);
       });
     }
@@ -684,7 +689,7 @@
             <th>${cfg.qty} to pledge</th><th>Value pledged</th></tr></thead>
           <tbody>${take.map((r, i) => `<tr${r.used ? '' : ' class="idle"'}><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="c">${esc(r.type)}</td>
             <td class="n">${QTY(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
-            <td class="c">${r.ltv}%</td><td class="n">${CL(r.cap)}${r.capped ? '<i class="x-capt" title="capped at the maximum exposure – raw ' + CL(r.cl) + '">capped</i>' : ''}</td>${cfg.rules ? `<td class="c ${r.exp < rl.lo ? 'x-lo' : (r.capped || r.over ? 'x-cap' : 'x-ok')}">${P1(r.exp)}%</td>` : ''}<td class="n b">${CL(r.used)}</td>
+            <td class="c">${r.ltv}%</td><td class="n">${CL(r.cap)}${r.capped ? '<i class="x-capt" title="capped at the maximum exposure">capped from ' + CL(r.cl) + '</i>' : ''}</td>${cfg.rules ? `<td class="c ${r.exp < rl.lo ? 'x-lo' : (r.capped || r.over ? 'x-cap' : 'x-ok')}">${P1(r.exp)}%${r.capped ? '<i class="x-sub">before the cap ' + P1(r.rawExp) + '%</i>' : ''}</td>` : ''}<td class="n b">${CL(r.used)}</td>
             <td class="n">${r.pledged ? QTY(r.pledged) : '–'}</td><td class="n">${r.pledged ? A2(r.pledgedValue) : '–'}</td></tr>`).join('')
             + nonElig.map((r, i) => `<tr class="ne"><td class="c">${elig.length + i + 1}</td><td>${esc(r.name)}</td><td class="c">${esc(r.type)}</td>
             <td class="n">${QTY(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
