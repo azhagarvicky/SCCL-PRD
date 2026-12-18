@@ -1,4 +1,4 @@
-"""Internal communications – LMS mail alerts to the OPS / Treasury teams (DISC-267).
+"""Internal communications – LMS mail alerts to the OPS / Accounts teams (DISC-267).
 
 Generated once from LAMF_LMS_Mail_Alert_Requirement_V3_Updated.xlsx (sheet "Mail Alert Content") shared by the owner;
 edit here from now on. Shown on internal-communications.html; every alert has a mail preview page internal/IC-NN.html.
@@ -174,12 +174,12 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'sarathananthan.m@shriramcredit.in'])]),
  ('ACTIVE',
   'REQUESTED→PENDING DISBURSEMENT',
-  'OPS Team Disbursement Approval completed; Treasury Team Disbursement Approval becomes pending',
-  'Action Required | {{LAN}} | Treasury Disbursement Approval',
-  'Treasury Disbursement Approval Pending',
+  'OPS Team Disbursement Approval completed; Accounts Team Disbursement Approval becomes pending',
+  'Action Required | {{LAN}} | Accounts Disbursement Approval',
+  'Accounts Disbursement Approval Pending',
   '{{To User Name}}',
   '{{LAN}} for customer {{Customer Name}} has received OPS Disbursement Approval for {{Disbursement Amount}}. The current disbursement status is '
-  'PENDING DISBURSEMENT, and Treasury Disbursement Approval is pending.',
+  'PENDING DISBURSEMENT, and Accounts Disbursement Approval is pending.',
   [('If withdrawal amount <5L',
     ['k.natarajan@shriramcredit.in'],
     ['satyaparida@shriramcredit.in',
@@ -250,8 +250,8 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'sarathananthan.m@shriramcredit.in'])]),
  ('ACTIVE',
   'INITIATED→APPROVED',
-  'Bank disbursement completed and UTR status successfully updated by Treasury Team',
-  'Settled | {{LAN}} | Treasury Disbursement Approved',
+  'Bank disbursement completed and UTR status successfully updated by Accounts Team',
+  'Settled | {{LAN}} | Accounts Disbursement Approved',
   'Disbursement Completed',
   '{{To User Name}}',
   '{{LAN}} for customer {{Customer Name}} has been successfully disbursed for {{Disbursement Amount}}, and the UTR has been updated. The current '
@@ -288,8 +288,8 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'sarathananthan.m@shriramcredit.in'])]),
  ('ACTIVE',
   'INITIATED→REJECTED',
-  'Initiated disbursement rejected/failed as per process and status file uploaded by Treasury Team',
-  'Rejected | {{LAN}} | Treasury Disbursement Approval',
+  'Initiated disbursement rejected/failed as per process and status file uploaded by Accounts Team',
+  'Rejected | {{LAN}} | Accounts Disbursement Approval',
   'Disbursement Rejected',
   '{{To User Name}}',
   '{{LAN}} for customer {{Customer Name}} has a disbursement request of {{Disbursement Amount}} that has been REJECTED.',
@@ -323,15 +323,15 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'kruthika.s@shriramcredit.in',
      'sachin.patil@shriramcredit.in',
      'sarathananthan.m@shriramcredit.in'])]),
- # DISC-602 – second version of alert 11 (the owner keeps alert 11 as it is): title “Treasury Disbursement Rejected”
- # and the body names the Treasury Team.
+ # DISC-602 – second version of alert 11 (the owner keeps alert 11 as it is): title “Accounts Disbursement Rejected”
+ # and the body names the Accounts Team.
  ('ACTIVE',
   'INITIATED→REJECTED',
-  'Initiated disbursement rejected/failed as per process and status file uploaded by Treasury Team',
-  'Rejected | {{LAN}} | Treasury Disbursement Approval',
-  'Treasury Disbursement Rejected',
+  'Initiated disbursement rejected/failed as per process and status file uploaded by Accounts Team',
+  'Rejected | {{LAN}} | Accounts Disbursement Approval',
+  'Accounts Disbursement Rejected',
   '{{To User Name}}',
-  '{{LAN}} for customer {{Customer Name}} has a disbursement request of {{Disbursement Amount}} that has been REJECTED by the Treasury Team.',
+  '{{LAN}} for customer {{Customer Name}} has a disbursement request of {{Disbursement Amount}} that has been REJECTED by the Accounts Team.',
   [('If withdrawal amount <5L',
     ['k.natarajan@shriramcredit.in'],
     ['satyaparida@shriramcredit.in',
@@ -362,14 +362,14 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'kruthika.s@shriramcredit.in',
      'sachin.patil@shriramcredit.in',
      'sarathananthan.m@shriramcredit.in'])]),
- # DISC-602 – new scenario: PENDING DISBURSEMENT → INITIATED, done by the Treasury Team.
+ # DISC-602 – new scenario: PENDING DISBURSEMENT → INITIATED, done by the Accounts Team.
  ('ACTIVE',
   'PENDING DISBURSEMENT→INITIATED',
-  'Treasury Team approves the pending disbursement and initiates it to the bank',
-  'Status Update | {{LAN}} | Treasury Disbursement Initiated',
+  'Accounts Team approves the pending disbursement and initiates it to the bank',
+  'Status Update | {{LAN}} | Accounts Disbursement Initiated',
   'Disbursement Initiated',
   '{{To User Name}}',
-  '{{LAN}} for customer {{Customer Name}} has a disbursement request of {{Disbursement Amount}} that has been INITIATED by the Treasury Team. The current disbursement status is INITIATED.',
+  '{{LAN}} for customer {{Customer Name}} has a disbursement request of {{Disbursement Amount}} that has been INITIATED by the Accounts Team. The current disbursement status is INITIATED.',
   [('If withdrawal amount <5L',
     ['k.natarajan@shriramcredit.in'],
     ['satyaparida@shriramcredit.in',
@@ -400,14 +400,14 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'kruthika.s@shriramcredit.in',
      'sachin.patil@shriramcredit.in',
      'sarathananthan.m@shriramcredit.in'])]),
- # DISC-602 – new scenario: PENDING DISBURSEMENT → REJECTED, done by the Treasury Team.
+ # DISC-602 – new scenario: PENDING DISBURSEMENT → REJECTED, done by the Accounts Team.
  ('ACTIVE',
   'PENDING DISBURSEMENT→REJECTED',
-  'Treasury Team rejects the disbursement request pending with them',
-  'Rejected | {{LAN}} | Treasury Disbursement Approval',
-  'Treasury Disbursement Rejected',
+  'Accounts Team rejects the disbursement request pending with them',
+  'Rejected | {{LAN}} | Accounts Disbursement Approval',
+  'Accounts Disbursement Rejected',
   '{{To User Name}}',
-  '{{LAN}} for customer {{Customer Name}} has a disbursement request of {{Disbursement Amount}} that has been REJECTED by the Treasury Team.',
+  '{{LAN}} for customer {{Customer Name}} has a disbursement request of {{Disbursement Amount}} that has been REJECTED by the Accounts Team.',
   [('If withdrawal amount <5L',
     ['k.natarajan@shriramcredit.in'],
     ['satyaparida@shriramcredit.in',
@@ -438,12 +438,12 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'kruthika.s@shriramcredit.in',
      'sachin.patil@shriramcredit.in',
      'sarathananthan.m@shriramcredit.in'])]),
- # DISC-361 – Waiver BRD: waive-off and rejection are ONE request that needs the Treasury approval (replaces the “Charges Waived
- # Off” and “DRAFT Application Rejected” alerts of DISC-343 / DISC-348). 12 – OPS submits → Treasury; 13 – Treasury approves → OPS.
+ # DISC-361 – Waiver BRD: waive-off and rejection are ONE request that needs the Accounts approval (replaces the “Charges Waived
+ # Off” and “DRAFT Application Rejected” alerts of DISC-343 / DISC-348). 12 – OPS submits → Accounts; 13 – Accounts approves → OPS.
  # Recipients: 12 as the old Charges Waived Off alert (DISC-347), 13 as the De-pledge alert (DISC-360) – to be confirmed.
  ('DRAFT',
   'NA',
-  'The OPS checker (OPS L2 / OPS L3) approves the waive-off and rejection request – Treasury approval pending (DISC-362)',
+  'The OPS checker (OPS L2 / OPS L3) approves the waive-off and rejection request – Accounts approval pending (DISC-362)',
   'Action Required | {{LAN}} | Approval Required – Waive-off & Rejection',
   'Approval Required – Waive-off & Rejection',
   '{{To User Name}}',
@@ -459,7 +459,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
   'Maker: {{OPS Maker Name}} on {{Submitted Date & Time}}. Checker: {{OPS Checker Name}} on {{Checker Approval Date & Time}}. '
   'Please approve or decline the request in LMS (Approvals tab of the LAN). On approval, the waive-off is applied and the LAN is rejected; '
   'on decline, the request is cancelled and the LAN stays in DRAFT.',
-  [('Any Sanction amount (Treasury L1 / L2 / L3)',
+  [('Any Sanction amount (Accounts L1 / L2 / L3)',
     ['k.natarajan@shriramcredit.in'],
     ['satyaparida@shriramcredit.in',
      'richajayswal@shriramcredit.in',
@@ -476,11 +476,11 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'sarathananthan.m@shriramcredit.in'])]),
  ('DRAFT→REJECTED',
   'NA',
-  'Treasury approves the waive-off and rejection request in LMS (Approve → “Yes”) – the waive-off is applied and the LAN is rejected',
+  'Accounts approves the waive-off and rejection request in LMS (Approve → “Yes”) – the waive-off is applied and the LAN is rejected',
   'Approved | {{LAN}} | Waive-off & Rejection',
   'Waive-off & Rejection Approved',
   '{{To User Name}}',
-  'The waive-off and rejection request for {{LAN}} of customer {{Customer Name}} has been approved by Treasury. The LAN has been '
+  'The waive-off and rejection request for {{LAN}} of customer {{Customer Name}} has been approved by Accounts. The LAN has been '
   'REJECTED. Type of waive-off: {{Waive-off Type}}.\n'
   '| Charges Name | Amount of Charges | Waived off Charges | Payable Charges\n'
   '| Processing Fee | 883.82 | 500.00 | 383.82\n'
@@ -489,9 +489,9 @@ INTERNAL = [('DRAFT→SUBMITTED',
   '| Stamp Duty Charges | 236.00 | 0.00 | 236.00\n'
   '| Total | 1,768.82 | 500.00 | 1,268.82\n'
   'Rejection reason: {{Rejection Reason}}\n'
-  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; approved by {{Treasury User Name}} on {{Approval Date & Time}}. The '
+  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; approved by {{Accounts User Name}} on {{Approval Date & Time}}. The '
   'rejection SMS and mail have been sent to the customer – with the payment link for {{Balance Payable}} (no or partial waive-off) or '
-  'without it (full waive-off). The units will be de-pledged after the customer pays and Treasury confirms the payment, or straight away '
+  'without it (full waive-off). The units will be de-pledged after the customer pays and Accounts confirms the payment, or straight away '
   'for a full waive-off.',
   [('Any Sanction amount',
     ['richajayswal@shriramcredit.in'],
@@ -508,12 +508,12 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'sachin.patil@shriramcredit.in',
      'sarathananthan.m@shriramcredit.in',
      'k.natarajan@shriramcredit.in'])]),
- # DISC-351 – Waiver BRD: the customer pays the charges in the LOS after a DRAFT rejection – Treasury has to confirm in LMS
- # before the de-pledge. To Treasury, Cc OPS – same recipients as the Charges Waived Off alert (DISC-347).
+ # DISC-351 – Waiver BRD: the customer pays the charges in the LOS after a DRAFT rejection – Accounts has to confirm in LMS
+ # before the de-pledge. To Accounts, Cc OPS – same recipients as the Charges Waived Off alert (DISC-347).
  ('REJECTED',
   'NA',
   'The customer pays the charges in the LOS (payment link) after the DRAFT LAN is rejected – payment successful',
-  'Action Required | {{LAN}} | Charges Payment Received – Treasury Confirmation',
+  'Action Required | {{LAN}} | Charges Payment Received – Accounts Confirmation',
   'Charges Payment Received',
   '{{To User Name}}',
   'Customer {{Customer Name}} has paid charges of {{Amount Paid}} for {{LAN}} (REJECTED).\n'
@@ -542,15 +542,15 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'kruthika.s@shriramcredit.in',
      'sachin.patil@shriramcredit.in',
      'sarathananthan.m@shriramcredit.in'])]),
- # DISC-359 – Waiver BRD: Treasury confirms the customer's charges payment in LMS (after the UNO transaction) – mail to OPS to
+ # DISC-359 – Waiver BRD: Accounts confirms the customer's charges payment in LMS (after the UNO transaction) – mail to OPS to
  # initiate the de-pledge. To / Cc as given by the owner (DISC-360).
  ('REJECTED',
   'NA',
-  'Treasury confirms the customer’s charges payment in LMS (Approvals tab → Confirm Payment), after the payment is transacted in UNO',
+  'Accounts confirms the customer’s charges payment in LMS (Approvals tab → Confirm Payment), after the payment is transacted in UNO',
   'Action Required | {{LAN}} | Charges Received – Initiate De-pledge',
   'Charges Received – Initiate De-pledge',
   '{{To User Name}}',
-  'The charges of {{Amount Paid}} paid by customer {{Customer Name}} for {{LAN}} (REJECTED) have been received and confirmed by Treasury, '
+  'The charges of {{Amount Paid}} paid by customer {{Customer Name}} for {{LAN}} (REJECTED) have been received and confirmed by Accounts, '
   'and the transaction is posted in UNO.\n'
   '| Charges Name | Amount of Charges | Waived off Charges | Amount Paid\n'
   '| Processing Fee | 883.82 | 500.00 | 383.82\n'
@@ -558,7 +558,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
   '| Lien Removal Charges | 118.00 | 0.00 | 118.00\n'
   '| Stamp Duty Charges | 236.00 | 0.00 | 236.00\n'
   '| Total | 1,768.82 | 500.00 | 1,268.82\n'
-  'Transaction ID: {{Transaction ID}}. Receipt No.: {{Receipt No}}. Confirmed by {{Treasury User Name}} on {{Confirmation Date & Time}}.\n'
+  'Transaction ID: {{Transaction ID}}. Receipt No.: {{Receipt No}}. Confirmed by {{Accounts User Name}} on {{Confirmation Date & Time}}.\n'
   'Please initiate the de-pledge of the pledged Mutual Fund units in LMS (Approvals tab of the LAN → Initiate De-pledge).',
   [('Any Sanction amount',
     ['richajayswal@shriramcredit.in'],
@@ -592,7 +592,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
   '| Stamp Duty Charges | 236.00 | 0.00 | 236.00\n'
   '| Total | 1,768.82 | 500.00 | 1,268.82\n'
   'Rejection reason: {{Rejection Reason}}\n'
-  'Please review the request in LMS (Approvals tab of the LAN): approve it (it then goes to Treasury), change the amounts (the note and a '
+  'Please review the request in LMS (Approvals tab of the LAN): approve it (it then goes to Accounts), change the amounts (the note and a '
   'file are required) or decline it (the request is cancelled).',
   [('Any Sanction amount (OPS L2 / L3)',
     ['richajayswal@shriramcredit.in'],
@@ -609,11 +609,11 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'sachin.patil@shriramcredit.in',
      'sarathananthan.m@shriramcredit.in',
      'k.natarajan@shriramcredit.in'])]),
- # DISC-372 – Waiver BRD: the checker or Treasury declines a waive-off request (DRAFT / SUBMITTED / ACCOUNT OPENED with the rejection, or
+ # DISC-372 – Waiver BRD: the checker or Accounts declines a waive-off request (DRAFT / SUBMITTED / ACCOUNT OPENED with the rejection, or
  # ACTIVE) – mail to the maker. Recipients as the OPS alerts (<5L / >=5L) – to be confirmed.
  ('DRAFT / SUBMITTED / ACCOUNT OPENED / ACTIVE',
   'NA',
-  'The OPS checker or Treasury declines a waive-off request in LMS – the request is cancelled',
+  'The OPS checker or Accounts declines a waive-off request in LMS – the request is cancelled',
   'Declined | {{LAN}} | Waive-off Request',
   'Waive-off Request Declined',
   '{{To User Name}}',
@@ -637,7 +637,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'sachin.patil@shriramcredit.in',
      'sarathananthan.m@shriramcredit.in',
      'k.natarajan@shriramcredit.in'])]),
- # DISC-372 – Waiver BRD: ACTIVE loan waive-off (≡ menu → Waive-off page) – same maker → checker → Treasury approval as the
+ # DISC-372 – Waiver BRD: ACTIVE loan waive-off (≡ menu → Waive-off page) – same maker → checker → Accounts approval as the
  # Approvals-tab waive-off; recipients as alerts 16 / 12 / 13 – to be confirmed.
  ('ACTIVE',
   'NA',
@@ -652,7 +652,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
   '| Stamp Duty Charges | 236.00 | 236.00 | 0.00\n'
   '| Total | 1,119.82 | 536.00 | 583.82\n'
   'Reason: {{Waive-off Reason}}\n'
-  'Please review the request in LMS (Approvals tab of the LAN) and approve it with a note (it then goes to Treasury) or decline it with a '
+  'Please review the request in LMS (Approvals tab of the LAN) and approve it with a note (it then goes to Accounts) or decline it with a '
   'note (the request is cancelled).',
   [('Any Sanction amount (OPS)',
     ['richajayswal@shriramcredit.in'],
@@ -671,7 +671,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'k.natarajan@shriramcredit.in'])]),
  ('ACTIVE',
   'NA',
-  'The OPS checker approves the waive-off request for an ACTIVE loan – Treasury approval pending',
+  'The OPS checker approves the waive-off request for an ACTIVE loan – Accounts approval pending',
   'Action Required | {{LAN}} | Approval Required – Waive-off',
   'Approval Required – Waive-off',
   '{{To User Name}}',
@@ -684,7 +684,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
   'Reason: {{Waive-off Reason}}\n'
   'Maker: {{OPS Maker Name}}. Checker: {{OPS Checker Name}} on {{Checker Approval Date & Time}}. Please approve or decline the request in LMS '
   '(Approvals tab of the LAN). On approval, the waiver is posted in the Statement of Account; on decline, the request is cancelled.',
-  [('Any Sanction amount (Treasury L1 / L2 / L3)',
+  [('Any Sanction amount (Accounts L1 / L2 / L3)',
     ['k.natarajan@shriramcredit.in'],
     ['satyaparida@shriramcredit.in',
      'richajayswal@shriramcredit.in',
@@ -701,17 +701,17 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'sarathananthan.m@shriramcredit.in'])]),
  ('ACTIVE',
   'NA',
-  'Treasury approves the waive-off request for an ACTIVE loan – the waiver is posted in the Statement of Account',
+  'Accounts approves the waive-off request for an ACTIVE loan – the waiver is posted in the Statement of Account',
   'Approved | {{LAN}} | Waive-off',
   'Waive-off Approved',
   '{{To User Name}}',
-  'The waive-off request for the active loan {{LAN}} of customer {{Customer Name}} has been approved by Treasury. Type of waive-off: '
+  'The waive-off request for the active loan {{LAN}} of customer {{Customer Name}} has been approved by Accounts. Type of waive-off: '
   '{{Waive-off Type}}.\n'
   '| Charge Type | Amount | Waived Off | Balance\n'
   '| Processing fee | 2,338.00 | 1,000.00 | 1,338.00\n'
   '| Pledge | 531.00 | 531.00 | 0.00\n'
   '| Total | 2,869.00 | 1,531.00 | 1,338.00\n'
-  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; approved by {{Treasury User Name}} on {{Approval Date & Time}}. '
+  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; approved by {{Accounts User Name}} on {{Approval Date & Time}}. '
   'The waived amount is posted in the Statement of Account with a waiver narration; the balance is collected as per the existing process.',
   [('Any Sanction amount (OPS)',
     ['richajayswal@shriramcredit.in'],
@@ -760,7 +760,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
  # kept unchanged (as it is today) so the two can be compared; this one replaces it once the Waiver BRD is live.
  ('SUBMITTED→REJECTED',
   'NA',
-  'TO BE ADDED (revised alert 3) – Loan Account Opening Approval with the waive-off; Treasury has approved the rejection request',
+  'TO BE ADDED (revised alert 3) – Loan Account Opening Approval with the waive-off; Accounts has approved the rejection request',
   'Rejected Account Opening | {{LAN}} | {{Waive-off Type}}',
   'Loan Account Opening Rejected – with Waive-off',
   '{{To User Name}}',
@@ -773,9 +773,9 @@ INTERNAL = [('DRAFT→SUBMITTED',
   '| Stamp Duty Charges | 236.00 | 0.00 | 236.00\n'
   '| Total | 1,768.82 | 500.00 | 1,268.82\n'
   'Rejection reason: {{Rejection Reason}}\n'
-  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; approved by {{Treasury User Name}} on {{Approval Date & Time}}. The '
+  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; approved by {{Accounts User Name}} on {{Approval Date & Time}}. The '
   'rejection SMS and mail have been sent to the customer – with the payment link for {{Balance Payable}} (no or partial waive-off) or '
-  'without it (full waive-off). The units will be de-pledged after the customer pays and Treasury confirms the payment, or straight away '
+  'without it (full waive-off). The units will be de-pledged after the customer pays and Accounts confirms the payment, or straight away '
   'for a full waive-off.',
   [('Any Sanction amount',
     ['richajayswal@shriramcredit.in'],
@@ -790,7 +790,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
  # kept unchanged (as it is today) so the two can be compared; this one replaces it once the Waiver BRD is live.
  ('ACCOUNT OPENED→REJECTED',
   'NA',
-  'TO BE ADDED (revised alert 5) – Loan Lodgement Approval with the waive-off; Treasury has approved the rejection request',
+  'TO BE ADDED (revised alert 5) – Loan Lodgement Approval with the waive-off; Accounts has approved the rejection request',
   'Rejected Loan Lodgement | {{LAN}} | {{Waive-off Type}}',
   'Loan Lodgement Rejected – with Waive-off',
   '{{To User Name}}',
@@ -803,9 +803,9 @@ INTERNAL = [('DRAFT→SUBMITTED',
   '| Stamp Duty Charges | 236.00 | 0.00 | 236.00\n'
   '| Total | 1,768.82 | 500.00 | 1,268.82\n'
   'Rejection reason: {{Rejection Reason}}\n'
-  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; approved by {{Treasury User Name}} on {{Approval Date & Time}}. The '
+  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; approved by {{Accounts User Name}} on {{Approval Date & Time}}. The '
   'rejection SMS and mail have been sent to the customer – with the payment link for {{Balance Payable}} (no or partial waive-off) or '
-  'without it (full waive-off). The units will be de-pledged after the customer pays and Treasury confirms the payment, or straight away '
+  'without it (full waive-off). The units will be de-pledged after the customer pays and Accounts confirms the payment, or straight away '
   'for a full waive-off.',
   [('Any Sanction amount',
     ['satyaparida@shriramcredit.in'],
@@ -832,7 +832,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
   '| Lien Removal Charges | 118.00 | 0.00 | 118.00\n'
   '| Stamp Duty Charges | 236.00 | 0.00 | 236.00\n'
   '| Total | 1,768.82 | 500.00 | 1,268.82\n'
-  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; Treasury: {{Treasury User Name}} (only with a full or partial waive-off); '
+  'Maker: {{OPS Maker Name}}; checker: {{OPS Checker Name}}; Accounts: {{Accounts User Name}} (only with a full or partial waive-off); '
   'approved on {{Approval Date & Time}}. The payable charges are shown in LMS and posted in UNO at the first withdrawal or repayment.\n'
   'Loan Lodgement Approval is pending. Please review and complete the process.',
   [('Any Sanction amount',
@@ -847,7 +847,7 @@ INTERNAL = [('DRAFT→SUBMITTED',
      'sarathananthan.m@shriramcredit.in'])])]
 
 # DISC-591: product alerts (LMS → Products). Same format as the loan alerts; recipients to be confirmed by the owner
-# (now: TO the OPS mailbox, CC the OPS / Treasury list of alert 1). Product status in the trigger text; LAN / disbursement status NA.
+# (now: TO the OPS mailbox, CC the OPS / Accounts list of alert 1). Product status in the trigger text; LAN / disbursement status NA.
 INTERNAL += [
  ('NA (Product: IN REVIEW)', 'NA',
   'The OPS maker creates a product in the LMS (Products → Create a product → Submit) – the product is IN REVIEW and its approval is pending with the OPS checker',

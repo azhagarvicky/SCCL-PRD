@@ -83,7 +83,7 @@ LEARN = [
        "My Pending Approvals and All Approvals – product creation, loan account opening and the other "
        "change types, and the Maker / Checker rule.", ""),
       ("lms-08", "Disbursement Management", "",
-       "The withdrawal request, the OPS and Treasury approvals, and the disbursement statuses.", ""),
+       "The withdrawal request, the OPS and Accounts approvals, and the disbursement statuses.", ""),
       ("lms-09", "Reports", "",
        "The reports the LMS provides and who uses them.", ""),
       ("lms-10", "Settings", "",

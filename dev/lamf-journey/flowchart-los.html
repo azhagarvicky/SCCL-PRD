@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LAMF – LOS flowchart</title>
 <!-- DISC-558 / 559: LOS (customer journey) flowchart, page by page – every screen box opens the prototype screen. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
-<link rel="stylesheet" href="assets/lamf.css?v=2a1550b6">
+<link rel="stylesheet" href="assets/lamf.css?v=a077d929">
 <link rel="stylesheet" href="assets/flow.css?v=f7c05c9c">
 </head>
 <body>
@@ -101,7 +101,7 @@
     ['e22', 'err', 36, '19.2) E-Mandate failed', 'retry the mandate', 's', 1, '', 'LOS screen 19.2', [], S('19.2) Agreement and E-Mandate Page E-Mandate failed')],
     ['c222', 'cust', 37, '22.2) Mandate authenticated', 'success', 's', 1, '', 'LOS screen 22.2', ['c23'], S('22.2) E-Mandate Authenticated Successfully')],
     ['c23', 'cust', 38, '23) Application submitted', 'sent to the LMS for approval', 's', 1, 'SUBMITTED', 'LOS screen 23; Waiver BRD S 5', ['ap'], S('23) Loan Application Submitted Page')],
-    ['ap', 'lms', 39, 'Loan approval', 'OPS Checker (+ Treasury for a waive-off)', 's', 1, 'ACTIVE', 'Waiver BRD S 5 – 7', ['c24'], 'lms-app/approvals.html'],
+    ['ap', 'lms', 39, 'Loan approval', 'OPS Checker (+ Accounts for a waive-off)', 's', 1, 'ACTIVE', 'Waiver BRD S 5 – 7', ['c24'], 'lms-app/approvals.html'],
     ['c24', 'cust', 40, '24) Your Loans', 'after Ops approval: ACTIVE', 's', 1, '', 'LOS screen 24', [], S('24) Your Loans Page')]
   ];
   LAMF_FLOW.draw({ lanes: LANES, flow: FLOW, groups: [['SCCL LMS', 'lms', 'lms', '#0E7C66', '#fff'], ['SCCL LOS', 'cust', 'err', '#F2B705', '#0A0A0A'], ['Third-party providers (vendors)', 'otp', 'bank', '#0A1F5C', '#fff']], cols: 41, laneH: 120, colW: 158, boxW: 140, boxH: 76 });

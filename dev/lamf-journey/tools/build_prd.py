@@ -106,7 +106,7 @@ TO_IMPLEMENT = [
   change('The customer with an ongoing application can always click Yes, Continue and carry on with that application',
          'Once OPS raises a rejection request for the application in LMS (Waiver BRD), the customer cannot continue that existing loan '
          'application – it stays stopped while the request is pending and after the LAN is REJECTED, and the LOS shows a message instead '
-         '(wording to be confirmed). The customer can still start a fresh loan application. If the checker or Treasury declines the '
+         '(wording to be confirmed). The customer can still start a fresh loan application. If the checker or Accounts declines the '
          'rejection request, the customer can continue the existing application again (DISC-465)'), '27-11-2026'),
 ]
 # Moved here only when the owner confirms the item is live in the LOS journey:
