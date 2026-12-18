@@ -17,9 +17,9 @@ CHARGES = [   # (charge, amount, when it is incurred) – amounts confirmed by t
     # before it (scenario 2 – pledged only) the Lien Marking and Lien Removal charges apply on their own
     ("Lien Marking Charge", "₹450 + GST (₹531)", "When the units are pledged (S 2 onwards). Full waive-off only."),
     ("Lien Removal Charge", "₹100 + GST (₹118)", "When the units are pledged (S 2 onwards). Full waive-off only."),
-    ("Stamp Duty Charge", "₹200 + GST (₹236)", "From the Sanction Letter (S 3 onwards). Full waive-off only."),
+    ("Stamp Duty Charge", "₹200 + GST (₹236)", "From the Sanction Letter (Scenario 3 onwards). Full waive-off only."),
     ("Processing Fee Charge", "Processing Fee* from the fee structure less ₹750 (Lien Marking ₹450 + Lien Removal ₹100 + Stamp Duty ₹200), + GST "
-     "(sample ₹1,499 − ₹750 = ₹749 + GST = ₹883.82)", "From the Sanction Letter (S 3 onwards). Any amount can be waived."),
+     "(sample ₹1,499 − ₹750 = ₹749 + GST = ₹883.82)", "From the Sanction Letter (Scenario 3 onwards). Any amount can be waived."),
     ("Bounce Charge", "₹100 + GST (₹118) per instance", "Active loan, when an EMI bounces"),
     ("Penal Charge", "36% a year on the unpaid interest / EMI – no GST", "Active loan, on a delay or default"),
     ("Loan Renewal Charge", "₹999 + GST (₹1,178.82)", "Active loan, on renewal"),
@@ -777,7 +777,7 @@ headed Annexure 2, and the loan application form is also headed Annexure 2.</li>
 # Waiver BRD – scenario-wise version (DISC-398): same requirements, written scenario by scenario, point by point.
 # ---------------------------------------------------------------------------------------------------------------------------
 def _waiver_scen_body():
-    """Scenario-wise Waiver BRD (DISC-398, rewritten DISC-441): common rules once, then S 1 – S 7 step by step in one flow, with the
+    """Scenario-wise Waiver BRD (DISC-398, rewritten DISC-441): each scenario in full, Scenario 1 to Scenario 7, step by step in one flow, with the
     sample templates (To be confirmed) and the UNO entry of each case. Same rules as the main Waiver BRD."""
     TBC = '<span class="brd-tbc">To be confirmed</span>'
     lk = lambda href, t: f'<a href="{href}" target="_blank" rel="noopener">{t}</a>'
@@ -863,9 +863,9 @@ def _waiver_scen_body():
             e_part = [("PF", 325.27), ("LM", 450), ("LR", 100), ("SD", 200), ("GST", 193.55)]
         to, k = "REJECTED", first
         kn, kp = ("s2-1", "s2-3") if lm_lr else ("s3-1", "s3-3")   # DISC-450: payment journey and receipt for this case
-        return (f"<h4>S {n}.{k} – Reject Without Waive-off</h4>" + ol(chain("reject", to, t_alert, p2 + "no") + PAY(full, m_link, kn)) + uno(e_no)
-                + f"<h4>S {n}.{k + 1} – Reject With Full Waive-off</h4>" + ol(chain("reject", to, t_alert, p2 + "full") + NOPAY(m_none)) + uno([])
-                + f"<h4>S {n}.{k + 2} – Reject With Partial Waive-off</h4><p>Example: {ptxt}.</p>"
+        return (f"<h4>Scenario {n}.{k} – Reject Without Waive-off</h4>" + ol(chain("reject", to, t_alert, p2 + "no") + PAY(full, m_link, kn)) + uno(e_no)
+                + f"<h4>Scenario {n}.{k + 1} – Reject With Full Waive-off</h4>" + ol(chain("reject", to, t_alert, p2 + "full") + NOPAY(m_none)) + uno([])
+                + f"<h4>Scenario {n}.{k + 2} – Reject With Partial Waive-off</h4><p>Example: {ptxt}.</p>"
                 + ol(chain("reject", to, t_alert, p2 + "partial" if lm_lr else "") + PAY(part, m_link, kp)) + uno(e_part))
 
     def approve_subs(n):
@@ -873,16 +873,16 @@ def _waiver_scen_body():
         cust = ("The customer gets no SMS or mail at this stage." if n == 5 else
                 "The customer gets the Loan Lodgement Approval SMS and mail (already in use)." + S(lk("communications.html", "SMS row 13")))
         post = lambda what: [cust, what, "There is no de-pledge and no payment link – the loan continues."]
-        return (f"<h4>S {n}.1 – Approve Without Waive-off</h4>"
+        return (f"<h4>Scenario {n}.1 – Approve Without Waive-off</h4>"
                 + ol(["OPS maker (OPS L1) adds the note (mandatory), uploads the file (mandatory) and clicks <b>Approve</b> without a waive-off. " + MAIL("OPS Checker", "Treasury") + S(IC(16, "no")),
                       f"OPS checker (OPS L2 or OPS L3) checks, adds the note (mandatory) and approves. There is no Treasury approval. The LAN status changes to <b>{to}</b>."
                       + (" " + INFO("OPS", "Treasury") + S(IC(24, "no")) if n == 5 else "")]
                      + post("LMS shows the charges split, each with GST – Processing Fee ₹883.82, Lien Marking ₹531, Lien Removal ₹118 and Stamp Duty "
                             "₹236 (₹1,768.82 in all; the customer sees one Processing Fee*). They are posted in UNO, each charge separately, at the "
                             "first withdrawal or repayment."))
-                + f"<h4>S {n}.2 – Approve With Full Waive-off</h4>"
+                + f"<h4>Scenario {n}.2 – Approve With Full Waive-off</h4>"
                 + ol(chain("approve", to, (lambda v: IC(24, v)) if n == 5 else (lambda v: IC(13, v)), "full") + post("LMS shows the four charges as waived, with ₹0 payable for each. There is no UNO entry."))
-                + f"<h4>S {n}.3 – Approve With Partial Waive-off</h4><p>Example: ₹500 of the Processing Fee waived.</p>"
+                + f"<h4>Scenario {n}.3 – Approve With Partial Waive-off</h4><p>Example: ₹500 of the Processing Fee waived.</p>"
                 + ol(chain("approve", to, (lambda v: IC(24, v)) if n == 5 else (lambda v: IC(13, v))) + post("LMS shows the charges split – Processing Fee ₹383.82 (₹500 waived), Lien Marking ₹531, "
                                                          "Lien Removal ₹118 and Stamp Duty ₹236 (₹1,268.82 in all). They are posted in UNO, each "
                                                          "charge separately, at the first withdrawal or repayment.")))
@@ -893,7 +893,7 @@ def _waiver_scen_body():
         w = ("<br><b>Waive-off</b> LMS sets the request as <b>No</b>, <b>Partial</b> or <b>Full</b> from the amount left to pay"
              + (" – raised from the ≡ menu → Waive-off page and approved in the Approvals tab, as the LAN is ACTIVE."
                 if n == 7 else ", and it goes with the Reject or Approve as one request.") if wv else "")
-        return (f"<h3>2.{n} S {n} – {st}: customer dropped off {drop}</h3>"
+        return (f"<h3>Scenario {n} – {st}: customer dropped off {drop}</h3>"
                 f"<p><b>Charges</b> {charges}<br><b>What OPS can do</b> {ops}{a}{w}<br>"
                 f"<b>LAN status can change to</b> {to}</p>" + flow(steps))
 
@@ -917,7 +917,7 @@ def _waiver_scen_body():
 
     return f"""
 <p class="brd-note">The Charges Waiver BRD, written scenario by scenario for an easy read from start to end. Section 2 walks through each
-scenario (S 1 – S 7) step by step – the charges, who approves, the mails, the customer payment, the receipt, the UNO entry and the
+scenario (Scenario 1 to Scenario 7) step by step – the charges, who approves, the mails, the customer payment, the receipt, the UNO entry and the
 de-pledge are written inside the scenario they belong to, so nothing has to be read elsewhere first. Sections 3 to 5 have the
 communication list, the UNO account codes and the open points.</p>
 <h2>1. Purpose</h2>
@@ -948,15 +948,15 @@ confirmed.</li>
 {DAY30}
 {reject_subs(3, 1, False)}
 
-<h3>2.4 S 4 – DRAFT: customer dropped off after the Loan Agreement e-Sign</h3>
-<p>Same as <b>S 3</b> (section 2.3) – S 4.1 to S 4.3 follow S 3.1 to S 3.3: the same charges, approvals, mails, payment, receipt, UNO entry
-and de-pledge. The only difference is that the customer has also e-signed the Loan Agreement. Each payable case links its own LOS payment journey and receipt because the amounts differ; S 4, S 5 and S 6 have the same amounts as S 3, so they use the S 3 screens.</p>
+<h3>Scenario 4 – DRAFT: customer dropped off after the Loan Agreement e-Sign</h3>
+<p>Same as <b>Scenario 3</b> – Scenario 4.1 to 4.3 follow Scenario 3.1 to 3.3: the same charges, approvals, mails, payment, receipt, UNO entry
+and de-pledge. The only difference is that the customer has also e-signed the Loan Agreement. Each payable case links its own LOS payment journey and receipt because the amounts differ; Scenario 4, Scenario 5 and Scenario 6 have the same amounts as Scenario 3, so they use the Scenario 3 screens.</p>
 
 {head(5, "SUBMITTED", "after the E-Mandate", PF4, "Approve or reject, with no, full or partial waive-off.", "ACCOUNT OPENED or REJECTED",
       START + ["Sanction Letter", "Loan Agreement e-Sign", "E-Mandate", "SUBMITTED", "Approve or Reject request", "Checker", "Treasury (if waived)", "ACCOUNT OPENED / REJECTED"])}
 <p class="brd-note">At this stage OPS does the <b>Loan Account Opening</b> in LMS with <b>Approve</b> or <b>Reject</b>. Approve moves the
 LAN from SUBMITTED to ACCOUNT OPENED; Reject moves it straight to REJECTED. With this BRD, OPS chooses the waive-off with both: Approve
-with no, full or partial waive-off (S 5.1 – S 5.3), or Reject with no, full or partial waive-off (S 5.4 – S 5.6).</p>
+with no, full or partial waive-off (Scenario 5.1 – 5.3), or Reject with no, full or partial waive-off (Scenario 5.4 – 5.6).</p>
 {approve_subs(5)}
 {reject_subs(5, 4, False)}
 
@@ -964,17 +964,17 @@ with no, full or partial waive-off (S 5.1 – S 5.3), or Reject with no, full or
       START + ["SUBMITTED", "Loan Account Opening", "ACCOUNT OPENED", "Approve or Reject request", "Checker", "Treasury (if waived)", "ACTIVE / REJECTED"])}
 <p class="brd-note">At this stage OPS does the <b>Loan Lodgement</b> in LMS with <b>Approve</b> or <b>Reject</b>. Approve moves the
 LAN from ACCOUNT OPENED to ACTIVE; Reject moves it straight to REJECTED. With this BRD, OPS chooses the waive-off with both: Approve
-with no, full or partial waive-off (S 6.1 – S 6.3), or Reject with no, full or partial waive-off (S 6.4 – S 6.6).</p>
+with no, full or partial waive-off (Scenario 6.1 – 6.3), or Reject with no, full or partial waive-off (Scenario 6.4 – 6.6).</p>
 {approve_subs(6)}
 {reject_subs(6, 4, False)}
 
 {head(7, "ACTIVE", "after the Loan Lodgement", "Processing Fee, Lien Marking, Lien Removal, Stamp Duty, Bounce, Penal, Loan Renewal, AMC and Bank Swap.",
       "Waive-off only, from the ≡ menu → Waive-off page. The loan cannot be rejected.", "No change – stays ACTIVE",
       ["LAN ACTIVE", "≡ → Waive-off page", "Waive-off request", "Approvals tab – Checker", "Treasury", "SOA updated"])}
-<h4>S 7.1 – Without Waive-off</h4>
+<h4>Scenario 7.1 – Without Waive-off</h4>
 {ol(["Nothing is selected on the Waive-off page, so the Waive-off button stays disabled and no request is raised.",
      "The charges stay in the SOA and are collected as usual."])}
-<h4>S 7.2 – With Full Waive-off</h4>
+<h4>Scenario 7.2 – With Full Waive-off</h4>
 {ol(["OPS maker (OPS L1) opens ≡ → Waive-off, selects the charges, adds the note (mandatory), uploads the file (mandatory) and clicks Waive-off. On “Yes, Waive Off”, the "
      "request goes to the Approvals tab. " + MAIL("OPS Checker", "Treasury") + S(IC(18, "full")),
      "OPS checker (OPS L2 or OPS L3) approves the request in the Approvals tab with a note (mandatory). " + MAIL("Treasury", "OPS") + S(IC(19, "full")),
@@ -984,8 +984,8 @@ with no, full or partial waive-off (S 6.1 – S 6.3), or Reject with no, full or
      "updates UNO only. Nothing is "
      "posted in UNO. The LAN stays ACTIVE.",
      "The customer gets no communication."])}
-<h4>S 7.3 – With Partial Waive-off</h4>
-{ol(["Same as S 7.2, with part of a charge waived (Processing Fee and the other charges only).",
+<h4>Scenario 7.3 – With Partial Waive-off</h4>
+{ol(["Same as Scenario 7.2, with part of a charge waived (Processing Fee and the other charges only).",
      "Example: ₹500 waived (₹423.73 charge plus ₹76.27 IGST) – the SOA balance goes from ₹1,768.82 to ₹1,268.82.",
      "The balance is collected as usual."])}
 <p><b>SOA example (ACTIVE) – Part A, application charges (₹500 of the Processing Fee waived)</b></p><table class='brd-table brd-soa'><thead><tr><th>Date</th><th>Transaction Details</th><th>Debit</th><th>Credit</th><th>Balance</th><th>DR / CR</th></tr></thead><tbody><tr><td>14-07-2025</td><td>Processing Fee Charges</td><td>883.82</td><td></td><td>883.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Lien Marking Charges</td><td>531.00</td><td></td><td>1,414.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Lien Removal Charges</td><td>118.00</td><td></td><td>1,532.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Stamp Duty Charges</td><td>236.00</td><td></td><td>1,768.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Waive-off – approved by Treasury (waiver narration)</td><td></td><td>500.00</td><td>1,268.82</td><td>CR</td></tr></tbody></table><p><b>SOA example (ACTIVE) – Part B, loan charges (₹500 waived)</b></p><table class='brd-table brd-soa'><thead><tr><th>Date</th><th>Transaction Details</th><th>Debit</th><th>Credit</th><th>Balance</th><th>DR / CR</th></tr></thead><tbody><tr><td>14-07-2025</td><td>Bounce Charge</td><td>118.00</td><td></td><td>118.00</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Penal Charges</td><td>50.00</td><td></td><td>168.00</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Loan Renewal Charge</td><td>1,178.82</td><td></td><td>1,346.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Annual Maintenance Charge (AMC)</td><td>1,178.82</td><td></td><td>2,525.64</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Bank Swap Charge</td><td>295.00</td><td></td><td>2,820.64</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Waive-off – approved by Treasury (waiver narration)</td><td></td><td>500.00</td><td>2,320.64</td><td>CR</td></tr></tbody></table>
@@ -1059,7 +1059,7 @@ with no, full or partial waive-off (S 6.1 – S 6.3), or Reject with no, full or
 
 BRDS = [
     {"slug": "waive-off-scenarios", "title": "Charges Waiver & Post-Pledge Drop-off – Scenario-wise", "status": "In Review", "updated": "28-11-2026",
-     "summary": "Waive charges (none, partial or full) with reject or approve, scenario by scenario (S 1 – S 7): approvals, mails, payment, de-pledge and UNO entries.",
+     "summary": "Waive charges (none, partial or full) with reject or approve, scenario by scenario (Scenario 1 to Scenario 7): approvals, mails, payment, de-pledge and UNO entries.",
      "body": _waiver_scen_body()},
     {"slug": "draft-lan-rejection", "title": "DRAFT LAN Rejection", "status": "Draft", "updated": "16-11-2026",
      "summary": "Reject a loan application in DRAFT status in LMS when the mutual fund units are pledged (DRAFT → REJECTED, "
