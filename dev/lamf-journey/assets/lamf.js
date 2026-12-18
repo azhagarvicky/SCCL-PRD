@@ -1712,7 +1712,8 @@
         }
 
         // All conditions met: mobile verified, consent given.
-        // Experian credit-score API would be called here with the mobile number (INT-001);
+        // The credit score is collected through Digitap, which fetches it from Experian (INT-001);
+        // the call goes out here with the mobile number once the consent is ticked;
         // the customer continues to PAN verification without waiting for the score.
         st = { wrongUntil: 0, resendUntil: 0 }; save();
         showErr('');
@@ -2012,8 +2013,10 @@
     cta.addEventListener('click', () => { if (chk.checked) go('06) LOS to MF Central Redirection loading page'); });   // grey CTA does nothing
   };
 
-  // Header pop ups (DISC-142): Credit Score icon → credit score from Experian; Profile icon → name as per PAN, PAN, Logout.
-  const CREDIT = { score: 790 };   // prototype value – the live score comes from Experian (INT-001)
+  // Header pop ups (DISC-142): Credit Score icon → credit score, collected through Digitap from Experian
+  // (DISC-661; the pop-up shows “Powered by experian”); Profile icon → name as per PAN, PAN, Logout.
+  const CREDIT = { score: 790 };   // prototype value – the live score is collected through Digitap,
+                                   // which fetches it from Experian (INT-001)
   const BANDS = [['Excellent', 826, 900, '#1E8E3E'], ['Very Good', 776, 825, '#34C759'], ['Good', 701, 775, '#FFC107'], ['Average', 601, 700, '#FF8C1A'], ['Needs Help', 300, 600, '#E02424']];
   const openPopup = (html) => {
     document.body.insertAdjacentHTML('beforeend', `<div class="overlay hdr-pop-ov"><div class="modal hdr-pop">${closeBtn}${html}</div></div>`);
