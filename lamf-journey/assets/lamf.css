@@ -1157,6 +1157,8 @@ body.page-screens { padding: 40px 76px; }
 .page-calc .calc-del { border: 1px solid #e3b4ae; background: #fff6f5; color: #B42318; border-radius: 8px; width: 34px; height: 36px; cursor: pointer; }
 .page-calc .calc-add { border: 1px dashed #b9c0cc; background: #fff; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .page-calc .calc-err { color: #B42318; font-size: 14px; min-height: 20px; margin: 14px 0 6px; }
+.page-calc .elig-go { background: var(--yellow); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; border: 0; border-radius: 8px; padding: 13px 30px; cursor: pointer; }
+.page-calc .elig-go:hover { filter: brightness(1.05); }
 .page-calc .calc-go { background: var(--yellow); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; border: 0; border-radius: 8px; padding: 13px 30px; cursor: pointer; }
 .page-calc .calc-out { margin-top: 22px; }
 .page-calc .calc-table { border-collapse: collapse; width: 100%; min-width: 980px; font-size: 13.5px; }
@@ -2580,3 +2582,39 @@ input.njb-point, .njb-point input { border-color: var(--yellow) !important; }
   .calc-form, .calc-tools, .calc-pdf, .home-top, .home-contact, .rv-fab, .comments-fab { display: none !important; }
   .calc-table { font-size: 10px; }
 }
+
+/* Calculator – the two calculators behind tabs, and the eligibility table (DISC-663) */
+.calc-tabs { display: flex; gap: 8px; margin: 0 0 18px; flex-wrap: wrap; }
+.calc-tab { cursor: pointer; font: 600 13.5px/1 inherit; padding: 10px 18px; border-radius: 9px;
+  border: 1px solid #c9d2de; background: #fff; color: #27364a; }
+.calc-tab:hover { border-color: #1b2b4b; }
+.calc-tab.on { background: #1b2b4b; border-color: #1b2b4b; color: #fff; }
+.calc-pane { display: none; }
+.calc-pane.on { display: block; }
+.elig-hint { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12.5px; color: #6b7482; line-height: 1.55; }
+.elig-wrap { overflow: auto; border: 1px solid #e3e8ee; border-radius: 10px; background: #fff; }
+.elig-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+.elig-table th { text-align: left; padding: 10px 10px; font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; color: #6b7482; background: #f6f8fb; border-bottom: 1px solid #e3e8ee; white-space: nowrap; }
+.elig-table td { padding: 7px 10px; border-bottom: 1px solid #eef1f5; font-size: 13px; vertical-align: middle; }
+.elig-table tr:last-child td { border-bottom: 0; }
+.elig-table td.n, .elig-table th.n { text-align: right; }
+.elig-table td.c { text-align: center; }
+.elig-table input[type="text"], .elig-table input:not([type]), .elig-table select {
+  width: 100%; font: 13px/1.3 inherit; color: #16202c; background: #fff;
+  border: 1px solid #d6dde6; border-radius: 6px; padding: 6px 8px; }
+.elig-table input.n { text-align: right; }
+.elig-table .e-name { min-width: 180px; }
+.elig-table .e-units, .elig-table .e-nav { min-width: 92px; }
+.elig-table tr.ne td { background: #fbfbfc; color: #8b94a1; }
+.elig-table .e-x { cursor: pointer; border: 0; background: transparent; color: #9aa4b0; font-size: 14px; padding: 4px 6px; }
+.elig-table .e-x:hover { color: #a62a20; }
+.elig-add, .elig-sample { margin: 12px 10px 0 0; cursor: pointer; font: 600 12.5px/1 inherit;
+  padding: 9px 15px; border-radius: 8px; border: 1px solid #c9d2de; background: #fff; color: #27364a; }
+.elig-add { border-color: #1b2b4b; background: #1b2b4b; color: #fff; }
+.elig-add:hover { background: #28406d; }
+.elig-sample:hover { border-color: #1b2b4b; }
+.elig-warn { margin: 12px 0 0; padding: 10px 14px; border-radius: 8px; font-size: 13px;
+  background: #FFF4CC; color: #7a5600; border: 1px solid #f0dca0; }
+.calc-table.elig-res tr.ne td { color: #8b94a1; background: #fbfbfc; }
+.calc-table.elig-res tr.idle td { color: #7d8794; }

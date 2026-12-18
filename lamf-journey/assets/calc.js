@@ -458,6 +458,160 @@
     syncEnd(); syncTx();
   }
 
-  window.LAMFCalc = { init, schedule, toDay, toISO };
-  if (document.readyState !== 'loading') init(); else document.addEventListener('DOMContentLoaded', init);
+  /* ---------------------------------------------------------------------------
+     LAMF eligibility calculator (DISC-663)
+     Market value = units x NAV. Credit limit = market value x LTV of the fund type.
+     Number rules (DISC-622): units 3 decimals, amounts 2 decimals rounded, a credit limit
+     carries no decimals and is truncated, never rounded up.
+     The amount the customer wants is filled from the eligible funds in the order listed;
+     the units to pledge from a fund = amount taken / (NAV x LTV%), to 3 decimals.
+  --------------------------------------------------------------------------- */
+  const U3 = (v) => (Math.round(v * 1000) / 1000).toLocaleString('en-IN',
+    { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const A2 = (v) => (Math.round(v * 100) / 100).toLocaleString('en-IN',
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const CL = (v) => Math.floor(v).toLocaleString('en-IN');
+  const SAMPLE = [
+    ['Axis Quant Fund', 'Debt', '67891.247', '105.4514', true],
+    ['CANARA ROBECO LARGE CAP FUND', 'Equity', '16000.568', '210.5684', true],
+    ['ICICI Prudential Global Stable Equity Fund (FOF)', 'Debt', '93001.867', '201.1543', true],
+    ['HSBC Small Cap Fund', 'Equity', '99000.769', '115.6435', true],
+    ['Nippon India Taiwan Equity fund', 'Equity', '65789.564', '351.6743', false]
+  ];
+
+  function eligInit() {
+    const f = document.querySelector('.elig-form');
+    if (!f || f.dataset.ready) return;
+    f.dataset.ready = '1';
+    const body = f.querySelector('.elig-rows'), out = document.querySelector('.elig-out');
+    const err = f.querySelector('.elig-err');
+
+    const rowHTML = (name, type, units, nav, ok) => `<tr>
+      <td><input class="e-name" value="${name || ''}" placeholder="Fund name"></td>
+      <td><select class="e-type"><option${type === 'Equity' ? ' selected' : ''}>Equity</option>
+        <option${type === 'Debt' ? ' selected' : ''}>Debt</option></select></td>
+      <td><input class="e-units n" inputmode="decimal" value="${units || ''}" placeholder="0.000"></td>
+      <td><input class="e-nav n" inputmode="decimal" value="${nav || ''}" placeholder="0.0000"></td>
+      <td class="e-mv n">–</td><td class="e-ltv c">–</td><td class="e-cl n">–</td>
+      <td class="c"><input type="checkbox" class="e-ok"${ok === false ? '' : ' checked'}></td>
+      <td class="c"><button type="button" class="e-x" title="Remove" aria-label="Remove">✕</button></td></tr>`;
+
+    const addRow = (d) => { body.insertAdjacentHTML('beforeend', rowHTML(...(d || ['', 'Equity', '', '', true]))); sync(); };
+    const ltv = (type) => num(f.querySelector(type === 'Debt' ? '[name="ltvd"]' : '[name="ltve"]').value);
+
+    function read() {
+      return [...body.querySelectorAll('tr')].map((tr) => {
+        const type = tr.querySelector('.e-type').value;
+        const units = num(tr.querySelector('.e-units').value), nav = num(tr.querySelector('.e-nav').value);
+        const ok = tr.querySelector('.e-ok').checked;
+        const mv = Math.round(units * nav * 100) / 100, L = ltv(type);
+        return { tr, name: tr.querySelector('.e-name').value.trim() || '(unnamed fund)', type, units, nav, ok,
+                 mv, ltv: L, cl: ok ? Math.floor(mv * L / 100) : 0 };
+      });
+    }
+
+    function sync() {                                   // live figures in the table as one types
+      read().forEach((r) => {
+        r.tr.querySelector('.e-mv').textContent = r.units && r.nav ? A2(r.mv) : '–';
+        r.tr.querySelector('.e-ltv').textContent = r.ok ? r.ltv + '%' : '–';
+        r.tr.querySelector('.e-cl').textContent = r.ok && r.mv ? CL(r.cl) : (r.ok ? '–' : '0');
+        r.tr.classList.toggle('ne', !r.ok);
+      });
+    }
+
+    function render() {
+      const rows = read().filter((r) => r.units > 0 && r.nav > 0);
+      if (!rows.length) { err.textContent = 'Add at least one fund with the units and the NAV.'; out.innerHTML = ''; return; }
+      err.textContent = '';
+      const elig = rows.filter((r) => r.ok), nonElig = rows.filter((r) => !r.ok);
+      const total = rows.reduce((v, r) => v + r.mv, 0);
+      const eligV = elig.reduce((v, r) => v + r.mv, 0), neV = nonElig.reduce((v, r) => v + r.mv, 0);
+      const limit = elig.reduce((v, r) => v + r.cl, 0);
+      const wantRaw = num(f.querySelector('[name="want"]').value);
+      const want = Math.min(wantRaw > 0 ? wantRaw : limit, limit);
+
+      let left = want;                                  // fill from the eligible funds, in order
+      const take = elig.map((r) => {
+        const used = Math.min(r.cl, Math.max(0, left));
+        left -= used;
+        const perUnit = r.nav * r.ltv / 100;             // credit one unit of this fund gives
+        const u = perUnit ? Math.min(r.units, Math.ceil(used / perUnit * 1000) / 1000) : 0;
+        return { ...r, used, pledged: u, pledgedValue: Math.round(u * r.nav * 100) / 100 };
+      });
+      const usedTot = take.reduce((v, r) => v + r.used, 0);
+      const unitsTot = take.reduce((v, r) => v + r.pledged, 0);
+      const valueTot = take.reduce((v, r) => v + r.pledgedValue, 0);
+      const short = wantRaw > limit;
+
+      const tile = (cls, label, v, sub) => `<div class="kpi ${cls}"><span>${label}</span><b>${v}</b><small>${sub}</small></div>`;
+      out.innerHTML = `
+        <div class="calc-res">
+          <div class="calc-chips"><span>${rows.length} fund${rows.length === 1 ? '' : 's'} selected</span>
+            <span>${elig.length} eligible</span><span>${nonElig.length} not eligible</span>
+            <span>Equity ${ltv('Equity')}% · Debt ${ltv('Debt')}% LTV</span></div>
+          <div class="calc-kpis">
+            ${tile('tot', 'Total portfolio value', '₹' + A2(total), rows.length + ' fund' + (rows.length === 1 ? '' : 's') + ' selected')}
+            ${tile('ok', 'Eligible portfolio value', '₹' + A2(eligV), elig.length + ' fund' + (elig.length === 1 ? '' : 's'))}
+            ${tile('due', 'Non-eligible value', '₹' + A2(neV), nonElig.length + ' fund' + (nonElig.length === 1 ? '' : 's') + ' left out')}
+            ${tile('nx', 'Credit limit available', '₹' + CL(limit), 'eligible value × LTV, no decimals')}
+            ${tile('', 'Selected loan amount', '₹' + CL(want), short ? 'asked ₹' + CL(wantRaw) + ' – capped at the limit' : (wantRaw > 0 ? 'as entered' : 'full credit limit taken'))}
+          </div>
+          <div class="calc-bar"><i style="width:${limit ? Math.round(want / limit * 100) : 0}%"></i></div>
+          <p class="calc-barl"><b>${limit ? Math.round(want / limit * 100) : 0}%</b> of the credit limit taken ·
+            Units to pledge ${U3(unitsTot)} · Value pledged ₹${A2(valueTot)}</p>
+        </div>
+        ${short ? '<p class="elig-warn">The amount asked is more than the credit limit, so the limit is taken.</p>' : ''}
+        <div class="comms-wrap"><table class="calc-table elig-res">
+          <thead><tr><th>Sl. No</th><th>Fund name</th><th>Type</th><th>Units held</th><th>NAV</th>
+            <th>Current market value</th><th>LTV %</th><th>Credit limit</th><th>Credit used</th>
+            <th>Units to pledge</th><th>Value pledged</th></tr></thead>
+          <tbody>${take.map((r, i) => `<tr${r.used ? '' : ' class="idle"'}><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="c">${r.type}</td>
+            <td class="n">${U3(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
+            <td class="c">${r.ltv}%</td><td class="n">${CL(r.cl)}</td><td class="n b">${CL(r.used)}</td>
+            <td class="n">${r.pledged ? U3(r.pledged) : '–'}</td><td class="n">${r.pledged ? A2(r.pledgedValue) : '–'}</td></tr>`).join('')
+            + nonElig.map((r, i) => `<tr class="ne"><td class="c">${elig.length + i + 1}</td><td>${esc(r.name)}</td><td class="c">${r.type}</td>
+            <td class="n">${U3(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
+            <td class="c">–</td><td class="n">0</td><td class="n">0</td><td class="n">–</td><td class="n">–</td></tr>`).join('')}</tbody>
+          <tfoot><tr><td></td><td>Total</td><td></td><td class="n">${U3(rows.reduce((v, r) => v + r.units, 0))}</td><td></td>
+            <td class="n b">${A2(total)}</td><td></td><td class="n">${CL(limit)}</td><td class="n b">${CL(usedTot)}</td>
+            <td class="n">${U3(unitsTot)}</td><td class="n">${A2(valueTot)}</td></tr></tfoot>
+        </table></div>
+        <p class="calc-note">Current market value = units × NAV (2 decimals). Credit limit = market value × the LTV of the fund type,
+        with no decimals – the paise are dropped, never rounded up. Units to pledge = credit taken ÷ (NAV × LTV%), to 3 decimals, so the
+        pledged units always cover the amount. The amount is filled from the eligible funds in the order listed; a fund marked not
+        eligible is left out of the credit limit but still counts in the total portfolio value.</p>`;
+    }
+
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    f.querySelector('.elig-add').addEventListener('click', () => addRow());
+    f.querySelector('.elig-sample').addEventListener('click', () => {
+      body.innerHTML = ''; SAMPLE.forEach(addRow); sync();
+    });
+    f.addEventListener('input', sync);
+    f.addEventListener('change', sync);
+    f.addEventListener('click', (e) => {
+      const x = e.target.closest('.e-x');
+      if (x) { x.closest('tr').remove(); sync(); }
+    });
+    f.addEventListener('submit', (e) => { e.preventDefault(); render(); });
+    SAMPLE.forEach(addRow);
+    sync();
+  }
+
+  /* the two calculators sit on one page, behind the tabs at the top (DISC-663) */
+  function tabsInit() {
+    const bar = document.querySelector('.calc-tabs');
+    if (!bar || bar.dataset.ready) return;
+    bar.dataset.ready = '1';
+    bar.addEventListener('click', (e) => {
+      const b = e.target.closest('.calc-tab');
+      if (!b) return;
+      bar.querySelectorAll('.calc-tab').forEach((x) => x.classList.toggle('on', x === b));
+      document.querySelectorAll('.calc-pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === b.dataset.pane));
+    });
+  }
+
+  const boot = () => { init(); tabsInit(); eligInit(); };
+  window.LAMFCalc = { init: boot, schedule, toDay, toISO };
+  if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();

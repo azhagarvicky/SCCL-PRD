@@ -1091,7 +1091,13 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
     sec = lambda n, title, body, cls="": f'<section class="calc-sec {cls}"><h2><i>{n}</i>{title}</h2>{body}</section>'
     rows = lambda cls, title, btn: (f'<div class="calc-list {cls}"><h3>{title}</h3><table><thead><tr><th>Date</th><th>Amount (₹)</th><th></th></tr></thead>'
                                     f'<tbody></tbody></table><button type="button" class="calc-add" data-add="{cls}">+ {btn}</button></div>')
+    efld = lambda label, ctrl, cls="": f'<label class="calc-f {cls}"><span>{label}</span>{ctrl}</label>'
     return (LOGO.format(home=home) + '<h1>LAMF – Calculator</h1>'
+            '<div class="calc-tabs" role="tablist">'
+            '<button type="button" class="calc-tab on" data-pane="rps">RPS calculator</button>'
+            '<button type="button" class="calc-tab" data-pane="elig">LAMF eligibility calculator</button>'
+            '</div>'
+            '<div class="calc-pane on" data-pane="rps">'
             '<p class="calc-intro">Enter the loan details and click Calculate Now to see the amount due on every due date, '
             'with the principal and interest split and the interest accrual period.</p>'
             '<form class="calc-form" novalidate>'
@@ -1118,7 +1124,33 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
                   '<div class="tx-sum"><div><span>Total withdrawals</span><b class="sw"></b></div><div><span>Total repayments</span><b class="sr"></b></div>'
                   '<div class="hi"><span>Outstanding principal</span><b class="so"></b></div></div></div>')
             + '<div class="calc-actions"><button class="calc-go" type="submit">Calculate Now</button><p class="calc-err" role="alert"></p></div></form>'
-            '<div class="calc-out"></div>' + CONTACT)
+            '<div class="calc-out"></div></div>'
+            # Eligibility calculator (DISC-663): fund by fund – units × NAV = market value, LTV by fund type = credit limit,
+            # then the amount the customer wants is filled from the eligible funds and the units to pledge are worked out.
+            '<div class="calc-pane" data-pane="elig">'
+            '<p class="calc-intro">Add the funds in the portfolio with their units and NAV. The calculator works out the market value '
+            'of each fund, applies the LTV of its type and shows the credit limit. Enter the amount the customer wants and it shows '
+            'the units to pledge, fund by fund.</p>'
+            '<form class="elig-form" novalidate>'
+            + sec(1, "LTV by fund type", '<div class="calc-grid">'
+                  + efld("Equity LTV (%)", '<input name="ltve" inputmode="decimal" value="45">')
+                  + efld("Debt LTV (%)", '<input name="ltvd" inputmode="decimal" value="75">')
+                  + '<p class="elig-hint">The LTV of a fund follows its type. A fund marked <b>Not eligible</b> is left out of the '
+                    'credit limit – its market value still counts in the total portfolio.</p></div>')
+            + sec(2, "Funds in the portfolio",
+                  '<div class="elig-wrap"><table class="elig-table"><thead><tr>'
+                  '<th>Fund name</th><th>Type</th><th>Units</th><th>NAV (₹)</th><th>Current market value (₹)</th>'
+                  '<th>LTV %</th><th>Credit limit (₹)</th><th>Eligible</th><th></th></tr></thead>'
+                  '<tbody class="elig-rows"></tbody></table></div>'
+                  '<button type="button" class="elig-add">+ Add a fund</button>'
+                  '<button type="button" class="elig-sample">Load the sample portfolio</button>')
+            + sec(3, "Amount the customer wants", '<div class="calc-grid">'
+                  + efld("Selected loan amount", '<div class="amt-w"><i>₹</i><input name="want" inputmode="decimal" placeholder="0"></div>')
+                  + '<p class="elig-hint">Leave it blank to take the full credit limit. The amount is filled from the eligible funds '
+                    'in the order listed, and the units to pledge are worked out for each.</p></div>')
+            + '<div class="calc-actions"><button class="elig-go" type="submit">Calculate eligibility</button>'
+              '<p class="calc-err elig-err" role="alert"></p></div></form>'
+            '<div class="elig-out"></div></div>' + CONTACT)
 
 # BRD documents (DISC-269); data in tools/brds.py
 from brds import BRDS
