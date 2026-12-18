@@ -461,14 +461,14 @@
   /* ---------------------------------------------------------------------------
      Pledge calculators – LAMF eligibility (DISC-663) and LAS (DISC-664)
      One engine, two configurations: a mutual fund holding is units x NAV, a security
-     holding is quantity x price, and both give
-        market value  = quantity x price
+     holding is units x price, and both give
+        market value  = units x price
         credit limit  = market value x the LTV of that holding type
-     Number rules (DISC-622): quantity 3 decimals for fund units / whole numbers for
+     Number rules (DISC-622): units 3 decimals for fund units / whole numbers for
      securities, amounts 2 decimals rounded, a credit limit carries no decimals and is
      truncated, never rounded up.
      The amount the customer wants is filled from the eligible holdings in the order
-     listed; the quantity to pledge = amount taken / (price x LTV%), always rounded UP
+     listed; the units to pledge = amount taken / (price x LTV%), always rounded UP
      so the pledge always covers the amount drawn.
   --------------------------------------------------------------------------- */
   const U3 = (v) => (Math.round(v * 1000) / 1000).toLocaleString('en-IN',
@@ -499,7 +499,7 @@
 
   const LAS_CFG = {
     form: '.las-form', out: '.las-out', noun: 'security', nouns: 'securities',
-    item: 'Security name', qty: 'Quantity', price: 'Price (₹)', qtyPh: '0', pricePh: '0.00',
+    item: 'Security name', qty: 'Units', price: 'Price (₹)', qtyPh: '0', pricePh: '0.00',
     qd: 0,                                             // shares and bonds are pledged in whole numbers
     rules: true,                                       // the three LAS rules (DISC-665)
     perRow: true,                                      // the amount can be typed security by security (DISC-668)
@@ -512,8 +512,8 @@
       ['Tata Capital 8.10% NCD 2029', 'Bond / Debenture', '700', '1012.60', true],
       ['Unlisted Holdings Pvt Ltd', 'Equity share', '4000', '19.85', false]
     ],
-    note: 'Current market value = quantity × price (2 decimals). Credit limit = market value × the LTV of the security type, with '
-      + 'no decimals – the paise are dropped, never rounded up. Quantity to pledge = credit taken ÷ (price × LTV%), rounded up to '
+    note: 'Current market value = units × price (2 decimals). Credit limit = market value × the LTV of the security type, with '
+      + 'no decimals – the paise are dropped, never rounded up. Units to pledge = credit taken ÷ (price × LTV%), rounded up to '
       + 'the next whole share or bond, so the pledge always covers the amount. A security marked not eligible – one outside the '
       + 'approved list – is left out of the credit limit but still counts in the total portfolio value. '
       + '<b>The three LAS rules:</b> at least 3 securities have to be pledged; the exposure of one security is '
