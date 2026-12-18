@@ -1060,6 +1060,8 @@ with no, full or partial waive-off (Scenario 6.1 – 6.3), or Reject with no, fu
 BRDS = [
     {"slug": "waive-off-scenarios", "title": "Charges Waiver & Post-Pledge Drop-off – Scenario-wise", "status": "In Review", "updated": "28-11-2026",
      "summary": "Waive charges (none, partial or full) with reject or approve, scenario by scenario (Scenario 1 to Scenario 7): approvals, mails, payment, de-pledge and UNO entries.",
+     # the Word copy of this BRD, refreshed with tools/brd_to_docx.py after every change (DISC-673)
+     "docx": "BRD_Charges_Waiver_Scenario-wise.docx", "docx_on": "18-12-2026",
      "body": _waiver_scen_body()},
     {"slug": "draft-lan-rejection", "title": "DRAFT LAN Rejection", "status": "Draft", "updated": "16-11-2026",
      "summary": "Reject a loan application in DRAFT status in LMS when the mutual fund units are pledged (DRAFT → REJECTED, "
