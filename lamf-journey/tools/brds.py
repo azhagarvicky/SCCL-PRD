@@ -8,7 +8,7 @@ TBD = '<span class="brd-tbd">To be defined</span>'
 
 # ---------------------------------------------------------------------------------------------------------------------------
 # BRD – Waiver of Charges and Processing Fee (DISC-270 … DISC-280)
-# Scenarios, charges, product construct and treasury remarks from the owner's LAMF_Charges_Waiver_V1.xlsx; the waiver rules
+# Scenarios, charges, product construct and Accounts remarks from the owner's LAMF_Charges_Waiver_V1.xlsx; the waiver rules
 # (full / partial / none, one confirmation) from the owner's Scenario 1 notes (DISC-271, DISC-273). Business logic only – no
 # screen detail (DISC-272).
 # ---------------------------------------------------------------------------------------------------------------------------
@@ -29,10 +29,10 @@ CHARGES = [   # (charge, amount, when it is incurred) – amounts confirmed by t
 LM, LR, PF, SD = "Lien Marking Charge", "Lien Removal Charge", "Processing Fee Charge", "Stamp Duty Charge"   # DISC-400
 ACTIVE_CH = [PF, "Bounce Charge", "Penal Charge", "Loan Renewal Charge", "Annual Maintenance Charge (AMC)", "Bank Swap Charge"]
 
-# The 7 scenarios from the owner's LAMF_Charges_Waiver_V1.xlsx (DISC-274) – outcomes, Product Construct and Treasury Remarks
+# The 7 scenarios from the owner's LAMF_Charges_Waiver_V1.xlsx (DISC-274) – outcomes, Product Construct and Accounts Remarks
 # (accounting) per scenario. Layout on the owner's request (DISC-290): Purpose → Summary of scenarios → Common changes →
 # each scenario with its accounting entries.
-_PAY = "After payment and Treasury confirmation"
+_PAY = "After payment and Accounts confirmation"
 # Simple English, only the logic (DISC-380)
 REJ_OUTCOMES = [   # (outcome, what happens, customer communication, de-pledge, accounting – UNO)
     ("Rejected – no waive-off", "Loan rejected without any waive-off. LAN → REJECTED.", "SMS and mail with the payment link.", _PAY,
@@ -133,7 +133,7 @@ new application) instead of continuing the rejected one.</li>
 <li>OPS enters the rejection reason and confirms (final).</li>
 <li>LAN status DRAFT → REJECTED; the rejection is recorded in the Audit.</li>
 <li>Customer is informed: application rejected, units still lien-marked (charges and payment link as per the Waiver BRD).</li>
-<li>De-pledge of the units: at once when the charges are fully waived; otherwise after the customer pays and the Treasury team confirms the payment in LMS (Waiver BRD).</li>
+<li>De-pledge of the units: at once when the charges are fully waived; otherwise after the customer pays and the Accounts team confirms the payment in LMS (Waiver BRD).</li>
 <li>Next login in LOS → the Curated Offers page shows a fresh product card.</li>
 </ol>
 <h2>8. Status changes</h2>
@@ -809,9 +809,9 @@ def _waiver_scen_body():
     ol = lambda items: "<ol class='brd-steps'>" + "".join(f"<li>{i}</li>" for i in items) + "</ol>"
     flow = lambda steps: ("<div class='brd-flow'><div class='fl'>" + "<i>→</i>".join(f"<span class='fs'>{x}</span>" for x in steps) + "</div></div>")
 
-    def chain(action, to, treasury_alert, v=""):
+    def chain(action, to, accounts_alert, v=""):
         verb = "Reject" if action == "reject" else "Approve"
-        rj = action == "reject"   # DISC-465: on a rejection the checker and Treasury accept the rejection request (not a loan approval)
+        rj = action == "reject"   # DISC-465: on a rejection the checker and Accounts accept the rejection request (not a loan approval)
         ck_act = ("approves the rejection request (<b>Accept Rejection</b>; <b>Decline Rejection</b> cancels it)" if rj else "approves")
         tr_act = ("approves the rejection request (<b>Accept Rejection</b>)" if rj else "gives the final approval")
         los = (" Once the request is raised the customer cannot continue that application in the LOS, so no "
@@ -819,11 +819,11 @@ def _waiver_scen_body():
                "Pending Changes, CR-19.)" if rj else "")
         return [f"OPS maker (OPS L1) selects the charges, enters the amounts, adds the note (mandatory), uploads the file (mandatory) and clicks <b>{verb}</b>. Nothing "
                 "is waived and the LAN status does not change yet. Without the note or the file LMS shows “Please add the note and upload a "
-                "file.”" + los + " " + MAIL("OPS Checker", "Treasury") + S(IC(16, v)),
+                "file.”" + los + " " + MAIL("OPS Checker", "Accounts") + S(IC(16, v)),
                 "OPS checker (OPS L2 or OPS L3) checks the request, can change the waive-off, adds the note (mandatory; a file is mandatory only if the waive-off is changed) "
-                f"and {ck_act}. " + MAIL("Treasury", "OPS") + S(IC(12, v)),
-                f"Treasury (Treasury L1, L2 or L3) adds the note (mandatory) and {tr_act}. "
-                f"The waive-off is applied and the LAN status changes to <b>{to}</b>. " + INFO("OPS", "Treasury") + S(treasury_alert(v))]
+                f"and {ck_act}. " + MAIL("Accounts", "OPS") + S(IC(12, v)),
+                f"Accounts (Accounts L1, L2 or L3) adds the note (mandatory) and {tr_act}. "
+                f"The waive-off is applied and the LAN status changes to <b>{to}</b>. " + INFO("OPS", "Accounts") + S(accounts_alert(v))]
 
     PAY = lambda amt, mail, key: [
         f"The customer gets an SMS and mail with the payment link for <b>₹{amt}</b>." + S(*mail),
@@ -832,18 +832,18 @@ def _waiver_scen_body():
         f"again. ({lk(f'charges-payment-{key}.html', 'LOS payment journey')} · {lk(f'charges-receipt-{key}.html', 'receipt')})",
         "The paid amount is posted in UNO first, automatically (each charge separately, one IGST line, Subaccd = LAN – entry below). The SOA is "
         "not updated, as the LAN is not ACTIVE. The receipt <b>RCPT/LAMF/YYYY/MM/NNNN</b> is saved in the LMS Documents tab; a duplicate or "
-        "excess payment is refunded through the existing refund option. LMS event mail triggered to <b>Treasury</b>, Cc <b>OPS</b>, to confirm "
+        "excess payment is refunded through the existing refund option. LMS event mail triggered to <b>Accounts</b>, Cc <b>OPS</b>, to confirm "
         "the payment is received." + S(IC(14)),
-        "Treasury cross-checks that the payment is received and approves it. The "
-        "balance payable is now ₹0, so LMS enables the Initiate De-pledge CTA. " + INFO("OPS", "Treasury") + " The customer gets an SMS and mail "
+        "Accounts cross-checks that the payment is received and approves it. The "
+        "balance payable is now ₹0, so LMS enables the Initiate De-pledge CTA. " + INFO("OPS", "Accounts") + " The customer gets an SMS and mail "
         "with the receipt." + S(IC(15), NM("08_Charges_Payment_Received", 38)),
         "OPS maker initiates the de-pledge and OPS checker approves it.",
-        "<b>If Treasury rejects the payment</b> the balance and the de-pledge do not change. OPS gets an internal mail that the payment is not "
+        "<b>If Accounts rejects the payment</b> the balance and the de-pledge do not change. OPS gets an internal mail that the payment is not "
         "received as per the entries, and the customer is told that the payment is not received and that any debited amount will be returned by "
-        "the payment gateway. If it was actually received, Treasury handles it in the backend.",
+        "the payment gateway. If it was actually received, Accounts handles it in the backend.",
         "<b>If the customer does not pay</b> a reminder SMS and mail goes every month." + S(NM("09_Charges_Payment_Reminder", 39))
         + " OPS maker (OPS L1) can also click <b>Resend Payment Link</b> whenever the customer asks – same SMS and mail, same link, no "
-        "checker or Treasury approval, recorded in the Audit tab. The CTA is disabled while a payment is pending Treasury confirmation, after "
+        "checker or Accounts approval, recorded in the Audit tab. The CTA is disabled while a payment is pending Accounts confirmation, after "
         "the payment is approved, and for a full waive-off."]
     NOPAY = lambda mail: [f"The customer gets an SMS and mail that the application is rejected, without a payment link." + S(*mail),
                           "Nothing is payable, so OPS maker initiates the de-pledge straight away and OPS checker approves it."]
@@ -874,9 +874,9 @@ def _waiver_scen_body():
                 "The customer gets the Loan Lodgement Approval SMS and mail (already in use)." + S(lk("communications.html", "SMS row 13")))
         post = lambda what: [cust, what, "There is no de-pledge and no payment link – the loan continues."]
         return (f"<h4>Scenario {n}.1 – Approve Without Waive-off</h4>"
-                + ol(["OPS maker (OPS L1) adds the note (mandatory), uploads the file (mandatory) and clicks <b>Approve</b> without a waive-off. " + MAIL("OPS Checker", "Treasury") + S(IC(16, "no")),
-                      f"OPS checker (OPS L2 or OPS L3) checks, adds the note (mandatory) and approves. There is no Treasury approval. The LAN status changes to <b>{to}</b>."
-                      + (" " + INFO("OPS", "Treasury") + S(IC(24, "no")) if n == 5 else "")]
+                + ol(["OPS maker (OPS L1) adds the note (mandatory), uploads the file (mandatory) and clicks <b>Approve</b> without a waive-off. " + MAIL("OPS Checker", "Accounts") + S(IC(16, "no")),
+                      f"OPS checker (OPS L2 or OPS L3) checks, adds the note (mandatory) and approves. There is no Accounts approval. The LAN status changes to <b>{to}</b>."
+                      + (" " + INFO("OPS", "Accounts") + S(IC(24, "no")) if n == 5 else "")]
                      + post("LMS shows the charges split, each with GST – Processing Fee ₹883.82, Lien Marking ₹531, Lien Removal ₹118 and Stamp Duty "
                             "₹236 (₹1,768.82 in all; the customer sees one Processing Fee*). They are posted in UNO, each charge separately, at the "
                             "first withdrawal or repayment."))
@@ -888,7 +888,7 @@ def _waiver_scen_body():
                                                          "charge separately, at the first withdrawal or repayment.")))
 
     def head(n, st, drop, charges, ops, to, steps, appr=True, wv=True):
-        a = ("<br><b>Approvals</b> OPS L1 (maker) → OPS L2 or L3 (checker) → Treasury L1, L2 or L3 (final), "
+        a = ("<br><b>Approvals</b> OPS L1 (maker) → OPS L2 or L3 (checker) → Accounts L1, L2 or L3 (final), "
              "for any sanctioned amount. The note is mandatory at every step and every step is saved in the Audit tab." if appr else "")
         w = ("<br><b>Waive-off</b> LMS sets the request as <b>No</b>, <b>Partial</b> or <b>Full</b> from the amount left to pay"
              + (" – raised from the ≡ menu → Waive-off page and approved in the Approvals tab, as the LAN is ACTIVE."
@@ -898,18 +898,18 @@ def _waiver_scen_body():
                 f"<b>LAN status can change to</b> {to}</p>" + flow(steps))
 
     DRAFTONLY = ("<p class='brd-note'>A DRAFT loan cannot be approved – it can only be rejected. On a rejection request the checker "
-                 "and Treasury see <b>Accept Rejection</b> and <b>Decline Rejection</b>: they accept or decline the request, not the loan. "
-                 "The note is mandatory for the maker, the checker and Treasury; the file is mandatory for the maker, and for the checker "
-                 "only when the checker changes the waive-off. Treasury can only accept or decline.</p>")
+                 "and Accounts see <b>Accept Rejection</b> and <b>Decline Rejection</b>: they accept or decline the request, not the loan. "
+                 "The note is mandatory for the maker, the checker and Accounts; the file is mandatory for the maker, and for the checker "
+                 "only when the checker changes the waive-off. Accounts can only accept or decline.</p>")
     DAY30 = ("<p><b>Before the rejection</b> (pledged DRAFT, journey not completed)</p>"
              + ol(["On day 30 from the LAN creation date, the customer gets an SMS and mail that the application is not complete and the units "
                    "are pledged, so please complete the journey. The application is not rejected because of this."
                    + S(NM("10_Application_Pending_Lien_Marked", 40)),
                    "On day 31, OPS gets a mail to check with the customer to complete the journey, or to ask the customer to send a mail to "
-                   "de-pledge the units. Until then, the lien stays marked with SCCL. " + INFO("OPS", "Treasury") + S(IC(21)),
+                   "de-pledge the units. Until then, the lien stays marked with SCCL. " + INFO("OPS", "Accounts") + S(IC(21)),
                    "OPS maker rejects a pledged DRAFT loan only when the customer asks by mail to remove the lien."]))
-    DECLINE = ("<p class='brd-note'>In every case, if the OPS checker or Treasury declines the request, it is cancelled – nothing is waived, "
-               "the LAN status does not change, and the maker can raise a new request. " + INFO("OPS Maker", "Treasury") + S(IC(17)) + "</p>")
+    DECLINE = ("<p class='brd-note'>In every case, if the OPS checker or Accounts declines the request, it is cancelled – nothing is waived, "
+               "the LAN status does not change, and the maker can raise a new request. " + INFO("OPS Maker", "Accounts") + S(IC(17)) + "</p>")
     PF4 = ("LMS shows the customer’s Processing Fee* (₹1,768.82) in four rows – Processing Fee ₹883.82, Lien Marking ₹531, Lien "
            "Removal ₹118 and Stamp Duty ₹236. Every charge is shown with GST included, not as a separate GST amount, and the waived "
            "amount includes GST. The Processing Fee can be waived by any amount; Lien Marking, Lien Removal and Stamp Duty in full only.")
@@ -938,13 +938,13 @@ confirmed.</li>
      "No charges, no waive-off, no de-pledge and no accounting entry."])}
 
 {head(2, "DRAFT", "after pledging the mutual funds", "Lien Marking ₹531 and Lien Removal ₹118, each shown with GST included and each waived in full only (the waived amount includes GST).",
-      "Reject, with no, full or partial waive-off.", "REJECTED", START + ["Customer asks to remove the lien", "Rejection request", "Checker", "Treasury", "Rejected &amp; Without Waive-off", "Customer Payment", "Receipt &amp; UNO Entry", "Treasury Confirmation", "De-pledge"])}
+      "Reject, with no, full or partial waive-off.", "REJECTED", START + ["Customer asks to remove the lien", "Rejection request", "Checker", "Accounts", "Rejected &amp; Without Waive-off", "Customer Payment", "Receipt &amp; UNO Entry", "Accounts Confirmation", "De-pledge"])}
 {DRAFTONLY}
 {DAY30}
 {reject_subs(2, 1, True)}
 
 {head(3, "DRAFT", "after the Sanction Letter is generated", PF4, "Reject, with no, full or partial waive-off.", "REJECTED",
-      START + ["Sanction Letter", "Customer asks to remove the lien", "Rejection request", "Checker", "Treasury", "Rejected &amp; Without Waive-off", "Customer Payment", "Receipt &amp; UNO Entry", "Treasury Confirmation", "De-pledge"])}
+      START + ["Sanction Letter", "Customer asks to remove the lien", "Rejection request", "Checker", "Accounts", "Rejected &amp; Without Waive-off", "Customer Payment", "Receipt &amp; UNO Entry", "Accounts Confirmation", "De-pledge"])}
 {DAY30}
 {reject_subs(3, 1, False)}
 
@@ -953,7 +953,7 @@ confirmed.</li>
 and de-pledge. The only difference is that the customer has also e-signed the Loan Agreement. Each payable case links its own LOS payment journey and receipt because the amounts differ; Scenario 4, Scenario 5 and Scenario 6 have the same amounts as Scenario 3, so they use the Scenario 3 screens.</p>
 
 {head(5, "SUBMITTED", "after the E-Mandate", PF4, "Approve or reject, with no, full or partial waive-off.", "ACCOUNT OPENED or REJECTED",
-      START + ["Sanction Letter", "Loan Agreement e-Sign", "E-Mandate", "SUBMITTED", "Approve or Reject request", "Checker", "Treasury (if waived)", "ACCOUNT OPENED / REJECTED"])}
+      START + ["Sanction Letter", "Loan Agreement e-Sign", "E-Mandate", "SUBMITTED", "Approve or Reject request", "Checker", "Accounts (if waived)", "ACCOUNT OPENED / REJECTED"])}
 <p class="brd-note">At this stage OPS does the <b>Loan Account Opening</b> in LMS with <b>Approve</b> or <b>Reject</b>. Approve moves the
 LAN from SUBMITTED to ACCOUNT OPENED; Reject moves it straight to REJECTED. With this BRD, OPS chooses the waive-off with both: Approve
 with no, full or partial waive-off (Scenario 5.1 – 5.3), or Reject with no, full or partial waive-off (Scenario 5.4 – 5.6).</p>
@@ -961,7 +961,7 @@ with no, full or partial waive-off (Scenario 5.1 – 5.3), or Reject with no, fu
 {reject_subs(5, 4, False)}
 
 {head(6, "ACCOUNT OPENED", "after the Loan Account Opening", PF4, "Approve or reject, with no, full or partial waive-off.", "ACTIVE or REJECTED",
-      START + ["SUBMITTED", "Loan Account Opening", "ACCOUNT OPENED", "Approve or Reject request", "Checker", "Treasury (if waived)", "ACTIVE / REJECTED"])}
+      START + ["SUBMITTED", "Loan Account Opening", "ACCOUNT OPENED", "Approve or Reject request", "Checker", "Accounts (if waived)", "ACTIVE / REJECTED"])}
 <p class="brd-note">At this stage OPS does the <b>Loan Lodgement</b> in LMS with <b>Approve</b> or <b>Reject</b>. Approve moves the
 LAN from ACCOUNT OPENED to ACTIVE; Reject moves it straight to REJECTED. With this BRD, OPS chooses the waive-off with both: Approve
 with no, full or partial waive-off (Scenario 6.1 – 6.3), or Reject with no, full or partial waive-off (Scenario 6.4 – 6.6).</p>
@@ -970,15 +970,15 @@ with no, full or partial waive-off (Scenario 6.1 – 6.3), or Reject with no, fu
 
 {head(7, "ACTIVE", "after the Loan Lodgement", "Processing Fee, Lien Marking, Lien Removal, Stamp Duty, Bounce, Penal, Loan Renewal, AMC and Bank Swap.",
       "Waive-off only, from the ≡ menu → Waive-off page. The loan cannot be rejected.", "No change – stays ACTIVE",
-      ["LAN ACTIVE", "≡ → Waive-off page", "Waive-off request", "Approvals tab – Checker", "Treasury", "SOA updated"])}
+      ["LAN ACTIVE", "≡ → Waive-off page", "Waive-off request", "Approvals tab – Checker", "Accounts", "SOA updated"])}
 <h4>Scenario 7.1 – Without Waive-off</h4>
 {ol(["Nothing is selected on the Waive-off page, so the Waive-off button stays disabled and no request is raised.",
      "The charges stay in the SOA and are collected as usual."])}
 <h4>Scenario 7.2 – With Full Waive-off</h4>
 {ol(["OPS maker (OPS L1) opens ≡ → Waive-off, selects the charges, adds the note (mandatory), uploads the file (mandatory) and clicks Waive-off. On “Yes, Waive Off”, the "
-     "request goes to the Approvals tab. " + MAIL("OPS Checker", "Treasury") + S(IC(18, "full")),
-     "OPS checker (OPS L2 or OPS L3) approves the request in the Approvals tab with a note (mandatory). " + MAIL("Treasury", "OPS") + S(IC(19, "full")),
-     "Treasury (Treasury L1, L2 or L3) gives the final approval with a note (mandatory). " + INFO("OPS", "Treasury") + S(IC(20, "full")),
+     "request goes to the Approvals tab. " + MAIL("OPS Checker", "Accounts") + S(IC(18, "full")),
+     "OPS checker (OPS L2 or OPS L3) approves the request in the Approvals tab with a note (mandatory). " + MAIL("Accounts", "OPS") + S(IC(19, "full")),
+     "Accounts (Accounts L1, L2 or L3) gives the final approval with a note (mandatory). " + INFO("OPS", "Accounts") + S(IC(20, "full")),
      "LMS updates the SOA (the waive-off is a credit with a waiver narration) and the database at the same time, so the two always match "
      "with no gap. The SOA is updated only because the LAN is ACTIVE – for a DRAFT, SUBMITTED or ACCOUNT OPENED loan a payment "
      "updates UNO only. Nothing is "
@@ -988,35 +988,35 @@ with no, full or partial waive-off (Scenario 6.1 – 6.3), or Reject with no, fu
 {ol(["Same as Scenario 7.2, with part of a charge waived (Processing Fee and the other charges only).",
      "Example: ₹500 waived (₹423.73 charge plus ₹76.27 IGST) – the SOA balance goes from ₹1,768.82 to ₹1,268.82.",
      "The balance is collected as usual."])}
-<p><b>SOA example (ACTIVE) – Part A, application charges (₹500 of the Processing Fee waived)</b></p><table class='brd-table brd-soa'><thead><tr><th>Date</th><th>Transaction Details</th><th>Debit</th><th>Credit</th><th>Balance</th><th>DR / CR</th></tr></thead><tbody><tr><td>14-07-2025</td><td>Processing Fee Charges</td><td>883.82</td><td></td><td>883.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Lien Marking Charges</td><td>531.00</td><td></td><td>1,414.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Lien Removal Charges</td><td>118.00</td><td></td><td>1,532.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Stamp Duty Charges</td><td>236.00</td><td></td><td>1,768.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Waive-off – approved by Treasury (waiver narration)</td><td></td><td>500.00</td><td>1,268.82</td><td>CR</td></tr></tbody></table><p><b>SOA example (ACTIVE) – Part B, loan charges (₹500 waived)</b></p><table class='brd-table brd-soa'><thead><tr><th>Date</th><th>Transaction Details</th><th>Debit</th><th>Credit</th><th>Balance</th><th>DR / CR</th></tr></thead><tbody><tr><td>14-07-2025</td><td>Bounce Charge</td><td>118.00</td><td></td><td>118.00</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Penal Charges</td><td>50.00</td><td></td><td>168.00</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Loan Renewal Charge</td><td>1,178.82</td><td></td><td>1,346.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Annual Maintenance Charge (AMC)</td><td>1,178.82</td><td></td><td>2,525.64</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Bank Swap Charge</td><td>295.00</td><td></td><td>2,820.64</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Waive-off – approved by Treasury (waiver narration)</td><td></td><td>500.00</td><td>2,320.64</td><td>CR</td></tr></tbody></table>
+<p><b>SOA example (ACTIVE) – Part A, application charges (₹500 of the Processing Fee waived)</b></p><table class='brd-table brd-soa'><thead><tr><th>Date</th><th>Transaction Details</th><th>Debit</th><th>Credit</th><th>Balance</th><th>DR / CR</th></tr></thead><tbody><tr><td>14-07-2025</td><td>Processing Fee Charges</td><td>883.82</td><td></td><td>883.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Lien Marking Charges</td><td>531.00</td><td></td><td>1,414.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Lien Removal Charges</td><td>118.00</td><td></td><td>1,532.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Stamp Duty Charges</td><td>236.00</td><td></td><td>1,768.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Waive-off – approved by Accounts (waiver narration)</td><td></td><td>500.00</td><td>1,268.82</td><td>CR</td></tr></tbody></table><p><b>SOA example (ACTIVE) – Part B, loan charges (₹500 waived)</b></p><table class='brd-table brd-soa'><thead><tr><th>Date</th><th>Transaction Details</th><th>Debit</th><th>Credit</th><th>Balance</th><th>DR / CR</th></tr></thead><tbody><tr><td>14-07-2025</td><td>Bounce Charge</td><td>118.00</td><td></td><td>118.00</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Penal Charges</td><td>50.00</td><td></td><td>168.00</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Loan Renewal Charge</td><td>1,178.82</td><td></td><td>1,346.82</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Annual Maintenance Charge (AMC)</td><td>1,178.82</td><td></td><td>2,525.64</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Bank Swap Charge</td><td>295.00</td><td></td><td>2,820.64</td><td>DR</td></tr><tr><td>14-07-2025</td><td>Waive-off – approved by Accounts (waiver narration)</td><td></td><td>500.00</td><td>2,320.64</td><td>CR</td></tr></tbody></table>
 {DECLINE}
 <p><small>*Inclusive of Lien Marking, Lien Removal and Stamp Duty</small></p>
 
 <h2>3. Communication – Internal and Customer</h2>
 <table class="brd-table"><thead><tr><th>Scenario</th><th>Recipient</th><th>Communication Type</th><th>Sample template</th><th>Status</th></tr></thead><tbody>
 <tr><td>Maker raises a rejection request with the waive-off (DRAFT, SUBMITTED, ACCOUNT OPENED) – to the OPS checker</td><td>Internal</td><td>Email</td><td>{IC(16)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>Checker approves the rejection request – to Treasury</td><td>Internal</td><td>Email</td><td>{IC(12)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>Treasury approves the rejection of a DRAFT loan – to OPS and Treasury</td><td>Internal</td><td>Email</td><td>{IC(13)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>Treasury approves the rejection of a SUBMITTED or ACCOUNT OPENED loan – to OPS (revised alerts 3 and 5)</td><td>Internal</td><td>Email</td><td>{IC(22)} · {IC(23)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>Checker or Treasury declines the request – to the OPS maker</td><td>Internal</td><td>Email</td><td>{IC(17)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>Checker approves the rejection request – to Accounts</td><td>Internal</td><td>Email</td><td>{IC(12)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>Accounts approves the rejection of a DRAFT loan – to OPS and Accounts</td><td>Internal</td><td>Email</td><td>{IC(13)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>Accounts approves the rejection of a SUBMITTED or ACCOUNT OPENED loan – to OPS (revised alerts 3 and 5)</td><td>Internal</td><td>Email</td><td>{IC(22)} · {IC(23)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>Checker or Accounts declines the request – to the OPS maker</td><td>Internal</td><td>Email</td><td>{IC(17)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>Day 30 – pledged DRAFT LAN not submitted, reminder to complete the journey – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{NM('10_Application_Pending_Lien_Marked', 40)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>Day 31 – pledged DRAFT LAN not submitted, check with the customer – to OPS</td><td>Internal</td><td>Email</td><td>{IC(21)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>DRAFT loan rejected with no or partial waive-off, with the payment link – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{NM('06_Draft_Application_Rejected_Pay_Charges', 36)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>DRAFT loan rejected with full waive-off, without the payment link – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{NM('07_Draft_Application_Rejected', 37)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>SUBMITTED or ACCOUNT OPENED loan rejected with no or partial waive-off, with the payment link – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{lk('mails/28_Application_Rejected_Pay_Charges.html', 'Sample mail')} · {lk('communications.html', 'SMS')}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>SUBMITTED or ACCOUNT OPENED loan rejected with full waive-off, without the payment link – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{lk('mails/29_Application_Rejected.html', 'Sample mail')} · {lk('communications.html', 'SMS')}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>Customer pays the charges – to Treasury and OPS</td><td>Internal</td><td>Email</td><td>{IC(14)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>Treasury confirms the payment, initiate the de-pledge – to OPS</td><td>Internal</td><td>Email</td><td>{IC(15)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>Treasury confirms the payment, with the payment receipt – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{NM('08_Charges_Payment_Received', 38)} · {lk('charges-receipt.html', 'Receipt')}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>Customer pays the charges – to Accounts and OPS</td><td>Internal</td><td>Email</td><td>{IC(14)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>Accounts confirms the payment, initiate the de-pledge – to OPS</td><td>Internal</td><td>Email</td><td>{IC(15)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>Accounts confirms the payment, with the payment receipt – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{NM('08_Charges_Payment_Received', 38)} · {lk('charges-receipt.html', 'Receipt')}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>Charges not paid, reminder every month – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{NM('09_Charges_Payment_Reminder', 39)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>OPS clicks Resend Payment Link on a REJECTED LAN – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{NM('09_Charges_Payment_Reminder', 39)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>ACCOUNT OPENED loan approved (Loan Lodgement) – to the customer</td><td>Customer</td><td>Email and SMS</td><td>{lk('communications.html', 'Loan Lodgement Approval')}</td><td><span class="brd-tbc">Already in use</span></td></tr>
 <tr><td>SUBMITTED loan approved (Loan Account Opening) with no, full or partial waive-off – to OPS (Version 2 of alert 2)</td><td>Internal</td><td>Email</td><td>{IC(24, "no")} · {IC(24, "full")} · {IC(24)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>SUBMITTED loan approved (Loan Account Opening) – to the customer</td><td>Customer</td><td>–</td><td>–</td><td>No communication</td></tr>
 <tr><td>ACTIVE loan – maker raises a waive-off request – to the OPS checker</td><td>Internal</td><td>Email</td><td>{IC(18)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>ACTIVE loan – checker approves the waive-off request – to Treasury</td><td>Internal</td><td>Email</td><td>{IC(19)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>ACTIVE loan – Treasury approves the waive-off request – to OPS</td><td>Internal</td><td>Email</td><td>{IC(20)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
-<tr><td>ACTIVE loan – checker or Treasury declines the waive-off request – to the OPS maker</td><td>Internal</td><td>Email</td><td>{IC(17)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>ACTIVE loan – checker approves the waive-off request – to Accounts</td><td>Internal</td><td>Email</td><td>{IC(19)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>ACTIVE loan – Accounts approves the waive-off request – to OPS</td><td>Internal</td><td>Email</td><td>{IC(20)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
+<tr><td>ACTIVE loan – checker or Accounts declines the waive-off request – to the OPS maker</td><td>Internal</td><td>Email</td><td>{IC(17)}</td><td><span class="brd-tbc">To be confirmed</span></td></tr>
 <tr><td>ACTIVE loan – waive-off approved – to the customer</td><td>Customer</td><td>–</td><td>–</td><td>No communication</td></tr>
 </tbody></table>
 <ul><li>Internal mails do not need DLT approval. Customer SMS need DLT registration.</li></ul>

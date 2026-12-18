@@ -1525,7 +1525,7 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 .cp-kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; text-align: left; background: var(--grey-bg-2); border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; font-size: 14px; }
 .cp-kv span { color: var(--muted); } .cp-kv b { text-align: right; word-break: break-all; }
 @media (max-width: 600px) { .cp-card { padding: 20px 16px; } .cp-tbl th, .cp-tbl td { padding: 8px 4px; font-size: 12px; } .cp-top, .cp-bar { padding-left: 16px; padding-right: 16px; } }
-/* LMS draft – charges payment, Treasury confirmation and de-pledge after the rejection (DISC-351) */
+/* LMS draft – charges payment, Accounts confirmation and de-pledge after the rejection (DISC-351) */
 .wv-pay-box { margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; background: #FAFAFA; }
 .wv-pay-box h3 { font-size: 17px; margin-bottom: 8px; }
 .wv-pay-st { font-size: 14px; line-height: 1.6; }
@@ -1537,7 +1537,7 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 .wv-depledge:disabled { background: #E9EAEB; color: #A4A7AE; cursor: not-allowed; }
 .doc-table .doc-new td { background: #FFFBEA; } .doc-table a { color: #1D4ED8; }
 .cp-incl { font-size: 12px; color: var(--muted); margin-top: 6px; }
-/* LMS draft – waive-off + rejection request pending Treasury approval (DISC-361) */
+/* LMS draft – waive-off + rejection request pending Accounts approval (DISC-361) */
 .wv-appr { margin-top: 18px; border: 1px solid #F5C451; background: #FFFBEB; border-radius: 10px; padding: 16px 18px; }
 .wv-appr h3 { font-size: 17px; margin-bottom: 8px; }
 .wv-appr-st { font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
@@ -1548,7 +1548,7 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 .wv-approve { background: #1D4ED8; color: #fff; border: 0; }
 .wv-done.wv-cancel { background: #F3F4F6; border-color: #D1D5DB; color: #374151; }
 .wv-tnote { width: 100%; box-sizing: border-box; background: #fff; border: 1px solid #E6E8EC; border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 14px; margin-top: 6px; }
-/* LMS draft – maker → checker → Treasury (DISC-362) */
+/* LMS draft – maker → checker → Accounts (DISC-362) */
 .wv-role { font-size: 13px; color: #555; margin: 14px 0 4px; }
 .wv-ck { margin-top: 18px; border: 1px solid #BFD3FB; background: #F3F7FF; border-radius: 10px; padding: 16px 18px; }
 .wv-ck h3 { font-size: 17px; margin-bottom: 8px; } .wv-ck-st { font-size: 14px; line-height: 1.6; margin-bottom: 8px; }
@@ -1601,7 +1601,7 @@ body.page-lms { margin: 0; background: #F6F7F9; }
 .page-brd .brd-body ol li { break-inside: auto; border: 0; border-radius: 0; margin: 5px 0; }
 .page-brd .brd-body ol li a { display: inline; padding: 0; font-weight: inherit; }
 .page-brd .brd-body ol li a:hover { background: none; text-decoration: underline; }
-/* Treasury payment confirmation with “Enable de-pledge” (DISC-452) */
+/* Accounts payment confirmation with “Enable de-pledge” (DISC-452) */
 .wv-tc{margin:12px 0 0;padding:12px 14px;border:1px solid #c7d7fe;border-radius:8px;background:#f5f8ff}
 .wv-tc h4{margin:0 0 8px;font-size:14px}
 .wv-chkl{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}

@@ -175,12 +175,12 @@ def _amt(v):
 
 def draft_approvals(r, tid):
     """Draft loan Approvals tab. DISC-361: waive-off and rejection are ONE request – OPS enters the amounts to waive and the reason
-    and clicks Reject; the request goes to Treasury, who approves (waive-off and rejection applied together) or declines (request
+    and clicks Reject; the request goes to Accounts, who approves (waive-off and rejection applied together) or declines (request
     cancelled, LAN stays DRAFT). No separate Waive-off button."""
     k = START["draft"] - int(r["LAN"][-2:])
     sc = 2 if k < 4 else 3 if k < 7 else 4
-    # DISC-362: maker → checker → Treasury by the sanctioned amount (a draft with no sanctioned amount yet is taken as below ₹5 lakh)
-    mk, ck, tr = "OPS L1", "OPS L2 / OPS L3", "Treasury L1 / L2 / L3"   # DISC-400: same for any sanctioned amount
+    # DISC-362: maker → checker → Accounts by the sanctioned amount (a draft with no sanctioned amount yet is taken as below ₹5 lakh)
+    mk, ck, tr = "OPS L1", "OPS L2 / OPS L3", "Accounts L1 / L2 / L3"   # DISC-400: same for any sanctioned amount
     # DISC-345: “Waived off Charges” column – what is already waived; Amount of Charges stays the original charge
     rows = "".join(f'<tr data-name="{n}" data-chg="{a}" data-done="0"{FX if n in FIXED else ""}><td><input type="checkbox" class="wv-chk" aria-label="Select {n}"></td><td>{n}</td>'
                    f'<td class="num wv-chg">₹{_amt(a)}</td><td class="num wv-done-amt">₹0</td>'
@@ -215,24 +215,24 @@ def draft_approvals(r, tid):
             '<label class="wv-drop">Drop files here or <u>click</u><input type="file" class="wv-cfile" hidden></label><p class="wv-fname"></p>'
             '<p class="wv-cerr"></p><div class="wv-appr-ctas"><button type="button" class="wv-ck-dec">Decline Rejection</button>'
             f'<button type="button" class="wv-ck-app">Accept Rejection</button></div><p class="wv-hint">{ck} only.</p></div>'
-            # DISC-361 / 362: Treasury – approve or decline only, no change to the amounts
+            # DISC-361 / 362: Accounts – approve or decline only, no change to the amounts
             f'<div class="wv-appr" hidden><h3>Waive-off &amp; Rejection – pending {tr} approval</h3><p class="wv-appr-st"></p>'
-            '<label class="wv-lbl">Treasury note <span>(required)</span></label>'
+            '<label class="wv-lbl">Accounts note <span>(required)</span></label>'
             '<textarea class="wv-tnote" rows="2" placeholder="Add a note"></textarea><p class="wv-terr"></p>'
             '<div class="wv-appr-ctas"><button type="button" class="wv-decline">Decline Rejection</button><button type="button" class="wv-approve">Accept Rejection</button></div>'   # DISC-465
-            f'<p class="wv-hint">{tr} only – Treasury can only approve or decline; the amounts cannot be changed.</p></div>'
+            f'<p class="wv-hint">{tr} only – Accounts can only approve or decline; the amounts cannot be changed.</p></div>'
             '<div class="wv-done" hidden></div>'
-            # DISC-351: after the rejection – customer payment (from the LOS), Treasury confirmation, then de-pledge
+            # DISC-351: after the rejection – customer payment (from the LOS), Accounts confirmation, then de-pledge
             '<div class="wv-pay-box" hidden><h3>Charges payment</h3><p class="wv-pay-st"></p>'
             '<div class="wv-pay-ctas"><button type="button" class="wv-sim">Simulate customer payment (prototype)</button>'
             '<button type="button" class="wv-resend">Resend Payment Link</button>'   # DISC-463: OPS resends the link on the customer's request
             '<button type="button" class="wv-depledge" disabled>Initiate De-pledge</button></div>'
-            # DISC-453: Treasury confirms the payment – Approve (received) or Reject (not received); LMS enables the de-pledge when the balance payable is ₹0
-            '<div class="wv-tc" hidden><h4>Treasury – payment confirmation</h4>'
+            # DISC-453: Accounts confirms the payment – Approve (received) or Reject (not received); LMS enables the de-pledge when the balance payable is ₹0
+            '<div class="wv-tc" hidden><h4>Accounts – payment confirmation</h4>'
             '<p class="wv-hint">Cross-check that the payment is received, then approve or reject.</p>'
             '<div class="wv-appr-ctas"><button type="button" class="wv-tc-rej">Reject – payment not received</button>'
             '<button type="button" class="wv-confirm">Approve – payment received</button></div></div>'
-            '<p class="wv-hint wv-dp-hint">De-pledge is enabled once Treasury approves the payment (the balance payable is then ₹0).</p></div>'
+            '<p class="wv-hint wv-dp-hint">De-pledge is enabled once Accounts approves the payment (the balance payable is then ₹0).</p></div>'
             + pop('wv-pr', '<h3>Are you sure you want to reject the application with the selected waive-off?</h3>' '<p class="wv-ptype"></p>'
                   f'<p class="wv-ps-txt">The request will be sent to {ck} (Checker) for approval.</p>'
                   '<div class="wv-pbtns"><button type="button" class="wv-no">No</button><button type="button" class="wv-yes-r">Yes, submit</button></div>')
@@ -285,9 +285,9 @@ def draft_audit(r):
 
 
 WAIVER_JS = """<script>
-/* Draft loan Approvals tab (DISC-361, DISC-362 – maker → checker → Treasury). Waive-off and rejection are one request: tick a charge → amount to waive (≤ the charge) →
-   reason (note) → Reject → confirm → pending Treasury approval. Treasury Approve (irreversible pop-up) → the waive-off is applied
-   (Waived off Charges), LAN → REJECTED, customer communication, charges payment. Treasury Decline (remark) → request cancelled,
+/* Draft loan Approvals tab (DISC-361, DISC-362 – maker → checker → Accounts). Waive-off and rejection are one request: tick a charge → amount to waive (≤ the charge) →
+   reason (note) → Reject → confirm → pending Accounts approval. Accounts Approve (irreversible pop-up) → the waive-off is applied
+   (Waived off Charges), LAN → REJECTED, customer communication, charges payment. Accounts Decline (remark) → request cancelled,
    LAN stays DRAFT, OPS can submit a new request. Every step is written to the Audit tab. */
 (function () {
   var r2 = function (v) { return Math.round(v * 100) / 100; };
@@ -373,7 +373,7 @@ WAIVER_JS = """<script>
       if (m2.length) { ce.textContent = (changed ? 'The amounts were changed – please ' : 'Please ') + m2.join(' and ') + '.'; return; }
       ce.textContent = ''; w.dataset.changed = changed ? '1' : ''; show(w, '.wv-pk', true);
     }
-    if (c.contains('wv-yes-k')) {          /* checker approves → Treasury */
+    if (c.contains('wv-yes-k')) {          /* checker approves → Accounts */
       show(w, '.wv-pk', false); var q = calc(w), cn = w.querySelector('.wv-cnote').value.trim(), ts2 = stamp(), chg = !!w.dataset.changed;
       w.querySelectorAll('.wv-table input, .wv-cnote, .wv-cfile, .wv-ck-app, .wv-ck-dec').forEach(function (x) { x.disabled = true; });
       show(w, '.wv-ck', false);
@@ -397,7 +397,7 @@ WAIVER_JS = """<script>
       if (!w.querySelector('.wv-tnote').value.trim()) { te.textContent = 'Please add the note to decline.'; return; }
       te.textContent = ''; w.dataset.dec = 'tr'; show(w, '.wv-pd', true);
     }
-    if (c.contains('wv-yes-d')) {          /* checker or Treasury declines – the request is cancelled, the LAN stays DRAFT */
+    if (c.contains('wv-yes-d')) {          /* checker or Accounts declines – the request is cancelled, the LAN stays DRAFT */
       show(w, '.wv-pd', false); var who = w.dataset.dec === 'ck' ? w.dataset.ck + ' (Checker)' : w.dataset.tr,
         rm = w.querySelector(w.dataset.dec === 'ck' ? '.wv-cnote' : '.wv-tnote').value.trim();
       audit(w, 'Waive-off and rejection request declined by ' + who + ' – request cancelled; LAN stays in DRAFT', rm,
@@ -412,10 +412,10 @@ WAIVER_JS = """<script>
       var d0 = w.querySelector('.wv-done'); d0.hidden = false; d0.className = 'wv-done wv-cancel';
       d0.innerHTML = '<b>Request declined by ' + who + ' – cancelled.</b> LAN status stays DRAFT; nothing is waived. Mail sent to the maker: <i>Waive-off Request Declined</i>. The maker can submit a new request.';
     }
-    if (c.contains('wv-approve')) {          /* DISC-373: the Treasury note is mandatory to approve too */
+    if (c.contains('wv-approve')) {          /* DISC-373: the Accounts note is mandatory to approve too */
       if (!w.querySelector('.wv-tnote').value.trim()) { w.querySelector('.wv-terr').textContent = 'Please add the note.'; return; }
       show(w, '.wv-pa', true); }
-    if (c.contains('wv-yes-a')) {          /* Treasury approves – waive-off and rejection applied together */
+    if (c.contains('wv-yes-a')) {          /* Accounts approves – waive-off and rejection applied together */
       show(w, '.wv-pa', false); var note2 = w.querySelector('.wv-note').value.trim();
       w.querySelectorAll('tbody tr').forEach(function (tr) {
         var a = tr.querySelector('.wv-amt'), max = +a.dataset.max, v = Math.min(+a.value || 0, max);
@@ -432,8 +432,8 @@ WAIVER_JS = """<script>
             note2, w.dataset.mk + ' user', w.dataset.ck + ' user, ' + w.dataset.tr + ' user');
       var d = w.querySelector('.wv-done'); d.hidden = false; d.className = 'wv-done';
       d.innerHTML = '<b>Rejection accepted by ' + w.dataset.ck + ' (Checker) and ' + w.dataset.tr + ' – application rejected.</b> LAN status: REJECTED. Type of waive-off: <b>' + q.type + '</b>. ' +
-        'Mail sent to OPS and Treasury: <i>Waive-off &amp; Rejection Approved</i>. ' +
-        (q.tp > 0 ? 'Payable charges ' + f(q.tp) + ' – rejection SMS and mail with the payment link sent to the customer; de-pledge after payment and Treasury confirmation.'
+        'Mail sent to OPS and Accounts: <i>Waive-off &amp; Rejection Approved</i>. ' +
+        (q.tp > 0 ? 'Payable charges ' + f(q.tp) + ' – rejection SMS and mail with the payment link sent to the customer; de-pledge after payment and Accounts confirmation.'
                   : 'Nothing payable – rejection SMS and mail sent without a payment link; the units can be de-pledged now.');
       var st = w.closest('.lms-lanpage').querySelector('.lms-lanhead .lms-st'); st.textContent = 'Rejected'; st.className = 'lms-st st-rejected';
       /* DISC-351: charges payment block – payable: wait for the customer's payment; nothing payable: de-pledge now */
@@ -450,8 +450,8 @@ WAIVER_JS = """<script>
     if (c.contains('wv-sim')) {          /* the customer pays in the LOS – LMS gets the payment, receipt and UNO entries */
       var pb2 = w.querySelector('.wv-pay-box'), amt = f2(+w.dataset.due), ts = stamp();
       pb2.querySelector('.wv-pay-st').innerHTML = '<b>Payment received:</b> ' + amt + ' on ' + ts + ' · Transaction ID pay_SCCL7Q2X9K4M1B · ' +
-        'Receipt RCPT/LAMF/2026/11/0149 (Documents tab) · UNO entries posted.<br>Mail sent to Treasury, Cc OPS: <i>Charges Payment Received</i> – ' +
-        'please confirm the payment. <b>Pending Treasury confirmation.</b>';
+        'Receipt RCPT/LAMF/2026/11/0149 (Documents tab) · UNO entries posted.<br>Mail sent to Accounts, Cc OPS: <i>Charges Payment Received</i> – ' +
+        'please confirm the payment. <b>Pending Accounts confirmation.</b>';
       e.target.hidden = true; pb2.querySelector('.wv-tc').hidden = false; pb2.querySelector('.wv-resend').disabled = true;
       audit(w, 'Charges payment of ' + amt + ' received from the customer (pay_SCCL7Q2X9K4M1B); receipt RCPT/LAMF/2026/11/0149 generated', '-', 'System', '-');
       var docs = w.closest('.lms-lanpage').querySelector('.doc-table tbody');
@@ -469,23 +469,23 @@ WAIVER_JS = """<script>
       audit(w, 'Payment link for ' + f2(+w.dataset.due) + ' resent to the customer (reminder SMS and mail)', '-', w.dataset.mk + ' user', '-');
     }
     if (c.contains('wv-confirm')) show(w, '.wv-pc', true);
-    if (c.contains('wv-yes-c')) {          /* Treasury approves – payment received; LMS enables the de-pledge when the balance payable is ₹0 (DISC-453) */
+    if (c.contains('wv-yes-c')) {          /* Accounts approves – payment received; LMS enables the de-pledge when the balance payable is ₹0 (DISC-453) */
       show(w, '.wv-pc', false); var pb3 = w.querySelector('.wv-pay-box'), bal = 0, en = bal <= 0;   /* the full amount is paid in one payment */
-      pb3.querySelector('.wv-pay-st').innerHTML = pb3.querySelector('.wv-pay-st').innerHTML.replace('<b>Pending Treasury confirmation.</b>', '');
-      pb3.querySelector('.wv-pay-st').insertAdjacentHTML('beforeend', '<br><b>Payment approved by Treasury</b> (received) on ' + stamp() + '. ' +
-        (en ? 'Balance payable ₹0 – De-pledge enabled. Mail sent to OPS, Cc Treasury: <i>Charges Received – Initiate De-pledge</i>.'
+      pb3.querySelector('.wv-pay-st').innerHTML = pb3.querySelector('.wv-pay-st').innerHTML.replace('<b>Pending Accounts confirmation.</b>', '');
+      pb3.querySelector('.wv-pay-st').insertAdjacentHTML('beforeend', '<br><b>Payment approved by Accounts</b> (received) on ' + stamp() + '. ' +
+        (en ? 'Balance payable ₹0 – De-pledge enabled. Mail sent to OPS, Cc Accounts: <i>Charges Received – Initiate De-pledge</i>.'
             : 'An amount is still payable – De-pledge not enabled.'));
       pb3.querySelector('.wv-tc').hidden = true; pb3.querySelector('.wv-depledge').disabled = !en; pb3.querySelector('.wv-dp-hint').hidden = en; pb3.querySelector('.wv-resend').hidden = true;
-      audit(w, 'Charges payment of ' + f2(+w.dataset.due) + ' approved by Treasury (received)' + (en ? '; de-pledge enabled' : '; de-pledge not enabled'), '-', 'Treasury user', 'Treasury user');
+      audit(w, 'Charges payment of ' + f2(+w.dataset.due) + ' approved by Accounts (received)' + (en ? '; de-pledge enabled' : '; de-pledge not enabled'), '-', 'Accounts user', 'Accounts user');
     }
     if (c.contains('wv-tc-rej')) show(w, '.wv-pn', true);
-    if (c.contains('wv-yes-n')) {          /* Treasury rejects – payment not received; the customer can pay again (DISC-452) */
+    if (c.contains('wv-yes-n')) {          /* Accounts rejects – payment not received; the customer can pay again (DISC-452) */
       show(w, '.wv-pn', false); var pb5 = w.querySelector('.wv-pay-box');
-      pb5.querySelector('.wv-pay-st').innerHTML = pb5.querySelector('.wv-pay-st').innerHTML.replace('<b>Pending Treasury confirmation.</b>', '');
-      pb5.querySelector('.wv-pay-st').insertAdjacentHTML('beforeend', '<br><b>Payment rejected by Treasury</b> (not received) on ' + stamp() +
-        '. De-pledge stays disabled; the amount is still payable. Mail sent to OPS, Cc Treasury.');
+      pb5.querySelector('.wv-pay-st').innerHTML = pb5.querySelector('.wv-pay-st').innerHTML.replace('<b>Pending Accounts confirmation.</b>', '');
+      pb5.querySelector('.wv-pay-st').insertAdjacentHTML('beforeend', '<br><b>Payment rejected by Accounts</b> (not received) on ' + stamp() +
+        '. De-pledge stays disabled; the amount is still payable. Mail sent to OPS, Cc Accounts.');
       pb5.querySelector('.wv-tc').hidden = true; pb5.querySelector('.wv-depledge').disabled = true; pb5.querySelector('.wv-sim').hidden = false; pb5.querySelector('.wv-resend').disabled = false;
-      audit(w, 'Charges payment of ' + f2(+w.dataset.due) + ' rejected by Treasury (not received)', '-', 'Treasury user', 'Treasury user');
+      audit(w, 'Charges payment of ' + f2(+w.dataset.due) + ' rejected by Accounts (not received)', '-', 'Accounts user', 'Accounts user');
     }
     if (c.contains('wv-depledge')) {
       var pb4 = w.querySelector('.wv-pay-box'); e.target.disabled = true; e.target.textContent = 'De-pledge initiated';
@@ -558,8 +558,8 @@ def active_menu(r):
 def active_waive(r):
     """Active LAN Waive-off page (DISC-366 / DISC-421 / DISC-422 / DISC-431): opened from the ≡ menu; the waive-off table (same as the
     Approvals tab), Add a note and Upload a file (both mandatory for the maker) and the Waive-off button. Full or partial waive-off only;
-    nothing selected = no waive-off (no request). On “Yes, Waive Off” the standalone request goes to the Approvals tab of the LAN, where the checker and Treasury approve or decline."""
-    mk, ck, tr = "OPS L1", "OPS L2 / OPS L3", "Treasury L1 / L2 / L3"
+    nothing selected = no waive-off (no request). On “Yes, Waive Off” the standalone request goes to the Approvals tab of the LAN, where the checker and Accounts approve or decline."""
+    mk, ck, tr = "OPS L1", "OPS L2 / OPS L3", "Accounts L1 / L2 / L3"
     rows = _SPLIT + [("Bounce Charges", 118), ("Annual Maintenance Charges (AMC)", 1178.82)]
     body = "".join(f'<tr data-name="{n}" data-chg="{a}" data-done="0"{FX if n in FIXED else ""}><td><input type="checkbox" class="wa-chk" aria-label="Select {n}"></td><td>{n}</td>'
                    f'<td class="num">₹{_amt(a)}</td><td class="num wa-dn">₹0</td><td><input class="wa-amt" type="number" min="0" step="0.01" value="0" '
@@ -589,9 +589,9 @@ def active_waive(r):
 
 
 def active_approvals(r):
-    """Approvals tab of an ACTIVE LAN (DISC-422): the standalone waive-off request raised on the Waive-off page – the checker and Treasury
+    """Approvals tab of an ACTIVE LAN (DISC-422): the standalone waive-off request raised on the Waive-off page – the checker and Accounts
     approve or decline it here, each with a note."""
-    ck, tr = "OPS L2 / OPS L3", "Treasury L1 / L2 / L3"
+    ck, tr = "OPS L2 / OPS L3", "Accounts L1 / L2 / L3"
     pop = lambda cls, b: f'<div class="wv-pop {cls}" hidden><div class="wv-box"><button type="button" class="wv-x" aria-label="Close">×</button>{b}</div></div>'
     return (f'<div class="wa-ap" data-lan="{r["LAN"]}"><p class="lms-new">Waive-off approval (Waiver BRD) – not in the live LMS yet.</p>'
             '<h3>Waive-off request</h3><p class="wa-none">No waive-off request pending. OPS maker raises it from ≡ → Waive-off.</p>'
@@ -602,7 +602,7 @@ def active_approvals(r):
             '<p class="wv-cerr wa-cerr"></p><div class="wv-appr-ctas"><button type="button" class="wv-ck-dec wa-ck-dec">Decline</button>'
             f'<button type="button" class="wv-ck-app wa-ck-app">Approve</button></div><p class="wv-hint">{ck} only.</p></div>'
             f'<div class="wv-appr wa-tr" hidden><h3>Pending {tr} approval</h3>'
-            '<label class="wv-lbl">Treasury note <span>(required)</span></label><textarea class="wv-tnote wa-tnote" rows="2" placeholder="Add a note"></textarea>'
+            '<label class="wv-lbl">Accounts note <span>(required)</span></label><textarea class="wv-tnote wa-tnote" rows="2" placeholder="Add a note"></textarea>'
             '<p class="wv-terr wa-terr"></p><div class="wv-appr-ctas"><button type="button" class="wv-decline wa-dec">Decline</button>'
             f'<button type="button" class="wv-approve wa-app">Approve</button></div><p class="wv-hint">{tr} only.</p></div>'
             '<div class="wv-done wa-done" hidden></div>'
@@ -615,7 +615,7 @@ def active_approvals(r):
 
 WAIVE_ACTIVE_JS = """<script>
 /* ACTIVE loan waive-off (DISC-422 / DISC-431): Waive-off page = table + maker note and file (mandatory) + Waive-off button; the request goes to the Approvals tab
-   of the LAN, where the checker (note) and Treasury (note, irreversible pop-up) approve or decline it. Full or partial only. */
+   of the LAN, where the checker (note) and Accounts (note, irreversible pop-up) approve or decline it. Full or partial only. */
 (function () {
   var r2 = function (v) { return Math.round(v * 100) / 100; };
   var f = function (v) { return '₹' + r2(v).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };

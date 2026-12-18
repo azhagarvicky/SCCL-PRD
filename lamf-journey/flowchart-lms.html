@@ -5,18 +5,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LAMF – LMS flowchart</title>
-<!-- DISC-558: LMS swimlane flowchart by user role – system, OPS Maker, OPS Checker, Treasury, Accounts / UNO, Admin. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
-<link rel="stylesheet" href="assets/lamf.css?v=2a1550b6">
+<!-- DISC-558: LMS swimlane flowchart by user role – system, OPS Maker, OPS Checker, Accounts, UNO – accounting, Admin. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
+<link rel="stylesheet" href="assets/lamf.css?v=a077d929">
 <link rel="stylesheet" href="assets/flow.css?v=f7c05c9c">
 </head>
 <body>
 <header class="fc-h"><a href="index.html"><img src="assets/img/shriram-logo.png" alt="Shriram Credit"></a><h1>LMS flowchart</h1><span class="sp"></span><a class="bk" href="flowchart.html">‹ Flowcharts</a><a class="bk" href="index.html">Home</a></header>
 <div class="fc-in">
-  <p>What happens in the LMS, one lane per <b>user role</b>: what the system does by itself, what the <b>OPS Maker</b> raises, what the <b>OPS Checker</b> approves, where <b>Treasury</b> gives the final approval, what is posted to <b>Accounts / UNO</b>, and what the <b>Admin</b> manages. Blue boxes open the LMS prototype screen.</p>
+  <p>What happens in the LMS, one lane per <b>user role</b>: what the system does by itself, what the <b>OPS Maker</b> raises, what the <b>OPS Checker</b> approves, where <b>Accounts</b> gives the final approval, what is posted to <b>UNO</b>, and what the <b>Admin</b> manages. Blue boxes open the LMS prototype screen.</p>
   <div class="lg"><span><i class="lk"></i>Opens the screen (click)</span><span><i class="b"></i>Step</span><span><i class="d"></i>To be confirmed</span><span><i class="u"></i>Service needed – provider not known</span><span><i class="q"></i>Decision</span><span><i class="s">DRAFT</i>LAN status in the LMS</span><span><i class="ln"></i>Flow</span><span><i class="lnd"></i>Flow to be confirmed</span></div>
 </div>
 <div class="fc-wrap"><svg id="fc" xmlns="http://www.w3.org/2000/svg"></svg></div>
-<div class="tb-w"><p style="font-size:13.5px;color:#444;margin:14px 0 0">Roles as in the BRDs: OPS maker = OPS L1; OPS checker = OPS L2 or OPS L3; Treasury = Treasury L1, L2 or L3 (final approval when charges are waived). User Management also has Accounts_L1 / L3 and Admin roles. Product maker / checker in the prototype: opsmaker@ / opschecker@shriramcredit.in.</p>
+<div class="tb-w"><p style="font-size:13.5px;color:#444;margin:14px 0 0">Roles as in the BRDs: OPS maker = OPS L1; OPS checker = OPS L2 or OPS L3; Accounts = Accounts L1, L2 or L3 (final approval when charges are waived). User Management also has Accounts_L1 / L3 and Admin roles. Product maker / checker in the prototype: opsmaker@ / opschecker@shriramcredit.in.</p>
   <h2>Steps</h2>
   <table class="st"><thead><tr><th>#</th><th>Lane</th><th>Step</th><th>Where it is defined</th><th>State</th></tr></thead><tbody id="st"></tbody></table>
 </div>
@@ -28,8 +28,8 @@
     ['sys', 'LMS – system (automatic)', '#F3F6FF'],
     ['om', 'OPS Maker (OPS L1)', '#FFFBEA'],
     ['oc', 'OPS Checker (OPS L2 / L3)', '#FFFFFF'],
-    ['tr', 'Treasury (L1 / L2 / L3)', '#F2FBF5'],
-    ['acc', 'Accounts / UNO', '#FBF5FF'],
+    ['tr', 'Accounts (L1 / L2 / L3)', '#F2FBF5'],
+    ['acc', 'UNO – accounting', '#FBF5FF'],
     ['adm', 'Admin', '#F7F8FA']
   ];
   var FLOW = [
@@ -64,7 +64,7 @@
     ['c2', 'acc', 24, 'UNO entry against the LAN', 'Dr Axis Bank · Cr charges / IGST', 's', 1, '', 'Waiver BRD – UNO entries', []],
     ['f1', 'om', 25, 'Foreclose / de-pledge', 'loan page ≡', 's', 1, '', 'Waiver BRD; LMS ≡ menu', ['f2']],
     ['f2', 'oc', 26, 'Approve?', 'note mandatory', 'd', 1, '', 'Waiver BRD (de-pledge: OPS maker → OPS checker)', ['~f3']],
-    ['f3', 'tr', 27, 'Treasury confirmation', 'dues received', 's', 0, '', 'To be confirmed', ['~f4']],
+    ['f3', 'tr', 27, 'Accounts confirmation', 'dues received', 's', 0, '', 'To be confirmed', ['~f4']],
     ['f4', 'sys', 28, 'Loan closed, lien removed', 'units released', 's', 0, 'CLOSED', 'To be confirmed', []],
     // Admin
     ['m1', 'adm', 0, 'Users & roles', 'Add a new user: Ops / Accounts / Admin roles', 's', 1, '', 'LMS PRD Sl. No 32 – 33', [], H('settings-users.html')],

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LAMF – Full journey flowchart (LOS ↔ LMS)</title>
 <!-- DISC-556 / DISC-558: the whole LAMF journey – customer (LOS), LOS system, third-party services, LMS teams, Axis Bank and UNO. Hand-written source file: edit the LANES / FLOW lists below; drawing is in assets/flow.js. -->
-<link rel="stylesheet" href="assets/lamf.css?v=2a1550b6">
+<link rel="stylesheet" href="assets/lamf.css?v=a077d929">
 <link rel="stylesheet" href="assets/flow.css?v=f7c05c9c">
 </head>
 <body>
@@ -27,7 +27,7 @@
     ['cust', 'Customer – LOS website', '#FFFBEA'],
     ['los', 'LOS – system', '#FFFFFF'],
     ['tp', 'Third-party services', '#F7F8FA'],
-    ['lms', 'LMS – Ops / Treasury / Product teams', '#F3F6FF'],
+    ['lms', 'LMS – Ops / Accounts / Product teams', '#F3F6FF'],
     ['bank', 'Axis Bank – SCCL account', '#F2FBF5'],
     ['uno', 'UNO – accounting', '#FBF5FF']
   ];
@@ -69,7 +69,7 @@
     ['pg', 'tp', 16, 'Payment gateway', 'online repayment (eNACH debits via NPCI)', 'u', 1, '', 'KFS BRD / Waiver BRD (provider not named)', ['a2']],
     ['a2', 'bank', 17, 'Money received', 'AXIS BANK – SCCL account (UNO code 165042)', 's', 1, '', 'Waiver BRD – UNO entries (SBR, BS_Asset)', ['u2']],
     ['u2', 'uno', 17, 'UNO entry against the LAN', 'Dr Axis Bank · Cr charges / IGST', 's', 1, '', 'Waiver BRD – UNO entries', []],
-    ['m7', 'lms', 18, 'Treasury confirmation, foreclose, de-pledge', 'loan closed; units released', 's', 1, 'CLOSED', 'Waiver BRD; LMS ≡ menu', ['~t9']],
+    ['m7', 'lms', 18, 'Accounts confirmation, foreclose, de-pledge', 'loan closed; units released', 's', 1, 'CLOSED', 'Waiver BRD; LMS ≡ menu', ['~t9']],
     ['t9', 'tp', 19, 'MF Central / RTA', 'lien removed', 's', 0, '', 'To be confirmed', []]
   ];
 

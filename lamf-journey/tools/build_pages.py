@@ -268,7 +268,7 @@ COMMS = [
   "Dear AZHAGARSAMY, Your withdrawal request is confirmed. Your loan amount will be disbursed to your bank account shortly - Shriram Credit",
   "-", "SGRCDT-T", "Yes"),
  ('Withdrawal Rejected',
-  'The withdrawal status changes to Rejected after the Operations or Treasury team rejects it',
+  'The withdrawal status changes to Rejected after the Operations or Accounts team rejects it',
   "LMS", "SMS", "SCCL",
   'Dear {#alp#}, Your withdrawal request of Rs. {#alp#} has been rejected. For assistance, contact our support team - Shriram Credit',   # owner's SMS (DISC-333)
   'Dear AZHAGARSAMY, Your withdrawal request of Rs. 5000 has been rejected. For assistance, contact our support team - Shriram Credit',
@@ -888,7 +888,7 @@ def comms_body(home):          # one table: SMS and mail together; the separate 
             + f'<h2 id="comms-nr">Not Required ({len(COMMS_NR)})</h2><p>SMS and mail marked “Not Required” – kept for reference only; they will not be sent.</p>'
             + comms_table(COMMS_NR, COMMS_COLS, 'sms') + CONTACT)
 
-# Internal communications – LMS mail alerts to the OPS / Treasury teams (DISC-267); data in tools/internal_comms.py
+# Internal communications – LMS mail alerts to the OPS / Accounts teams (DISC-267); data in tools/internal_comms.py
 from internal_comms import INTERNAL, NAMES, GREET_ONLY
 IC_SAMPLE = {"{{Product Name}}": "LAMF_UAT_SCCL_LOC", "{{Product Code}}": "LAMF20261102", "{{Valid From}}": "28-11-2026", "{{Valid Till}}": "08-12-2026",   # DISC-591 product alerts
              "{{Product Created Date & Time}}": "28-11-2026 11:10 AM", "{{Product Approved Date & Time}}": "28-11-2026 12:30 PM", "{{Product Rejected Date & Time}}": "28-11-2026 12:30 PM",
@@ -904,11 +904,11 @@ IC_SAMPLE = {"{{Product Name}}": "LAMF_UAT_SCCL_LOC", "{{Product Code}}": "LAMF2
              "{{Submitted Date & Time}}": "23-11-2026 11:25 AM", "{{Request Date & Time}}": "23-11-2026 11:25 AM", "{{Approval Date & Time}}": "23-11-2026 12:05 PM",
              "{{OPS Maker Name}}": "OPS L1 user", "{{OPS Checker Name}}": "OPS L2 user", "{{Checker Approval Date & Time}}": "23-11-2026 11:45 AM",
              # Decline and Active waive-off alerts (DISC-372)
-             "{{LAN Created Date}}": "24-10-2026", "{{Declined By}}": "Treasury L1 (Natarajan K)", "{{Declined Date & Time}}": "23-11-2026 12:10 PM", "{{Decline Remark}}": "Waive-off amount not justified", "{{Waive-off Reason}}": "Customer goodwill – charges waived",
+             "{{LAN Created Date}}": "24-10-2026", "{{Declined By}}": "Accounts L1 (Natarajan K)", "{{Declined Date & Time}}": "23-11-2026 12:10 PM", "{{Decline Remark}}": "Waive-off amount not justified", "{{Waive-off Reason}}": "Customer goodwill – charges waived",
              # Charges Payment Received alert (DISC-351)
              "{{Amount Paid}}": "1,268.82", "{{Transaction ID}}": "pay_SCCL7Q2X9K4M1B", "{{Payment Date & Time}}": "23-11-2026 11:42 AM", "{{Receipt No}}": "RCPT/LAMF/2026/11/0149",
              # Charges Received – Initiate De-pledge alert (DISC-359)
-             "{{Treasury User Name}}": "Natarajan K", "{{Confirmation Date & Time}}": "23-11-2026 03:10 PM"}
+             "{{Accounts User Name}}": "Natarajan K", "{{Confirmation Date & Time}}": "23-11-2026 03:10 PM"}
 IC_STATUS = r"\b(PENDING DISBURSEMENT|ACCOUNT OPENED|SUBMITTED|REJECTED|ACTIVE|CLOSED|REQUESTED|APPROVED)\b"
 IC_FILE = lambda n: f"internal/IC-{n:02d}.html"
 
@@ -959,7 +959,7 @@ def internal_body(home):
     head = "".join(f"<th>{h}</th>" for h in ["#", "Status", "LAN Status", "Disbursement Status", "Trigger Event", "Subject Structure", "Email Content",
                                              "Scenario", "TO", "CC", "Mail"])
     return (LOGO.format(home=home) + '<h1>LAMF – Internal Communications</h1>'
-            f'<p>Mail alerts sent from the LMS to the internal teams (OPS, Treasury) when the loan account or the disbursement status changes – '
+            f'<p>Mail alerts sent from the LMS to the internal teams (OPS, Accounts) when the loan account or the disbursement status changes – '
             f'{len(INTERNAL)} alerts, {n_sc} recipient scenarios. “View” opens how the mail looks.</p>'
             f'<div class="comms-wrap"><table class="comms ic"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>' + CONTACT)
 
@@ -1012,10 +1012,10 @@ IC_KIND = {"partial": {}, "no": {"{{Waive-off Type}}": "No waive-off", "{{Waived
                           "{{Amount Paid}}": "118.00"}}
 IC_S2 = (12, 13, 16)   # the alerts S 2 links
 _IC_GENERIC = ("The rejection SMS and mail have been sent to the customer – with the payment link for {{Balance Payable}} (no or partial waive-off) "
-               "or without it (full waive-off). The units will be de-pledged after the customer pays and Treasury confirms the payment, or straight "
+               "or without it (full waive-off). The units will be de-pledged after the customer pays and Accounts confirms the payment, or straight "
                "away for a full waive-off.")
 _IC_LINE = {"partial": "The rejection SMS and mail with the payment link for {{Balance Payable}} have been sent to the customer. The units will be "
-                       "de-pledged after the customer pays and Treasury confirms the payment.",
+                       "de-pledged after the customer pays and Accounts confirms the payment.",
             "full": "The rejection SMS and mail (without a payment link) have been sent to the customer. Nothing is payable, so the units can be "
                     "de-pledged straight away."}
 _IC_LINE["no"] = _IC_LINE["s2-no"] = _IC_LINE["s2-partial"] = _IC_LINE["partial"]
@@ -1043,9 +1043,9 @@ def ic_variant(body, kind):
                 line = f"| {name} | {a:,.2f} | {w:,.2f} | {a - w:,.2f}"
         out.append(line)
     t = "\n".join(out).replace(_IC_GENERIC, _IC_LINE[kind])
-    # DISC-478 (alert 24): Treasury approves only with a waive-off
-    return t.replace("; Treasury: {{Treasury User Name}} (only with a full or partial waive-off)",
-                     "" if base == "no" else "; Treasury: {{Treasury User Name}}")
+    # DISC-478 (alert 24): Accounts approves only with a waive-off
+    return t.replace("; Accounts: {{Accounts User Name}} (only with a full or partial waive-off)",
+                     "" if base == "no" else "; Accounts: {{Accounts User Name}}")
 
 
 # DISC-478: version notes shown above the mail (the mail content itself is not changed)
@@ -1074,7 +1074,10 @@ def write_internal_mails():
                       "document.getElementById('to').textContent=r.to;document.getElementById('cc').textContent=r.cc;"
                       "document.getElementById('dear').textContent=r.dear;};});</script>")
         # DISC-461: alerts that show the waive-off type get one sample per type – IC-NN.html (partial, the default), IC-NN-no.html, IC-NN-full.html
-        kinds = [("", "partial")] + ([("-no", "no"), ("-full", "full")] if "{{Waive-off Type}}" in body else []) + (
+        # Every alert gets its -no and -full sample, even where the wording does not change with the
+        # waive-off type: the BRD links to those names, and a link must never fall on a stale page or
+        # a 404 because an alert's text was edited (DISC-669).
+        kinds = [("", "partial"), ("-no", "no"), ("-full", "full")] + (
             [("-s2-no", "s2-no"), ("-s2-full", "s2-full"), ("-s2-partial", "s2-partial")] if n in IC_S2 else [])
         for suf, kind in kinds:
             b2, saved = ic_variant(body, kind), dict(IC_SAMPLE)
