@@ -2647,3 +2647,6 @@ input.njb-point, .njb-point input { border-color: var(--yellow) !important; }
 .page-calc .e-want.x-over { border-color: #c02626; color: #c02626; }
 .page-calc input.ro { background: #f6f8fb; font-weight: 700; }
 .page-calc .elig-mode button { white-space: nowrap; }
+.page-calc .elig-table th small { display: block; font-size: 10px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: #7b8697; }
+.page-calc .e-want[readonly] { cursor: pointer; }
+.page-calc .e-want[readonly]:hover { border-color: #9fb3cd; background: #eef3fa; }

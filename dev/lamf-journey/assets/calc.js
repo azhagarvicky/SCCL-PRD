@@ -575,7 +575,7 @@
         `<option${t === type ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
       <td><input class="e-units n" inputmode="decimal" value="${units || ''}" placeholder="${cfg.qtyPh}"></td>
       <td><input class="e-nav n" inputmode="decimal" value="${nav || ''}" placeholder="${cfg.pricePh}"></td>
-      <td class="e-mv n">–</td><td class="e-ltv c">–</td><td class="e-cl n">–</td>${cfg.rules ? '<td class="e-exp c">–</td>' : ''}${cfg.perRow ? '<td><input class="e-want n" inputmode="decimal" placeholder="0" disabled></td>' : ''}
+      <td class="e-mv n">–</td><td class="e-ltv c">–</td><td class="e-cl n">–</td>${cfg.rules ? '<td class="e-exp c">–</td>' : ''}${cfg.perRow ? '<td><input class="e-want n" inputmode="decimal" placeholder="0" readonly title="Click to type the amount for this security"></td>' : ''}
       <td class="c"><input type="checkbox" class="e-ok"${ok === false ? '' : ' checked'}></td>
       <td class="c"><button type="button" class="e-x" title="Remove" aria-label="Remove">✕</button></td></tr>`;
 
@@ -631,7 +631,8 @@
         all.forEach((r) => {
           const w = r.tr.querySelector('.e-want');
           if (!w) return;
-          w.disabled = !(r.ok && r.mv > 0);
+          w.readOnly = false; w.disabled = !(r.ok && r.mv > 0);
+          w.title = 'The amount taken from this security';
           const v = Math.min(num(w.value), r.cap || 0);
           w.classList.toggle('x-over', num(w.value) > (r.cap || 0) + 0.5);
           sum += r.ok && r.mv > 0 ? v : 0;
@@ -646,7 +647,8 @@
         all.forEach((r) => {
           const w = r.tr.querySelector('.e-want');
           if (!w) return;
-          w.disabled = true; w.classList.remove('x-over');
+          w.disabled = false; w.readOnly = true; w.classList.remove('x-over');
+          w.title = 'Split pro rata – click to type the amount security by security';
           const i = elig.indexOf(r);
           w.value = i < 0 ? '' : (share[i] ? CL(share[i]) : '0');
         });
@@ -772,6 +774,18 @@
       const x = e.target.closest('.e-x');
       if (x) { x.closest('tr').remove(); sync(); }
     });
+    if (cfg.perRow) {                                  // click the column to start typing (DISC-670)
+      f.addEventListener('focusin', (e) => {
+        const w = e.target.closest ? e.target.closest('.e-want') : null;
+        if (!w || !w.readOnly || !seg) return;
+        const b = seg.querySelector('[data-mode="row"]');
+        if (b && !b.classList.contains('on')) {
+          seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+          sync();
+          setTimeout(() => { w.focus(); w.select(); }, 0);
+        }
+      });
+    }
     if (seg) {
       seg.addEventListener('click', (e) => {
         const b = e.target.closest('button');

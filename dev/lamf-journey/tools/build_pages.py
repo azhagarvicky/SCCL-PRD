@@ -1180,7 +1180,8 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
             + sec(3, "Securities in the demat account",
                   '<div class="elig-wrap"><table class="elig-table"><thead><tr>'
                   '<th>Security name</th><th>Type</th><th>Quantity</th><th>Price (₹)</th><th>Current market value (₹)</th>'
-                  '<th>LTV %</th><th>Credit limit (₹)</th><th>Exposure %</th><th>Loan from this security (₹)</th>'
+                  '<th>LTV %</th><th>Credit limit (₹)</th><th>Exposure %</th>'
+                  '<th>Loan from this security (₹)<small>click a cell to type it</small></th>'
                   '<th>Eligible</th><th></th></tr></thead>'
                   '<tbody class="elig-rows"></tbody></table></div>'
                   '<button type="button" class="elig-add">+ Add a security</button>'
