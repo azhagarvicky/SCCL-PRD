@@ -476,6 +476,8 @@
   const A2 = (v) => (Math.round(v * 100) / 100).toLocaleString('en-IN',
     { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const CL = (v) => Math.floor(v).toLocaleString('en-IN');
+  const P1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  const rl2 = (ok, title, detail) => `<p class="rule ${ok ? 'r-ok' : 'r-no'}"><i>${ok ? '✓' : '✕'}</i><b>${title}</b><span>${detail}</span></p>`;
 
   const MF_CFG = {
     form: '.elig-form', out: '.elig-out', noun: 'fund', nouns: 'funds',
@@ -499,19 +501,24 @@
     form: '.las-form', out: '.las-out', noun: 'security', nouns: 'securities',
     item: 'Security name', qty: 'Quantity', price: 'Price (₹)', qtyPh: '0', pricePh: '0.00',
     qd: 0,                                             // shares and bonds are pledged in whole numbers
+    rules: true,                                       // the three LAS rules (DISC-665)
+    alloc: 'prorata',                                  // drawn pro rata to the exposure, so the band holds at every draw
     types: [['Equity share', 'ltvs'], ['ETF', 'ltvetf'], ['Bond / Debenture', 'ltvb']],
     sample: [
       ['Reliance Industries Ltd', 'Equity share', '1200', '1285.40', true],
       ['HDFC Bank Ltd', 'Equity share', '800', '1742.15', true],
       ['Nippon India ETF Nifty 50 BeES', 'ETF', '5000', '272.35', true],
-      ['Tata Capital 8.10% NCD 2029', 'Bond / Debenture', '150', '1012.60', true],
+      ['Tata Capital 8.10% NCD 2029', 'Bond / Debenture', '700', '1012.60', true],
       ['Unlisted Holdings Pvt Ltd', 'Equity share', '4000', '19.85', false]
     ],
     note: 'Current market value = quantity × price (2 decimals). Credit limit = market value × the LTV of the security type, with '
       + 'no decimals – the paise are dropped, never rounded up. Quantity to pledge = credit taken ÷ (price × LTV%), rounded up to '
-      + 'the next whole share or bond, so the pledge always covers the amount. The amount is filled from the eligible securities in '
-      + 'the order listed; a security marked not eligible – one outside the approved list – is left out of the credit limit but '
-      + 'still counts in the total portfolio value.'
+      + 'the next whole share or bond, so the pledge always covers the amount. A security marked not eligible – one outside the '
+      + 'approved list – is left out of the credit limit but still counts in the total portfolio value. '
+      + '<b>The three LAS rules:</b> at least 3 securities have to be pledged; the exposure of one security is '
+      + '<b>its credit limit ÷ the total credit limit</b>, and it has to stay between 10% and 45%. A security over the maximum is '
+      + 'capped at that share – the credit limit of the whole portfolio comes down with it – and one below the minimum is flagged, '
+      + 'not dropped. The amount drawn is split <b>pro rata to the exposure</b>, so the band holds at every draw.'
   };
 
   function pledgeInit(cfg) {
@@ -524,13 +531,43 @@
     const upQty = (v) => (cfg.qd ? Math.ceil(v * 1000) / 1000 : Math.ceil(v));
     const DEF = cfg.types[0][0];
 
+    const R = (sel, dflt) => { const el = f.querySelector('[name="' + sel + '"]'); const v = el ? num(el.value) : NaN; return isFinite(v) && v > 0 ? v : dflt; };
+    const rule = () => ({ n: cfg.rules ? R('minn', 3) : 0, lo: cfg.rules ? R('mine', 10) : 0, hi: cfg.rules ? R('maxe', 45) : 100 });
+
+    /* Rule 2 and 3 (DISC-665): the exposure of one holding = its credit limit / the total credit limit.
+       A holding over the maximum is capped at that share of the total – which lowers the total, so the cap is
+       settled by iteration (it only ever comes down, and it stops as soon as it stops moving). */
+    function expose(elig) {
+      const hi = rule().hi;
+      const raw = elig.reduce((v, r) => v + r.cl, 0);
+      /* with too few holdings the maximum cannot be met by any portfolio (2 x 45% = 90% < 100%), so nothing is
+         capped – the exposures are shown as they really are and rule 2 reports the breach instead. */
+      const fits = cfg.rules && hi > 0 && hi < 100 && elig.length * hi >= 100;
+      let T = raw;
+      if (fits) {
+        for (let i = 0; i < 400; i++) {
+          const cap = Math.floor(hi / 100 * T);
+          const nt = elig.reduce((v, r) => v + Math.min(r.cl, cap), 0);
+          if (Math.abs(nt - T) < 0.5) { T = nt; break; }
+          T = nt;
+        }
+      }
+      const cap = fits ? Math.floor(hi / 100 * T) : Infinity;
+      elig.forEach((r) => {
+        r.cap = Math.min(r.cl, cap); r.capped = r.cap < r.cl;
+        r.exp = T ? r.cap / T * 100 : 0;
+        r.over = cfg.rules && r.exp > hi + 1e-9;
+      });
+      return T;
+    }
+
     const rowHTML = (name, type, units, nav, ok) => `<tr>
       <td><input class="e-name" value="${name || ''}" placeholder="${cfg.item}"></td>
       <td><select class="e-type">${cfg.types.map(([t]) =>
         `<option${t === type ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
       <td><input class="e-units n" inputmode="decimal" value="${units || ''}" placeholder="${cfg.qtyPh}"></td>
       <td><input class="e-nav n" inputmode="decimal" value="${nav || ''}" placeholder="${cfg.pricePh}"></td>
-      <td class="e-mv n">–</td><td class="e-ltv c">–</td><td class="e-cl n">–</td>
+      <td class="e-mv n">–</td><td class="e-ltv c">–</td><td class="e-cl n">–</td>${cfg.rules ? '<td class="e-exp c">–</td>' : ''}
       <td class="c"><input type="checkbox" class="e-ok"${ok === false ? '' : ' checked'}></td>
       <td class="c"><button type="button" class="e-x" title="Remove" aria-label="Remove">✕</button></td></tr>`;
 
@@ -553,10 +590,18 @@
     }
 
     function sync() {                                   // live figures in the table as one types
-      read().forEach((r) => {
+      const all = read();
+      expose(all.filter((r) => r.ok && r.mv > 0));
+      all.forEach((r) => {
+        const ex = r.tr.querySelector('.e-exp');
+        if (ex) {
+          const show = r.ok && r.mv > 0 && isFinite(r.exp);
+          ex.textContent = show ? P1(r.exp) + '%' : '–';
+          ex.className = 'e-exp c' + (show ? (r.exp < rule().lo ? ' x-lo' : (r.capped || r.over ? ' x-cap' : ' x-ok')) : '');
+        }
         r.tr.querySelector('.e-mv').textContent = r.units && r.nav ? A2(r.mv) : '–';
         r.tr.querySelector('.e-ltv').textContent = r.ok ? r.ltv + '%' : '–';
-        r.tr.querySelector('.e-cl').textContent = r.ok && r.mv ? CL(r.cl) : (r.ok ? '–' : '0');
+        r.tr.querySelector('.e-cl').textContent = r.ok && r.mv ? CL(r.cap != null ? r.cap : r.cl) : (r.ok ? '–' : '0');
         r.tr.classList.toggle('ne', !r.ok);
       });
     }
@@ -571,14 +616,27 @@
       const elig = rows.filter((r) => r.ok), nonElig = rows.filter((r) => !r.ok);
       const total = rows.reduce((v, r) => v + r.mv, 0);
       const eligV = elig.reduce((v, r) => v + r.mv, 0), neV = nonElig.reduce((v, r) => v + r.mv, 0);
-      const limit = elig.reduce((v, r) => v + r.cl, 0);
+      const limit = expose(elig);                       // capped by the maximum exposure where the rules are on
+      const rl = rule();
+      const low = cfg.rules ? elig.filter((r) => r.exp < rl.lo - 1e-9) : [];
+      const capped = elig.filter((r) => r.capped), over = elig.filter((r) => r.over);
+      const top = elig.reduce((a, r) => (a && a.exp >= r.exp ? a : r), null);
       const wantRaw = num(f.querySelector('[name="want"]').value);
       const want = Math.min(wantRaw > 0 ? wantRaw : limit, limit);
 
-      let left = want;                                  // fill from the eligible holdings, in order
-      const take = elig.map((r) => {
-        const used = Math.min(r.cl, Math.max(0, left));
-        left -= used;
+      let left = want;                                  // how the amount is spread over the holdings
+      const pro = cfg.alloc === 'prorata' && limit > 0;
+      const share = pro ? elig.map((r) => Math.floor(want * r.cap / limit)) : null;
+      if (pro) {                                        // the rupees lost to the floor go to the first holding with room
+        let rest = want - share.reduce((v, x) => v + x, 0);
+        for (let i = 0; i < elig.length && rest > 0; i++) {
+          const room = elig[i].cap - share[i], add = Math.min(room, rest);
+          share[i] += add; rest -= add;
+        }
+      }
+      const take = elig.map((r, i) => {
+        const used = pro ? share[i] : Math.min(r.cap, Math.max(0, left));
+        if (!pro) left -= used;
         const perUnit = r.nav * r.ltv / 100;             // credit one unit / share gives
         const u = perUnit ? Math.min(r.units, upQty(used / perUnit)) : 0;
         return { ...r, used, pledged: u, pledgedValue: Math.round(u * r.nav * 100) / 100 };
@@ -607,19 +665,32 @@
             ${cfg.qty} to pledge ${QTY(unitsTot)} · Value pledged ₹${A2(valueTot)}</p>
         </div>
         ${short ? '<p class="elig-warn">The amount asked is more than the credit limit, so the limit is taken.</p>' : ''}
+        ${cfg.rules ? `<div class="rule-box"><h4>LAS rules</h4>
+          ${rl2(elig.length >= rl.n, 'Minimum ' + rl.n + ' securities to be pledged',
+                elig.length + ' eligible securit' + (elig.length === 1 ? 'y' : 'ies') + (elig.length >= rl.n ? '' : ' – add ' + (rl.n - elig.length) + ' more'))}
+          ${rl2(!capped.length && !over.length, 'Maximum exposure ' + rl.hi + '% of the credit limit',
+                over.length ? over.map((r) => esc(r.name) + ' ' + P1(r.exp) + '%').join(', ') + ' – with only ' + elig.length
+                              + ' securit' + (elig.length === 1 ? 'y' : 'ies') + ' the maximum cannot be met, so nothing is capped'
+                : capped.length ? capped.length + ' capped at ' + rl.hi + '%: ' + capped.map((r) => esc(r.name)).join(', ') + ' – the credit limit comes down with the cap'
+                : 'highest ' + (top ? P1(top.exp) + '% (' + esc(top.name) + ')' : '–'))}
+          ${rl2(!low.length, 'Minimum exposure ' + rl.lo + '% of the credit limit',
+                low.length ? low.map((r) => esc(r.name) + ' ' + P1(r.exp) + '%').join(', ') + ' – pledge more of it or leave it out'
+                           : 'every security is at or above ' + rl.lo + '%')}
+          <p class="rule-note">Exposure of a security = its credit limit ÷ the total credit limit (rule 3). The amount drawn is split
+          pro rata to the exposure, so the band holds at every draw.</p></div>` : ''}
         <div class="comms-wrap"><table class="calc-table elig-res">
           <thead><tr><th>Sl. No</th><th>${cfg.item}</th><th>Type</th><th>${cfg.qty} held</th><th>${cfg.price.replace(' (₹)', '')}</th>
-            <th>Current market value</th><th>LTV %</th><th>Credit limit</th><th>Credit used</th>
+            <th>Current market value</th><th>LTV %</th><th>Credit limit</th>${cfg.rules ? '<th>Exposure %</th>' : ''}<th>Credit used</th>
             <th>${cfg.qty} to pledge</th><th>Value pledged</th></tr></thead>
           <tbody>${take.map((r, i) => `<tr${r.used ? '' : ' class="idle"'}><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="c">${esc(r.type)}</td>
             <td class="n">${QTY(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
-            <td class="c">${r.ltv}%</td><td class="n">${CL(r.cl)}</td><td class="n b">${CL(r.used)}</td>
+            <td class="c">${r.ltv}%</td><td class="n">${CL(r.cap)}${r.capped ? '<i class="x-capt" title="capped at the maximum exposure – raw ' + CL(r.cl) + '">capped</i>' : ''}</td>${cfg.rules ? `<td class="c ${r.exp < rl.lo ? 'x-lo' : (r.capped || r.over ? 'x-cap' : 'x-ok')}">${P1(r.exp)}%</td>` : ''}<td class="n b">${CL(r.used)}</td>
             <td class="n">${r.pledged ? QTY(r.pledged) : '–'}</td><td class="n">${r.pledged ? A2(r.pledgedValue) : '–'}</td></tr>`).join('')
             + nonElig.map((r, i) => `<tr class="ne"><td class="c">${elig.length + i + 1}</td><td>${esc(r.name)}</td><td class="c">${esc(r.type)}</td>
             <td class="n">${QTY(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
-            <td class="c">–</td><td class="n">0</td><td class="n">0</td><td class="n">–</td><td class="n">–</td></tr>`).join('')}</tbody>
+            <td class="c">–</td><td class="n">0</td>${cfg.rules ? '<td class="c">–</td>' : ''}<td class="n">0</td><td class="n">–</td><td class="n">–</td></tr>`).join('')}</tbody>
           <tfoot><tr><td></td><td>Total</td><td></td><td class="n">${QTY(rows.reduce((v, r) => v + r.units, 0))}</td><td></td>
-            <td class="n b">${A2(total)}</td><td></td><td class="n">${CL(limit)}</td><td class="n b">${CL(usedTot)}</td>
+            <td class="n b">${A2(total)}</td><td></td><td class="n">${CL(limit)}</td>${cfg.rules ? '<td class="c">100%</td>' : ''}<td class="n b">${CL(usedTot)}</td>
             <td class="n">${QTY(unitsTot)}</td><td class="n">${A2(valueTot)}</td></tr></tfoot>
         </table></div>
         <p class="calc-note">${cfg.note}</p>`;

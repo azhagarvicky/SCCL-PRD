@@ -1165,17 +1165,27 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
                   + efld("Bond / Debenture LTV (%)", '<input name="ltvb" inputmode="decimal" value="75">')
                   + '<p class="elig-hint">The LTV of a holding follows its type. A security marked <b>Not eligible</b> – one outside '
                     'the approved list – is left out of the credit limit; its market value still counts in the total portfolio.</p></div>')
-            + sec(2, "Securities in the demat account",
+            # the three LAS rules (DISC-665) – editable, so a change in policy can be tried without a rebuild
+            + sec(2, "LAS rules", '<div class="calc-grid">'
+                  + efld("Minimum securities to pledge", '<input name="minn" inputmode="numeric" value="3">')
+                  + efld("Minimum exposure per security (%)", '<input name="mine" inputmode="decimal" value="10">')
+                  + efld("Maximum exposure per security (%)", '<input name="maxe" inputmode="decimal" value="45">')
+                  + '<p class="elig-hint"><b>Exposure of a security = its credit limit ÷ the total credit limit.</b> '
+                    'A security over the maximum is <b>capped</b> at that share – the credit limit of the whole portfolio comes '
+                    'down with it – and one below the minimum is <b>flagged</b>, not dropped. The amount drawn is split pro rata '
+                    'to the exposure, so the band holds at every draw.</p></div>')
+            + sec(3, "Securities in the demat account",
                   '<div class="elig-wrap"><table class="elig-table"><thead><tr>'
                   '<th>Security name</th><th>Type</th><th>Quantity</th><th>Price (₹)</th><th>Current market value (₹)</th>'
-                  '<th>LTV %</th><th>Credit limit (₹)</th><th>Eligible</th><th></th></tr></thead>'
+                  '<th>LTV %</th><th>Credit limit (₹)</th><th>Exposure %</th><th>Eligible</th><th></th></tr></thead>'
                   '<tbody class="elig-rows"></tbody></table></div>'
                   '<button type="button" class="elig-add">+ Add a security</button>'
                   '<button type="button" class="elig-sample">Load the sample portfolio</button>')
-            + sec(3, "Amount the customer wants", '<div class="calc-grid">'
+            + sec(4, "Amount the customer wants", '<div class="calc-grid">'
                   + efld("Selected loan amount", '<div class="amt-w"><i>₹</i><input name="want" inputmode="decimal" placeholder="0"></div>')
-                  + '<p class="elig-hint">Leave it blank to take the full credit limit. The amount is filled from the eligible '
-                    'securities in the order listed, and the quantity to pledge is worked out for each – always in whole numbers.</p></div>')
+                  + '<p class="elig-hint">Leave it blank to take the full credit limit. The amount is split <b>pro rata to the '
+                    'exposure</b> of each eligible security, so the 10–45% band holds at every draw, and the quantity to pledge is '
+                    'worked out for each – always in whole numbers, rounded up.</p></div>')
             + '<div class="calc-actions"><button class="elig-go" type="submit">Calculate eligibility</button>'
               '<p class="calc-err elig-err" role="alert"></p></div></form>'
             '<div class="las-out"></div></div>' + CONTACT)
