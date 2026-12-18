@@ -52,6 +52,17 @@ APIS = [
         side='LOS',
     ),
     dict(
+        stage='03) Enter OTP for Mobile Verification',
+        cta='OTP verified and the Experian consent is ticked',
+        name='Credit score \u2013 Digitap (Experian)',
+        side='LOS',
+        req_note='The score is collected through <b>Digitap</b>, which fetches it from <b>Experian</b>; '
+                 'the customer-facing pop-up shows \u201cPowered by experian\u201d. Called with the '
+                 'mobile number once the consent checkbox is ticked.',
+        res_note='The score feeds the bureau part of the rate (Dynamic Pricing BRD) and the credit '
+                 'score pop-up on the header.',
+    ),
+    dict(
         stage='04) Enter PAN Details',
         cta='Customer enters the PAN and taps Continue',
         name='PAN validation',
