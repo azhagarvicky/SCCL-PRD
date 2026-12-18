@@ -459,45 +459,87 @@
   }
 
   /* ---------------------------------------------------------------------------
-     LAMF eligibility calculator (DISC-663)
-     Market value = units x NAV. Credit limit = market value x LTV of the fund type.
-     Number rules (DISC-622): units 3 decimals, amounts 2 decimals rounded, a credit limit
-     carries no decimals and is truncated, never rounded up.
-     The amount the customer wants is filled from the eligible funds in the order listed;
-     the units to pledge from a fund = amount taken / (NAV x LTV%), to 3 decimals.
+     Pledge calculators – LAMF eligibility (DISC-663) and LAS (DISC-664)
+     One engine, two configurations: a mutual fund holding is units x NAV, a security
+     holding is quantity x price, and both give
+        market value  = quantity x price
+        credit limit  = market value x the LTV of that holding type
+     Number rules (DISC-622): quantity 3 decimals for fund units / whole numbers for
+     securities, amounts 2 decimals rounded, a credit limit carries no decimals and is
+     truncated, never rounded up.
+     The amount the customer wants is filled from the eligible holdings in the order
+     listed; the quantity to pledge = amount taken / (price x LTV%), always rounded UP
+     so the pledge always covers the amount drawn.
   --------------------------------------------------------------------------- */
   const U3 = (v) => (Math.round(v * 1000) / 1000).toLocaleString('en-IN',
     { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   const A2 = (v) => (Math.round(v * 100) / 100).toLocaleString('en-IN',
     { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const CL = (v) => Math.floor(v).toLocaleString('en-IN');
-  const SAMPLE = [
-    ['Axis Quant Fund', 'Debt', '67891.247', '105.4514', true],
-    ['CANARA ROBECO LARGE CAP FUND', 'Equity', '16000.568', '210.5684', true],
-    ['ICICI Prudential Global Stable Equity Fund (FOF)', 'Debt', '93001.867', '201.1543', true],
-    ['HSBC Small Cap Fund', 'Equity', '99000.769', '115.6435', true],
-    ['Nippon India Taiwan Equity fund', 'Equity', '65789.564', '351.6743', false]
-  ];
 
-  function eligInit() {
-    const f = document.querySelector('.elig-form');
+  const MF_CFG = {
+    form: '.elig-form', out: '.elig-out', noun: 'fund', nouns: 'funds',
+    item: 'Fund name', qty: 'Units', price: 'NAV', qtyPh: '0.000', pricePh: '0.0000',
+    qd: 3,                                             // fund units carry 3 decimals
+    types: [['Equity', 'ltve'], ['Debt', 'ltvd']],
+    sample: [
+      ['Axis Quant Fund', 'Debt', '67891.247', '105.4514', true],
+      ['CANARA ROBECO LARGE CAP FUND', 'Equity', '16000.568', '210.5684', true],
+      ['ICICI Prudential Global Stable Equity Fund (FOF)', 'Debt', '93001.867', '201.1543', true],
+      ['HSBC Small Cap Fund', 'Equity', '99000.769', '115.6435', true],
+      ['Nippon India Taiwan Equity fund', 'Equity', '65789.564', '351.6743', false]
+    ],
+    note: 'Current market value = units × NAV (2 decimals). Credit limit = market value × the LTV of the fund type, with no '
+      + 'decimals – the paise are dropped, never rounded up. Units to pledge = credit taken ÷ (NAV × LTV%), to 3 decimals, so the '
+      + 'pledged units always cover the amount. The amount is filled from the eligible funds in the order listed; a fund marked '
+      + 'not eligible is left out of the credit limit but still counts in the total portfolio value.'
+  };
+
+  const LAS_CFG = {
+    form: '.las-form', out: '.las-out', noun: 'security', nouns: 'securities',
+    item: 'Security name', qty: 'Quantity', price: 'Price (₹)', qtyPh: '0', pricePh: '0.00',
+    qd: 0,                                             // shares and bonds are pledged in whole numbers
+    types: [['Equity share', 'ltvs'], ['ETF', 'ltvetf'], ['Bond / Debenture', 'ltvb']],
+    sample: [
+      ['Reliance Industries Ltd', 'Equity share', '1200', '1285.40', true],
+      ['HDFC Bank Ltd', 'Equity share', '800', '1742.15', true],
+      ['Nippon India ETF Nifty 50 BeES', 'ETF', '5000', '272.35', true],
+      ['Tata Capital 8.10% NCD 2029', 'Bond / Debenture', '150', '1012.60', true],
+      ['Unlisted Holdings Pvt Ltd', 'Equity share', '4000', '19.85', false]
+    ],
+    note: 'Current market value = quantity × price (2 decimals). Credit limit = market value × the LTV of the security type, with '
+      + 'no decimals – the paise are dropped, never rounded up. Quantity to pledge = credit taken ÷ (price × LTV%), rounded up to '
+      + 'the next whole share or bond, so the pledge always covers the amount. The amount is filled from the eligible securities in '
+      + 'the order listed; a security marked not eligible – one outside the approved list – is left out of the credit limit but '
+      + 'still counts in the total portfolio value.'
+  };
+
+  function pledgeInit(cfg) {
+    const f = document.querySelector(cfg.form);
     if (!f || f.dataset.ready) return;
     f.dataset.ready = '1';
-    const body = f.querySelector('.elig-rows'), out = document.querySelector('.elig-out');
+    const body = f.querySelector('.elig-rows'), out = document.querySelector(cfg.out);
     const err = f.querySelector('.elig-err');
+    const QTY = (v) => (cfg.qd ? U3(v) : Math.round(v).toLocaleString('en-IN'));
+    const upQty = (v) => (cfg.qd ? Math.ceil(v * 1000) / 1000 : Math.ceil(v));
+    const DEF = cfg.types[0][0];
 
     const rowHTML = (name, type, units, nav, ok) => `<tr>
-      <td><input class="e-name" value="${name || ''}" placeholder="Fund name"></td>
-      <td><select class="e-type"><option${type === 'Equity' ? ' selected' : ''}>Equity</option>
-        <option${type === 'Debt' ? ' selected' : ''}>Debt</option></select></td>
-      <td><input class="e-units n" inputmode="decimal" value="${units || ''}" placeholder="0.000"></td>
-      <td><input class="e-nav n" inputmode="decimal" value="${nav || ''}" placeholder="0.0000"></td>
+      <td><input class="e-name" value="${name || ''}" placeholder="${cfg.item}"></td>
+      <td><select class="e-type">${cfg.types.map(([t]) =>
+        `<option${t === type ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
+      <td><input class="e-units n" inputmode="decimal" value="${units || ''}" placeholder="${cfg.qtyPh}"></td>
+      <td><input class="e-nav n" inputmode="decimal" value="${nav || ''}" placeholder="${cfg.pricePh}"></td>
       <td class="e-mv n">–</td><td class="e-ltv c">–</td><td class="e-cl n">–</td>
       <td class="c"><input type="checkbox" class="e-ok"${ok === false ? '' : ' checked'}></td>
       <td class="c"><button type="button" class="e-x" title="Remove" aria-label="Remove">✕</button></td></tr>`;
 
-    const addRow = (d) => { body.insertAdjacentHTML('beforeend', rowHTML(...(d || ['', 'Equity', '', '', true]))); sync(); };
-    const ltv = (type) => num(f.querySelector(type === 'Debt' ? '[name="ltvd"]' : '[name="ltve"]').value);
+    const addRow = (d) => { body.insertAdjacentHTML('beforeend', rowHTML(...(d || ['', DEF, '', '', true]))); sync(); };
+    const ltv = (type) => {
+      const hit = cfg.types.find(([t]) => t === type) || cfg.types[0];
+      const el = f.querySelector('[name="' + hit[1] + '"]');
+      return el ? num(el.value) : 0;
+    };
 
     function read() {
       return [...body.querySelectorAll('tr')].map((tr) => {
@@ -505,7 +547,7 @@
         const units = num(tr.querySelector('.e-units').value), nav = num(tr.querySelector('.e-nav').value);
         const ok = tr.querySelector('.e-ok').checked;
         const mv = Math.round(units * nav * 100) / 100, L = ltv(type);
-        return { tr, name: tr.querySelector('.e-name').value.trim() || '(unnamed fund)', type, units, nav, ok,
+        return { tr, name: tr.querySelector('.e-name').value.trim() || '(unnamed ' + cfg.noun + ')', type, units, nav, ok,
                  mv, ltv: L, cl: ok ? Math.floor(mv * L / 100) : 0 };
       });
     }
@@ -521,7 +563,10 @@
 
     function render() {
       const rows = read().filter((r) => r.units > 0 && r.nav > 0);
-      if (!rows.length) { err.textContent = 'Add at least one fund with the units and the NAV.'; out.innerHTML = ''; return; }
+      if (!rows.length) {
+        err.textContent = 'Add at least one ' + cfg.noun + ' with the ' + cfg.qty.toLowerCase() + ' and the ' + cfg.price.replace(' (₹)', '').toLowerCase() + '.';
+        out.innerHTML = ''; return;
+      }
       err.textContent = '';
       const elig = rows.filter((r) => r.ok), nonElig = rows.filter((r) => !r.ok);
       const total = rows.reduce((v, r) => v + r.mv, 0);
@@ -530,62 +575,60 @@
       const wantRaw = num(f.querySelector('[name="want"]').value);
       const want = Math.min(wantRaw > 0 ? wantRaw : limit, limit);
 
-      let left = want;                                  // fill from the eligible funds, in order
+      let left = want;                                  // fill from the eligible holdings, in order
       const take = elig.map((r) => {
         const used = Math.min(r.cl, Math.max(0, left));
         left -= used;
-        const perUnit = r.nav * r.ltv / 100;             // credit one unit of this fund gives
-        const u = perUnit ? Math.min(r.units, Math.ceil(used / perUnit * 1000) / 1000) : 0;
+        const perUnit = r.nav * r.ltv / 100;             // credit one unit / share gives
+        const u = perUnit ? Math.min(r.units, upQty(used / perUnit)) : 0;
         return { ...r, used, pledged: u, pledgedValue: Math.round(u * r.nav * 100) / 100 };
       });
       const usedTot = take.reduce((v, r) => v + r.used, 0);
       const unitsTot = take.reduce((v, r) => v + r.pledged, 0);
       const valueTot = take.reduce((v, r) => v + r.pledgedValue, 0);
       const short = wantRaw > limit;
+      const nn = (n) => n + ' ' + (n === 1 ? cfg.noun : cfg.nouns);
 
       const tile = (cls, label, v, sub) => `<div class="kpi ${cls}"><span>${label}</span><b>${v}</b><small>${sub}</small></div>`;
       out.innerHTML = `
         <div class="calc-res">
-          <div class="calc-chips"><span>${rows.length} fund${rows.length === 1 ? '' : 's'} selected</span>
+          <div class="calc-chips"><span>${nn(rows.length)} selected</span>
             <span>${elig.length} eligible</span><span>${nonElig.length} not eligible</span>
-            <span>Equity ${ltv('Equity')}% · Debt ${ltv('Debt')}% LTV</span></div>
+            <span>${cfg.types.map(([t]) => t + ' ' + ltv(t) + '%').join(' · ')} LTV</span></div>
           <div class="calc-kpis">
-            ${tile('tot', 'Total portfolio value', '₹' + A2(total), rows.length + ' fund' + (rows.length === 1 ? '' : 's') + ' selected')}
-            ${tile('ok', 'Eligible portfolio value', '₹' + A2(eligV), elig.length + ' fund' + (elig.length === 1 ? '' : 's'))}
-            ${tile('due', 'Non-eligible value', '₹' + A2(neV), nonElig.length + ' fund' + (nonElig.length === 1 ? '' : 's') + ' left out')}
+            ${tile('tot', 'Total portfolio value', '₹' + A2(total), nn(rows.length) + ' selected')}
+            ${tile('ok', 'Eligible portfolio value', '₹' + A2(eligV), nn(elig.length))}
+            ${tile('due', 'Non-eligible value', '₹' + A2(neV), nn(nonElig.length) + ' left out')}
             ${tile('nx', 'Credit limit available', '₹' + CL(limit), 'eligible value × LTV, no decimals')}
             ${tile('', 'Selected loan amount', '₹' + CL(want), short ? 'asked ₹' + CL(wantRaw) + ' – capped at the limit' : (wantRaw > 0 ? 'as entered' : 'full credit limit taken'))}
           </div>
           <div class="calc-bar"><i style="width:${limit ? Math.round(want / limit * 100) : 0}%"></i></div>
           <p class="calc-barl"><b>${limit ? Math.round(want / limit * 100) : 0}%</b> of the credit limit taken ·
-            Units to pledge ${U3(unitsTot)} · Value pledged ₹${A2(valueTot)}</p>
+            ${cfg.qty} to pledge ${QTY(unitsTot)} · Value pledged ₹${A2(valueTot)}</p>
         </div>
         ${short ? '<p class="elig-warn">The amount asked is more than the credit limit, so the limit is taken.</p>' : ''}
         <div class="comms-wrap"><table class="calc-table elig-res">
-          <thead><tr><th>Sl. No</th><th>Fund name</th><th>Type</th><th>Units held</th><th>NAV</th>
+          <thead><tr><th>Sl. No</th><th>${cfg.item}</th><th>Type</th><th>${cfg.qty} held</th><th>${cfg.price.replace(' (₹)', '')}</th>
             <th>Current market value</th><th>LTV %</th><th>Credit limit</th><th>Credit used</th>
-            <th>Units to pledge</th><th>Value pledged</th></tr></thead>
-          <tbody>${take.map((r, i) => `<tr${r.used ? '' : ' class="idle"'}><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="c">${r.type}</td>
-            <td class="n">${U3(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
+            <th>${cfg.qty} to pledge</th><th>Value pledged</th></tr></thead>
+          <tbody>${take.map((r, i) => `<tr${r.used ? '' : ' class="idle"'}><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="c">${esc(r.type)}</td>
+            <td class="n">${QTY(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
             <td class="c">${r.ltv}%</td><td class="n">${CL(r.cl)}</td><td class="n b">${CL(r.used)}</td>
-            <td class="n">${r.pledged ? U3(r.pledged) : '–'}</td><td class="n">${r.pledged ? A2(r.pledgedValue) : '–'}</td></tr>`).join('')
-            + nonElig.map((r, i) => `<tr class="ne"><td class="c">${elig.length + i + 1}</td><td>${esc(r.name)}</td><td class="c">${r.type}</td>
-            <td class="n">${U3(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
+            <td class="n">${r.pledged ? QTY(r.pledged) : '–'}</td><td class="n">${r.pledged ? A2(r.pledgedValue) : '–'}</td></tr>`).join('')
+            + nonElig.map((r, i) => `<tr class="ne"><td class="c">${elig.length + i + 1}</td><td>${esc(r.name)}</td><td class="c">${esc(r.type)}</td>
+            <td class="n">${QTY(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
             <td class="c">–</td><td class="n">0</td><td class="n">0</td><td class="n">–</td><td class="n">–</td></tr>`).join('')}</tbody>
-          <tfoot><tr><td></td><td>Total</td><td></td><td class="n">${U3(rows.reduce((v, r) => v + r.units, 0))}</td><td></td>
+          <tfoot><tr><td></td><td>Total</td><td></td><td class="n">${QTY(rows.reduce((v, r) => v + r.units, 0))}</td><td></td>
             <td class="n b">${A2(total)}</td><td></td><td class="n">${CL(limit)}</td><td class="n b">${CL(usedTot)}</td>
-            <td class="n">${U3(unitsTot)}</td><td class="n">${A2(valueTot)}</td></tr></tfoot>
+            <td class="n">${QTY(unitsTot)}</td><td class="n">${A2(valueTot)}</td></tr></tfoot>
         </table></div>
-        <p class="calc-note">Current market value = units × NAV (2 decimals). Credit limit = market value × the LTV of the fund type,
-        with no decimals – the paise are dropped, never rounded up. Units to pledge = credit taken ÷ (NAV × LTV%), to 3 decimals, so the
-        pledged units always cover the amount. The amount is filled from the eligible funds in the order listed; a fund marked not
-        eligible is left out of the credit limit but still counts in the total portfolio value.</p>`;
+        <p class="calc-note">${cfg.note}</p>`;
     }
 
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     f.querySelector('.elig-add').addEventListener('click', () => addRow());
     f.querySelector('.elig-sample').addEventListener('click', () => {
-      body.innerHTML = ''; SAMPLE.forEach(addRow); sync();
+      body.innerHTML = ''; cfg.sample.forEach(addRow); sync();
     });
     f.addEventListener('input', sync);
     f.addEventListener('change', sync);
@@ -594,11 +637,11 @@
       if (x) { x.closest('tr').remove(); sync(); }
     });
     f.addEventListener('submit', (e) => { e.preventDefault(); render(); });
-    SAMPLE.forEach(addRow);
+    cfg.sample.forEach(addRow);
     sync();
   }
 
-  /* the two calculators sit on one page, behind the tabs at the top (DISC-663) */
+  /* the three calculators sit on one page, behind the tabs at the top (DISC-663 / 664) */
   function tabsInit() {
     const bar = document.querySelector('.calc-tabs');
     if (!bar || bar.dataset.ready) return;
@@ -611,7 +654,7 @@
     });
   }
 
-  const boot = () => { init(); tabsInit(); eligInit(); };
+  const boot = () => { init(); tabsInit(); pledgeInit(MF_CFG); pledgeInit(LAS_CFG); };
   window.LAMFCalc = { init: boot, schedule, toDay, toISO };
   if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();
