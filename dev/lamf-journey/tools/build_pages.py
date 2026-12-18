@@ -1096,6 +1096,7 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
             '<div class="calc-tabs" role="tablist">'
             '<button type="button" class="calc-tab on" data-pane="rps">RPS calculator</button>'
             '<button type="button" class="calc-tab" data-pane="elig">LAMF eligibility calculator</button>'
+            '<button type="button" class="calc-tab" data-pane="las">LAS calculator</button>'
             '</div>'
             '<div class="calc-pane on" data-pane="rps">'
             '<p class="calc-intro">Enter the loan details and click Calculate Now to see the amount due on every due date, '
@@ -1150,7 +1151,34 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
                     'in the order listed, and the units to pledge are worked out for each.</p></div>')
             + '<div class="calc-actions"><button class="elig-go" type="submit">Calculate eligibility</button>'
               '<p class="calc-err elig-err" role="alert"></p></div></form>'
-            '<div class="elig-out"></div></div>' + CONTACT)
+            '<div class="elig-out"></div></div>'
+            # LAS calculator (DISC-664): the same engine on securities – quantity x price = market value,
+            # LTV by security type = credit limit, and the quantity to pledge in whole shares / bonds.
+            '<div class="calc-pane" data-pane="las">'
+            '<p class="calc-intro">Loan Against Securities. Add the securities in the demat account with their quantity and price. '
+            'The calculator works out the market value of each holding, applies the LTV of its type and shows the credit limit. '
+            'Enter the amount the customer wants and it shows the quantity to pledge, security by security.</p>'
+            '<form class="las-form" novalidate>'
+            + sec(1, "LTV by security type", '<div class="calc-grid">'
+                  + efld("Equity share LTV (%)", '<input name="ltvs" inputmode="decimal" value="50">')
+                  + efld("ETF LTV (%)", '<input name="ltvetf" inputmode="decimal" value="50">')
+                  + efld("Bond / Debenture LTV (%)", '<input name="ltvb" inputmode="decimal" value="75">')
+                  + '<p class="elig-hint">The LTV of a holding follows its type. A security marked <b>Not eligible</b> – one outside '
+                    'the approved list – is left out of the credit limit; its market value still counts in the total portfolio.</p></div>')
+            + sec(2, "Securities in the demat account",
+                  '<div class="elig-wrap"><table class="elig-table"><thead><tr>'
+                  '<th>Security name</th><th>Type</th><th>Quantity</th><th>Price (₹)</th><th>Current market value (₹)</th>'
+                  '<th>LTV %</th><th>Credit limit (₹)</th><th>Eligible</th><th></th></tr></thead>'
+                  '<tbody class="elig-rows"></tbody></table></div>'
+                  '<button type="button" class="elig-add">+ Add a security</button>'
+                  '<button type="button" class="elig-sample">Load the sample portfolio</button>')
+            + sec(3, "Amount the customer wants", '<div class="calc-grid">'
+                  + efld("Selected loan amount", '<div class="amt-w"><i>₹</i><input name="want" inputmode="decimal" placeholder="0"></div>')
+                  + '<p class="elig-hint">Leave it blank to take the full credit limit. The amount is filled from the eligible '
+                    'securities in the order listed, and the quantity to pledge is worked out for each – always in whole numbers.</p></div>')
+            + '<div class="calc-actions"><button class="elig-go" type="submit">Calculate eligibility</button>'
+              '<p class="calc-err elig-err" role="alert"></p></div></form>'
+            '<div class="las-out"></div></div>' + CONTACT)
 
 # BRD documents (DISC-269); data in tools/brds.py
 from brds import BRDS
