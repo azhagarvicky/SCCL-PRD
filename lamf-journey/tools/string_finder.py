@@ -29,6 +29,8 @@ log: what went out, what came back.
       res   = '…MFCentralService - Validate Lien response:',   # the string of the response
       req_endpoint = '', res_endpoint = '',        # only when the two sides differ
       req_search = 'LAN', res_search = 'LAN',      # Search Parameter per side, when known
+      req_log = 'mf-central-validate-lien-request.log',   # a captured log for that side, in tools/api-logs/
+      res_log = '',                                # (the same files the LOS API page reads; leave out for none)
       req_note = '', res_note = '',                # optional, one line under that row
       event = True,                                # only for a one-way event: a single row
     )
@@ -92,6 +94,7 @@ APIS = [
         stage='09) Fetching Mutual Fund Portfolio',
         cta='Customer returns from MF Central to LOS',
         name='MF Portfolio Fetching (CAS document)',
+        res_log='mf-central-cas-document.log',
         side='LOS',
         res='in.quicklend.service.MFCentralService - Decrypted response for getting cas document of',
         res_note='The consolidated account statement, as MF Central returns it. The CAS reference follows the string.',
@@ -182,6 +185,7 @@ APIS = [
         stage='18) Pledging of Mutual Fund',
         cta='Customer confirms the funds and submits the pledge',
         name='Validate Lien Status',
+        req_log='mf-central-validate-lien-request.log',
         side='LOS',
         req='in.loanvista.narya.service.MFCentralService - JSON Request:',
         res='in.loanvista.narya.service.MFCentralService - Validate Lien response:',
@@ -275,7 +279,8 @@ APIS = [
 
 def build(ROOT, LOGO, CONTACT, html, json, os):
     """Writes string-finder.html. Called from build_pages.py with the helpers it already has."""
-    rows, params, n = [], [], 0
+    here = os.path.dirname(os.path.abspath(__file__))
+    rows, params, logs, n = [], [], [], 0
     for a in APIS:
         n += 1
         side = (a.get('side') or '').strip()
@@ -300,6 +305,20 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
             search_cell = ('<span class="sf-sp">%s</span>' % html.escape(search)) if search \
                 else '<span class="sf-todo" title="The owner will confirm this">\u2014</span>'
             kind = 'evt' if a.get('event') else leg
+            # Log: the same captured logs the LOS API page reads, opened in the same reader (DISC-666)
+            lf = a.get(leg + '_log') or ''
+            if lf:
+                with open(os.path.join(here, 'api-logs', lf)) as fh:
+                    logs.append({'stage': a.get('stage', ''),
+                                 'name': '%s \u2013 %s' % (a.get('name', ''), word),
+                                 'provider': '', 'trigger': a.get('cta', ''),
+                                 'identifier': string, 'status': '', 'masked': True,
+                                 'log': fh.read().strip()})
+                log_cell = ('<button type="button" class="api-btn sf-logbtn" data-i="%d" '
+                            'title="Open this log in the reader">View log</button>' % (len(logs) - 1))
+            else:
+                log_cell = ('<span class="sf-todo" title="No log captured for this call yet">'
+                            '\u2014</span>')
             endpoint = a.get(leg + '_endpoint') or a.get('endpoint') or ''
             find.append(endpoint)
             ep_cell = ('<code class="sf-ep">%s</code>' % html.escape(endpoint)) if endpoint \
@@ -310,9 +329,10 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
                 '<span class="sf-label">%s</span>%s%s</td>'
                 '<td class="sf-side"><span class="sf-chip %s">%s</span></td>'
                 '<td class="sf-search">%s</td>'
+                '<td class="sf-log">%s</td>'
                 % (ep_cell, kind, word, html.escape(a.get('name', '')), cellbody,
                    ('<span class="sf-note">%s</span>' % html.escape(note)) if note else '',
-                   tag, html.escape(side), search_cell))
+                   tag, html.escape(side), search_cell, log_cell))
 
         key = html.escape(' '.join(find).lower())
         span = ' rowspan="2"' if len(half) == 2 else ''
@@ -336,8 +356,9 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         'and a row for the <b>response</b>. <b>String Name</b> is the exact text to grep for in the '
         'server log; <b>Search Parameter</b> is the field the record is looked up by \u2013 mobile '
         'number, PAN, LAN, name. Type in the box to narrow the list, and <b>Copy</b> puts a string on '
-        'the clipboard ready to paste into the log viewer. A dash means it is still to be '
-        'confirmed.</p>'
+        'the clipboard ready to paste into the log viewer. <b>View log</b> in the last column opens '
+        'the captured log for that call in the reader \u2013 tree, formatted and raw. A dash means it is '
+        'still to be confirmed, or that no log has been captured for that call yet.</p>'
         '<p class="sf-back"><a href="los-api.html">\u2190 LOS API &amp; event log</a></p>'
         '<div class="sf-tools">'
         '<input type="search" id="sf-find" placeholder="Search a stage, a screen, request, response\u2026" '
@@ -347,10 +368,12 @@ def build(ROOT, LOGO, CONTACT, html, json, os):
         '<div class="sf-tablewrap"><table class="sf-table">'
         '<thead><tr><th>Sl. No</th><th>Stage / Screen</th><th>CTA / Trigger Point</th>'
         '<th>API Endpoint</th><th>String Name</th><th>LOS / LMS</th>'
-        '<th>Search Parameter</th></tr></thead>'
+        '<th>Search Parameter</th><th>Log</th></tr></thead>'
         '<tbody id="sf-body">' + ''.join(rows) + '</tbody></table></div>'
         '</main>'
         '<script>window.SF_PARAMS = ' + json.dumps(params) + ';</script>'
+        '<script>window.API_LOG = ' + json.dumps(logs) + ';</script>'
+        '<script src="assets/apilog.js"></script>'
         '<script>(function(){'
         'var rows=[].slice.call(document.querySelectorAll("#sf-body tr"));'
         'var box=document.getElementById("sf-find"), cnt=document.getElementById("sf-count");'
