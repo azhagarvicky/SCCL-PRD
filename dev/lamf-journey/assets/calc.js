@@ -502,6 +502,7 @@
     item: 'Security name', qty: 'Quantity', price: 'Price (₹)', qtyPh: '0', pricePh: '0.00',
     qd: 0,                                             // shares and bonds are pledged in whole numbers
     rules: true,                                       // the three LAS rules (DISC-665)
+    perRow: true,                                      // the amount can be typed security by security (DISC-668)
     alloc: 'prorata',                                  // drawn pro rata to the exposure, so the band holds at every draw
     types: [['Equity share', 'ltvs'], ['ETF', 'ltvetf'], ['Bond / Debenture', 'ltvb']],
     sample: [
@@ -530,6 +531,12 @@
     const QTY = (v) => (cfg.qd ? U3(v) : Math.round(v).toLocaleString('en-IN'));
     const upQty = (v) => (cfg.qd ? Math.ceil(v * 1000) / 1000 : Math.ceil(v));
     const DEF = cfg.types[0][0];
+    const seg = f.querySelector('.elig-mode');
+    const mode = () => {                                // 'auto' = one amount split pro rata, 'row' = typed per security
+      if (!cfg.perRow || !seg) return 'auto';
+      const on = seg.querySelector('.on');
+      return on ? on.dataset.mode : 'auto';
+    };
 
     const R = (sel, dflt) => { const el = f.querySelector('[name="' + sel + '"]'); const v = el ? num(el.value) : NaN; return isFinite(v) && v > 0 ? v : dflt; };
     const rule = () => ({ n: cfg.rules ? R('minn', 3) : 0, lo: cfg.rules ? R('mine', 10) : 0, hi: cfg.rules ? R('maxe', 45) : 100 });
@@ -568,7 +575,7 @@
         `<option${t === type ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
       <td><input class="e-units n" inputmode="decimal" value="${units || ''}" placeholder="${cfg.qtyPh}"></td>
       <td><input class="e-nav n" inputmode="decimal" value="${nav || ''}" placeholder="${cfg.pricePh}"></td>
-      <td class="e-mv n">–</td><td class="e-ltv c">–</td><td class="e-cl n">–</td>${cfg.rules ? '<td class="e-exp c">–</td>' : ''}
+      <td class="e-mv n">–</td><td class="e-ltv c">–</td><td class="e-cl n">–</td>${cfg.rules ? '<td class="e-exp c">–</td>' : ''}${cfg.perRow ? '<td><input class="e-want n" inputmode="decimal" placeholder="0" disabled></td>' : ''}
       <td class="c"><input type="checkbox" class="e-ok"${ok === false ? '' : ' checked'}></td>
       <td class="c"><button type="button" class="e-x" title="Remove" aria-label="Remove">✕</button></td></tr>`;
 
@@ -609,6 +616,53 @@
         } else { cl.textContent = r.ok ? '–' : '0'; }
         r.tr.classList.toggle('ne', !r.ok);
       });
+      if (cfg.perRow) rowAmounts(all);
+    }
+
+    /* The per-security amount column. In 'auto' it is read-only and shows the pro-rata split, so the
+       split can be read off; in 'row' it is typed and the total above is the sum of what is typed. */
+    function rowAmounts(all) {
+      const man = mode() === 'row';
+      const elig = all.filter((r) => r.ok && r.mv > 0);
+      const T = elig.reduce((v, r) => v + r.cap, 0);
+      const tot = f.querySelector('[name="want"]');
+      if (man) {
+        let sum = 0;
+        all.forEach((r) => {
+          const w = r.tr.querySelector('.e-want');
+          if (!w) return;
+          w.disabled = !(r.ok && r.mv > 0);
+          const v = Math.min(num(w.value), r.cap || 0);
+          w.classList.toggle('x-over', num(w.value) > (r.cap || 0) + 0.5);
+          sum += r.ok && r.mv > 0 ? v : 0;
+        });
+        tot.readOnly = true; tot.value = sum ? CL(sum) : '';
+        tot.classList.add('ro');
+      } else {
+        const wantRaw = num(tot.value);
+        const want = Math.min(wantRaw > 0 ? wantRaw : T, T);
+        const share = split(elig, want, T);
+        tot.readOnly = false; tot.classList.remove('ro');
+        all.forEach((r) => {
+          const w = r.tr.querySelector('.e-want');
+          if (!w) return;
+          w.disabled = true; w.classList.remove('x-over');
+          const i = elig.indexOf(r);
+          w.value = i < 0 ? '' : (share[i] ? CL(share[i]) : '0');
+        });
+      }
+    }
+
+    /* the pro-rata split of one amount over the holdings, the rounding rupees to the first with room */
+    function split(elig, want, T) {
+      if (!T || want <= 0) return elig.map(() => 0);
+      const sh = elig.map((r) => Math.floor(want * r.cap / T));
+      let rest = want - sh.reduce((v, x) => v + x, 0);
+      for (let i = 0; i < elig.length && rest > 0; i++) {
+        const room = elig[i].cap - sh[i], add = Math.min(room, rest);
+        sh[i] += add; rest -= add;
+      }
+      return sh;
     }
 
     function render() {
@@ -626,19 +680,22 @@
       const low = cfg.rules ? elig.filter((r) => r.exp < rl.lo - 1e-9) : [];
       const capped = elig.filter((r) => r.capped), over = elig.filter((r) => r.over);
       const top = elig.reduce((a, r) => (a && a.exp >= r.exp ? a : r), null);
-      const wantRaw = num(f.querySelector('[name="want"]').value);
-      const want = Math.min(wantRaw > 0 ? wantRaw : limit, limit);
+      const man = mode() === 'row';
+      let share = null, wantRaw, want, asked = [], overRow = [];
+      if (man) {                                        // typed security by security
+        asked = elig.map((r) => num((r.tr.querySelector('.e-want') || {}).value));
+        share = elig.map((r, i) => Math.min(asked[i], r.cap));
+        overRow = elig.filter((r, i) => asked[i] > r.cap + 0.5);
+        wantRaw = asked.reduce((v, x) => v + x, 0);
+        want = share.reduce((v, x) => v + x, 0);
+      } else {
+        wantRaw = num(f.querySelector('[name="want"]').value);
+        want = Math.min(wantRaw > 0 ? wantRaw : limit, limit);
+        share = cfg.alloc === 'prorata' ? split(elig, want, limit) : null;
+      }
 
       let left = want;                                  // how the amount is spread over the holdings
-      const pro = cfg.alloc === 'prorata' && limit > 0;
-      const share = pro ? elig.map((r) => Math.floor(want * r.cap / limit)) : null;
-      if (pro) {                                        // the rupees lost to the floor go to the first holding with room
-        let rest = want - share.reduce((v, x) => v + x, 0);
-        for (let i = 0; i < elig.length && rest > 0; i++) {
-          const room = elig[i].cap - share[i], add = Math.min(room, rest);
-          share[i] += add; rest -= add;
-        }
-      }
+      const pro = !!share;
       const take = elig.map((r, i) => {
         const used = pro ? share[i] : Math.min(r.cap, Math.max(0, left));
         if (!pro) left -= used;
@@ -649,7 +706,7 @@
       const usedTot = take.reduce((v, r) => v + r.used, 0);
       const unitsTot = take.reduce((v, r) => v + r.pledged, 0);
       const valueTot = take.reduce((v, r) => v + r.pledgedValue, 0);
-      const short = wantRaw > limit;
+      const short = !man && wantRaw > limit;
       const nn = (n) => n + ' ' + (n === 1 ? cfg.noun : cfg.nouns);
 
       const tile = (cls, label, v, sub) => `<div class="kpi ${cls}"><span>${label}</span><b>${v}</b><small>${sub}</small></div>`;
@@ -663,13 +720,16 @@
             ${tile('ok', 'Eligible portfolio value', '₹' + A2(eligV), nn(elig.length))}
             ${tile('due', 'Non-eligible value', '₹' + A2(neV), nn(nonElig.length) + ' left out')}
             ${tile('nx', 'Credit limit available', '₹' + CL(limit), 'eligible value × LTV, no decimals')}
-            ${tile('', 'Selected loan amount', '₹' + CL(want), short ? 'asked ₹' + CL(wantRaw) + ' – capped at the limit' : (wantRaw > 0 ? 'as entered' : 'full credit limit taken'))}
+            ${tile('', 'Selected loan amount', '₹' + CL(want), short ? 'asked ₹' + CL(wantRaw) + ' – capped at the limit'
+              : man ? 'typed security by security' : (wantRaw > 0 ? 'as entered' : 'full credit limit taken'))}
           </div>
           <div class="calc-bar"><i style="width:${limit ? Math.round(want / limit * 100) : 0}%"></i></div>
           <p class="calc-barl"><b>${limit ? Math.round(want / limit * 100) : 0}%</b> of the credit limit taken ·
             ${cfg.qty} to pledge ${QTY(unitsTot)} · Value pledged ₹${A2(valueTot)}</p>
         </div>
         ${short ? '<p class="elig-warn">The amount asked is more than the credit limit, so the limit is taken.</p>' : ''}
+        ${overRow.length ? '<p class="elig-warn">' + overRow.map((r) => esc(r.name)).join(', ')
+          + ': more was asked than that security\'s own credit limit, so its limit is taken.</p>' : ''}
         ${cfg.rules ? `<div class="rule-box"><h4>LAS rules</h4>
           ${rl2(elig.length >= rl.n, 'Minimum ' + rl.n + ' securities to be pledged',
                 elig.length + ' eligible securit' + (elig.length === 1 ? 'y' : 'ies') + (elig.length >= rl.n ? '' : ' – add ' + (rl.n - elig.length) + ' more'))}
@@ -685,17 +745,17 @@
           pro rata to the exposure, so the band holds at every draw.</p></div>` : ''}
         <div class="comms-wrap"><table class="calc-table elig-res">
           <thead><tr><th>Sl. No</th><th>${cfg.item}</th><th>Type</th><th>${cfg.qty} held</th><th>${cfg.price.replace(' (₹)', '')}</th>
-            <th>Current market value</th><th>LTV %</th><th>Credit limit</th>${cfg.rules ? '<th>Exposure %</th>' : ''}<th>Credit used</th>
+            <th>Current market value</th><th>LTV %</th><th>Credit limit</th>${cfg.rules ? '<th>Exposure %</th>' : ''}<th>Credit used</th>${cfg.perRow ? '<th>Share of the loan %</th>' : ''}
             <th>${cfg.qty} to pledge</th><th>Value pledged</th></tr></thead>
           <tbody>${take.map((r, i) => `<tr${r.used ? '' : ' class="idle"'}><td class="c">${i + 1}</td><td>${esc(r.name)}</td><td class="c">${esc(r.type)}</td>
             <td class="n">${QTY(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
-            <td class="c">${r.ltv}%</td><td class="n">${CL(r.cap)}${r.capped ? '<i class="x-capt" title="capped at the maximum exposure">capped from ' + CL(r.cl) + '</i>' : ''}</td>${cfg.rules ? `<td class="c ${r.exp < rl.lo ? 'x-lo' : (r.capped || r.over ? 'x-cap' : 'x-ok')}">${P1(r.exp)}%${r.capped ? '<i class="x-sub">before the cap ' + P1(r.rawExp) + '%</i>' : ''}</td>` : ''}<td class="n b">${CL(r.used)}</td>
+            <td class="c">${r.ltv}%</td><td class="n">${CL(r.cap)}${r.capped ? '<i class="x-capt" title="capped at the maximum exposure">capped from ' + CL(r.cl) + '</i>' : ''}</td>${cfg.rules ? `<td class="c ${r.exp < rl.lo ? 'x-lo' : (r.capped || r.over ? 'x-cap' : 'x-ok')}">${P1(r.exp)}%${r.capped ? '<i class="x-sub">before the cap ' + P1(r.rawExp) + '%</i>' : ''}</td>` : ''}<td class="n b">${CL(r.used)}</td>${cfg.perRow ? `<td class="c">${want ? P1(r.used / want * 100) + '%' : '–'}</td>` : ''}
             <td class="n">${r.pledged ? QTY(r.pledged) : '–'}</td><td class="n">${r.pledged ? A2(r.pledgedValue) : '–'}</td></tr>`).join('')
             + nonElig.map((r, i) => `<tr class="ne"><td class="c">${elig.length + i + 1}</td><td>${esc(r.name)}</td><td class="c">${esc(r.type)}</td>
             <td class="n">${QTY(r.units)}</td><td class="n">${A2(r.nav)}</td><td class="n">${A2(r.mv)}</td>
-            <td class="c">–</td><td class="n">0</td>${cfg.rules ? '<td class="c">–</td>' : ''}<td class="n">0</td><td class="n">–</td><td class="n">–</td></tr>`).join('')}</tbody>
+            <td class="c">–</td><td class="n">0</td>${cfg.rules ? '<td class="c">–</td>' : ''}<td class="n">0</td>${cfg.perRow ? '<td class="c">–</td>' : ''}<td class="n">–</td><td class="n">–</td></tr>`).join('')}</tbody>
           <tfoot><tr><td></td><td>Total</td><td></td><td class="n">${QTY(rows.reduce((v, r) => v + r.units, 0))}</td><td></td>
-            <td class="n b">${A2(total)}</td><td></td><td class="n">${CL(limit)}</td>${cfg.rules ? '<td class="c">100%</td>' : ''}<td class="n b">${CL(usedTot)}</td>
+            <td class="n b">${A2(total)}</td><td></td><td class="n">${CL(limit)}</td>${cfg.rules ? '<td class="c">100%</td>' : ''}<td class="n b">${CL(usedTot)}</td>${cfg.perRow ? '<td class="c">' + (want ? '100%' : '–') + '</td>' : ''}
             <td class="n">${QTY(unitsTot)}</td><td class="n">${A2(valueTot)}</td></tr></tfoot>
         </table></div>
         <p class="calc-note">${cfg.note}</p>`;
@@ -712,6 +772,15 @@
       const x = e.target.closest('.e-x');
       if (x) { x.closest('tr').remove(); sync(); }
     });
+    if (seg) {
+      seg.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+        if (b.dataset.mode === 'row') f.querySelector('[name="want"]').value = '';
+        sync();
+      });
+    }
     f.addEventListener('submit', (e) => { e.preventDefault(); render(); });
     cfg.sample.forEach(addRow);
     sync();
