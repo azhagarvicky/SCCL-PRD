@@ -1215,10 +1215,14 @@ def brd_list_body(home, link):
 
 def brd_body(home, back, b):
     body = b["body"] or '<p class="brd-soon">The content of this BRD will be added here.</p>'
+    # DISC-673: the Word copy of the BRD, for review and for sending on
+    doc = (f'<p class="brd-dl"><a class="brd-dlbtn" href="../exports/{b["docx"]}" download>\u2913 Download as Word (.docx)</a>'
+           f'<span>The same document, generated from this page{" on " + b["docx_on"] if b.get("docx_on") else ""} \u2013 '
+           f'headings, tables and the open points exactly as they are here.</span></p>') if b.get("docx") else ""
     return (LOGO.format(home=home) + f'<p class="brd-back"><a href="{back}">← All BRD documents</a></p>'
             f'<h1>BRD – {html.escape(b["title"])}</h1>'
             f'<p class="brd-meta"><span class="brd-st st-{b["status"].lower().replace(" ", "-")}">{html.escape(b["status"])}</span>Last updated {b["updated"]} · {html.escape(b["summary"])}</p>'
-            f'<div class="brd-body">{body}</div>' + CONTACT)
+            + doc + f'<div class="brd-body">{body}</div>' + CONTACT)
 
 # DISC-576: production release by module. LAMF_HIDE (e.g. "brd,calc,flowchart,lms") builds the site without those modules:
 # their home CTAs are left out (and, in the cloud copy, their content). Used only by tools/release_prod.py; dev builds show every module.
