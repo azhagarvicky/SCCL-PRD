@@ -1177,15 +1177,23 @@ def calc_body(home):          # calculator page, opened by the 4th CTA on the ho
             + sec(3, "Securities in the demat account",
                   '<div class="elig-wrap"><table class="elig-table"><thead><tr>'
                   '<th>Security name</th><th>Type</th><th>Quantity</th><th>Price (₹)</th><th>Current market value (₹)</th>'
-                  '<th>LTV %</th><th>Credit limit (₹)</th><th>Exposure %</th><th>Eligible</th><th></th></tr></thead>'
+                  '<th>LTV %</th><th>Credit limit (₹)</th><th>Exposure %</th><th>Loan from this security (₹)</th>'
+                  '<th>Eligible</th><th></th></tr></thead>'
                   '<tbody class="elig-rows"></tbody></table></div>'
                   '<button type="button" class="elig-add">+ Add a security</button>'
                   '<button type="button" class="elig-sample">Load the sample portfolio</button>')
+            # the amount can be one figure split pro rata, or typed security by security (DISC-668)
             + sec(4, "Amount the customer wants", '<div class="calc-grid">'
+                  + '<div class="calc-f"><span>How the amount is decided</span><div class="tx-seg elig-mode">'
+                    '<button type="button" data-mode="auto" class="on">One amount, split pro rata</button>'
+                    '<button type="button" data-mode="row">Security by security</button></div></div>'
                   + efld("Selected loan amount", '<div class="amt-w"><i>₹</i><input name="want" inputmode="decimal" placeholder="0"></div>')
-                  + '<p class="elig-hint">Leave it blank to take the full credit limit. The amount is split <b>pro rata to the '
-                    'exposure</b> of each eligible security, so the 10–45% band holds at every draw, and the quantity to pledge is '
-                    'worked out for each – always in whole numbers, rounded up.</p></div>')
+                  + '<p class="elig-hint"><b>One amount, split pro rata</b> – type the total here (blank takes the full credit '
+                    'limit) and it is split in proportion to each security\u2019s exposure, so the 10\u201345% band holds at every '
+                    'draw; the split is filled into the <b>Loan from this security</b> column so it can be read off. '
+                    '<b>Security by security</b> – that column becomes editable, the amount is taken from each security as typed '
+                    '(never above its own credit limit) and the total above is the sum. Either way the quantity to pledge is '
+                    'worked out for each \u2013 whole numbers, rounded up.</p></div>')
             + '<div class="calc-actions"><button class="elig-go" type="submit">Calculate eligibility</button>'
               '<p class="calc-err elig-err" role="alert"></p></div></form>'
             '<div class="las-out"></div></div>' + CONTACT)
