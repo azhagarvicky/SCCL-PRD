@@ -1250,6 +1250,7 @@ def home_body(home, prd, journey, comms, calc, internal, brd):
             + ('' if "api" in HIDE else '<a class="home-cta" href="los-api.html">LOS API →</a>')   # DISC-636
             + ('' if "json" in HIDE else '<a class="home-cta" href="json-viewer.html">JSON / log viewer →</a>')   # DISC-633
             + ('' if "sql" in HIDE else '<a class="home-cta" href="sql.html">SQL query →</a>')   # DISC-644
+            + ('' if "kb" in HIDE else '<a class="home-cta" href="knowledge.html">LAMF knowledge base →</a>')   # DISC-674
             + ('' if "learn" in HIDE else '<a class="home-cta" href="learning.html">Learning Module →</a>')   # DISC-603   # DISC-593: reference mock of the Axis POWER ACCESS portal   # DISC-556: LOS ↔ LMS swimlane flowchart   # LMS lock page → LMS screen list (DISC-489, DISC-485; earlier lms.html, DISC-327)
             + '</div>' + ('' if "contact" in HIDE else CONTACT) + '</main>'   # DISC-586: production home page without the “Created by …” line
             + ('' if "internal" in HIDE else
@@ -1924,6 +1925,9 @@ CLOUD = """<!doctype html>
 with open(os.path.join(ROOT, "cloud.html"), "w") as f:
     f.write(CLOUD)
 print("cloud.html + assets/screens.js written")
+if "kb" not in HIDE:          # DISC-674: the knowledge base for the team
+    import knowledge; knowledge.build(ROOT, LOGO, CONTACT, html, _json, os)
+
 if "api" not in HIDE:          # DISC-636: the LOS API log
     import los_api; los_api.build(ROOT, LOGO, CONTACT, html, _json, os)
 

@@ -36,6 +36,8 @@ def module_of(rel):
         return 'prd'
     if name == 'brd.html' or name.startswith('brd-'):
         return 'brd'
+    if name == 'knowledge.html':   # DISC-674: the team knowledge base rides on the PRD access until it gets its own column
+        return 'prd'
     if name in ('communications.html', 'internal-communications.html', 'new-mails.html'):
         return 'comms'
     if name == 'calculator.html':
